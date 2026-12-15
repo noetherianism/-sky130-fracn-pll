@@ -1,0 +1,64 @@
+magic
+tech sky130A
+timestamp 1797318469
+<< nwell >>
+rect -25 2835 4605 3180
+<< metal2 >>
+rect 0 3116 4620 3156
+rect 430 2700 470 2705
+rect 430 2696 435 2700
+rect 329 2674 435 2696
+rect 430 2670 435 2674
+rect 465 2670 470 2700
+rect 430 2665 470 2670
+rect 4 2419 71 2441
+rect 0 2024 4620 2064
+rect 4 1879 591 1901
+rect 4549 1794 4616 1816
+rect 4549 1709 4616 1731
+rect 430 1395 470 1400
+rect 430 1365 435 1395
+rect 465 1391 470 1395
+rect 465 1369 591 1391
+rect 465 1365 470 1369
+rect 430 1360 470 1365
+rect 0 1096 4620 1136
+rect 4 399 591 421
+rect 0 4 4620 44
+<< via2 >>
+rect 435 2670 465 2700
+rect 435 1365 465 1395
+<< metal3 >>
+rect 424 2700 476 2711
+rect 424 2670 435 2700
+rect 465 2670 476 2700
+rect 424 2659 476 2670
+rect 435 1406 465 2659
+rect 424 1395 476 1406
+rect 424 1365 435 1395
+rect 465 1365 476 1395
+rect 424 1354 476 1365
+use cpg_dff_clr  xdff
+timestamp 1797318469
+transform 1 0 560 0 1 0
+box -25 -2 4045 3180
+use cpg_inv  xid
+timestamp 1797318469
+transform 1 0 40 0 1 2020
+box -25 0 345 1160
+<< labels >>
+rlabel metal2 15 2425 25 2435 0 d
+port 1 nsew
+rlabel metal2 15 405 25 415 0 clk
+port 2 nsew
+rlabel metal2 15 1885 25 1895 0 pre_b
+port 3 nsew
+rlabel metal2 4595 1800 4605 1810 0 q
+port 4 nsew
+rlabel metal2 4595 1715 4605 1725 0 qb
+port 5 nsew
+rlabel metal2 115 3131 125 3141 0 vdd
+port 6 nsew
+rlabel metal2 115 19 125 29 0 vss
+port 7 nsew
+<< end >>

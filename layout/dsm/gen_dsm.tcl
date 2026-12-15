@@ -273,9 +273,11 @@ proc build_dsm_mash111_8b {} {
     set yB3 400.00
     set yB4 446.00
 
-    # Tier B1 (Y = 302.00 .. 333.60): clk buf + 3 delay DFFs + 3 recomb FAs
-    m2_pc dsm_inv     xck1     6.00 $yB1
-    m2_pc dsm_inv     xck2    13.00 $yB1
+    # Tier B1 (Y = 302.00 .. 333.60): tapered 3.6x->10.8x clk buf + 3 delay DFFs + 3 recomb FAs
+    m2_pc dsm_ckbuf   xck1     5.60 $yB1
+    m2_pc dsm_ckbuf   xck2a   12.60 $yB1
+    m2_pc dsm_ckbuf   xck2b    5.60 [expr {$yB1 + 20.20}]
+    m2_pc dsm_ckbuf   xck2c   12.60 [expr {$yB1 + 20.20}]
     m2_pc dsm_dff_clr xdc2    22.00 $yB1
     m2_pc dsm_dff_clr xdc3a   68.00 $yB1
     m2_pc dsm_dff_clr xdc3b  114.00 $yB1
@@ -365,14 +367,25 @@ proc build_dsm_mash111_8b {} {
     set c1_c2   294.65
     set c1_c3   295.80
 
-    # clk input -> xck1 -> clkb -> xck2 -> clki
-    sky_wire metal2 0.22 [list [list 0.60 [expr {$yB1+4.10}]] [list 6.20 [expr {$yB1+4.10}]]]
+    # clk input -> xck1 -> clkb -> xck2a/2b/2c -> clki (tapered 3.6x->10.8x!)
+    sky_wire metal2 0.22 [list [list 0.60 [expr {$yB1+4.10}]] [list 5.80 [expr {$yB1+4.10}]]]
     dsm_m2_to_m4 0.60 [expr {$yB1+4.10}]
-    dsm_rt 9.00 [expr {$yB1+6.65}] 10.60 [expr {$yB1+4.10}]
-    sky_wire metal2 0.22 [list [list 10.60 [expr {$yB1+4.10}]] [list 13.20 [expr {$yB1+4.10}]]]
+    # clkb: xck1.y(8.60, yB1+6.65) -> col 10.80 -> xck2a.a(12.80, yB1+4.10) & xck2b/2c.a(5.80..12.80, yB1+24.30)
+    sky_wire metal2 0.22 [list [list 8.60 [expr {$yB1+6.65}]] [list 10.80 [expr {$yB1+6.65}]]]
+    sky_via_m2_m3 10.80 [expr {$yB1+4.10}]
+    sky_via_m2_m3 10.80 [expr {$yB1+6.65}]
+    sky_via_m2_m3 10.80 [expr {$yB1+24.30}]
+    sky_wire metal3 0.36 [list [list 10.80 [expr {$yB1+4.10}]] [list 10.80 [expr {$yB1+24.30}]]]
+    sky_wire metal2 0.22 [list [list 10.80 [expr {$yB1+4.10}]] [list 12.80 [expr {$yB1+4.10}]]]
+    sky_wire metal2 0.22 [list [list  5.80 [expr {$yB1+24.30}]] [list 12.80 [expr {$yB1+24.30}]]]
 
-    # clki: xck2.y(16.00, yB1+6.65) -> col 17.40 -> C1(291.20) -> acc1/2/3, xdc2/3a/3b, highway X=276
-    dsm_hv_pin 16.00 [expr {$yB1+6.65}] 17.40 $c1_clki
+    # clki: xck2a.y(15.60, yB1+6.65) & xck2b/2c.y(8.60..15.60, yB1+26.85) -> col 17.40 -> C1(291.20)
+    sky_wire metal2 0.22 [list [list 15.60 [expr {$yB1+6.65}]] [list 17.40 [expr {$yB1+6.65}]]]
+    sky_wire metal2 0.22 [list [list  8.60 [expr {$yB1+26.85}]] [list 17.40 [expr {$yB1+26.85}]]]
+    sky_via_m2_m3 17.40 [expr {$yB1+6.65}]
+    sky_via_m2_m3 17.40 [expr {$yB1+26.85}]
+    sky_wire metal3 0.44 [list [list 17.40 $c1_clki] [list 17.40 [expr {$yB1+26.85}]]]
+    sky_via_m3_m4 17.40 $c1_clki
     foreach xc {6.00 102.00 198.00} {
         sky_wire metal3 0.36 [list [list $xc 289.50] [list $xc $c1_clki]]
         sky_via_m3_m4 $xc $c1_clki
@@ -658,6 +671,7 @@ file mkdir layout/dsm
 cd layout/dsm
 
 build_m2_inv     dsm_inv     1.00 0.50 1 1
+build_m2_inv     dsm_ckbuf   2.20 1.40 1 1
 build_m2_nand2   dsm_nand2   1.00 0.80
 build_m2_tg      dsm_tg      0.80 0.50
 build_m2_mux2    dsm_mux2    dsm_inv dsm_tg

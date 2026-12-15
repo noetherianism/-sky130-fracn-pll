@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1797281309
+timestamp 1797318902
 << nwell >>
 rect -40 3584 13850 3760
 rect 4640 2630 13850 3584
@@ -1545,11 +1545,11 @@ rect 2760 3380 4176 3386
 rect 2760 3080 2840 3380
 rect 4064 3364 4176 3380
 use sky130_fd_pr__cap_mim_m3_1_GZWMX2  xcc_m
-timestamp 1797281309
+timestamp 1797318902
 transform 1 0 1920 0 1 1840
 box -1616 -1440 1616 1440
 use sky130_fd_pr__res_xhigh_po_1p41_3YRQFP  xrz_c
-timestamp 1797281309
+timestamp 1797318902
 transform 1 0 4120 0 1 1840
 box -307 -847 307 847
 << labels >>

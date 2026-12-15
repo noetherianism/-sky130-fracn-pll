@@ -150,16 +150,16 @@ C1 R2 B 0.75494f
 C2 R1 B 0.71448f
 .ends
 
-.subckt sky130_fd_pr__res_xhigh_po_1p41_ZDGDQD B R1 R2
-X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=2.3
-C0 R1 R2 0.03626f
-C1 R2 B 0.73595f
-C2 R1 B 0.69557f
+.subckt sky130_fd_pr__res_xhigh_po_1p41_7R57FF B R1 R2
+X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=1.2
+C0 R1 R2 0.06847f
+C1 R2 B 0.71461f
+C2 R1 B 0.67429f
 .ends
 
 .subckt vco_bias vctrl vbp vbn vdd vss xr_min/R2
 Xxr_min vss vdd xr_min/R2 sky130_fd_pr__res_xhigh_po_1p41_LJR9KE
-Xxr_v2i vss xr_v2i/R1 vss sky130_fd_pr__res_xhigh_po_1p41_ZDGDQD
+Xxr_v2i vss xr_v2i/R1 vss sky130_fd_pr__res_xhigh_po_1p41_7R57FF
 X0 vss xr_min/R2 xr_min/R2 vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.8
 X1 xr_v2i/R1 vctrl vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3
 X2 xr_v2i/R1 vctrl vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3
@@ -191,26 +191,26 @@ X27 xr_v2i/R1 vctrl vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=1.32 ps=6
 X28 vdd vbp vbp vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.25
 X29 vbp vctrl xr_v2i/R1 vss sky130_fd_pr__nfet_01v8 ad=1.32 pd=6.88 as=0.72 ps=3.48 w=3 l=0.3
 C0 vdd xr_min/R2 0.02838f
-C1 vdd xr_v2i/R1 0.05265f
-C2 vdd vbp 2.84195f
+C1 vdd xr_v2i/R1 0.04007f
+C2 vdd vbp 2.84203f
 C3 vdd vbn 0.80857f
 C4 vdd vctrl 0.06824f
-C5 xr_min/R2 xr_v2i/R1 0.35223f
+C5 xr_min/R2 xr_v2i/R1 0.35319f
 C6 xr_min/R2 vbp 0.92177f
 C7 xr_min/R2 vbn 0.03404f
 C8 xr_min/R2 vctrl 0.67128f
-C9 xr_v2i/R1 vbp 1.28768f
+C9 xr_v2i/R1 vbp 1.28332f
 C10 xr_v2i/R1 vbn 0.03697f
-C11 xr_v2i/R1 vctrl 0.58449f
+C11 xr_v2i/R1 vctrl 0.59515f
 C12 vbp vbn 0.90141f
 C13 vbp vctrl 1.66755f
 C14 vbn vctrl 0.42818f
-C15 vctrl vss 2.47612f
+C15 vctrl vss 2.47785f
 C16 vbn vss 1.74322f
-C17 vbp vss 3.66943f
-C18 xr_v2i/R1 vss 2.83323f
-C19 xr_min/R2 vss 4.60337f
-C20 vdd vss 15.16986f
+C17 vbp vss 3.66908f
+C18 xr_v2i/R1 vss 2.86452f
+C19 xr_min/R2 vss 4.59531f
+C20 vdd vss 15.18078f
 .ends
 
 .subckt vco_diff4 vctrl clk_out i_p i_n q_p q_n vdd vss
@@ -282,14 +282,14 @@ C51 q_n vdd 0.30283f
 C52 xstg4/inp xstg4/inn 0.86254f
 C53 xstg4/inp vdd 0.0689f
 C54 xstg4/inn vdd 0.09803f
-C55 vdd vss 7.092f
+C55 vdd vss 7.10937f
 C56 xstg4/inn vss 0.67938f
 C57 xstg4/inp vss 0.73655f
 C58 q_n vss 1.04707f
 C59 q_p vss 0.74471f
-C60 vctrl vss 0.07063f
-C61 xbias/xr_v2i/R1 vss -0.2077f
-C62 xbias/xr_min/R2 vss -0.1701f
+C60 vctrl vss 0.07061f
+C61 xbias/xr_v2i/R1 vss -0.19026f
+C62 xbias/xr_min/R2 vss -0.15553f
 C63 xd2s/vbn vss 0.14984f
 C64 i_p vss 1.11806f
 C65 i_n vss 1.07076f

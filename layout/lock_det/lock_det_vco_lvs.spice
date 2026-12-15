@@ -1,0 +1,61 @@
+* NGSPICE file created from lock_det_vco.ext - technology: sky130A
+
+.subckt ld_nand2 a b y vdd vss
+X0 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X1 vdd b y vdd sky130_fd_pr__pfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X2 a_318_360# a y vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.352 ps=2.48 w=0.8 l=0.15
+X3 vss b a_318_360# vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.352 ps=2.48 w=0.8 l=0.15
+.ends
+
+.subckt ld_inv a y vdd vss
+X0 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X1 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.22 pd=1.88 as=0.22 ps=1.88 w=0.5 l=0.15
+.ends
+
+.subckt ld_tg a en_n en_p b vdd vss
+X0 b en_p a vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.352 ps=2.48 w=0.8 l=0.15
+X1 b en_n a vss sky130_fd_pr__nfet_01v8 ad=0.22 pd=1.88 as=0.22 ps=1.88 w=0.5 l=0.15
+.ends
+
+.subckt ld_dff_clr d clk clr_b q qb vdd vss
+Xxtg_m2 xtg_m2/a xic2/y xic2/a xtg_m2/b vdd vss ld_tg
+Xxns_qb q clr_b qb vdd vss ld_nand2
+Xxic2 xic2/a xic2/y vdd vss ld_inv
+Xxic1 clk xic2/a vdd vss ld_inv
+Xxmn_m1 xtg_m2/b clr_b xtg_s1/a vdd vss ld_nand2
+Xxis_q xis_q/a q vdd vss ld_inv
+Xxtg_s1 xtg_s1/a xic2/y xic2/a xis_q/a vdd vss ld_tg
+Xxtg_s2 qb xic2/a xic2/y xis_q/a vdd vss ld_tg
+Xxim_fb xtg_s1/a xtg_m2/a vdd vss ld_inv
+Xxtg_m1 d xic2/a xic2/y xtg_m2/b vdd vss ld_tg
+.ends
+
+.subckt ld_nor2 a b y vdd vss
+X0 vdd a a_200_1680# vdd sky130_fd_pr__pfet_01v8 ad=0.704 pd=4.08 as=0.704 ps=4.08 w=1.6 l=0.15
+X1 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.15
+X2 vss b y vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.15
+X3 a_200_1680# b y vdd sky130_fd_pr__pfet_01v8 ad=0.704 pd=4.08 as=0.704 ps=4.08 w=1.6 l=0.15
+.ends
+
+.subckt lock_det_vco up dn clk_vco ref rst_b gear_auto gear_hi gear_hib locked vdd
++ vss
+Xxcl1 rst_b xw3/qb xcl2/a vdd vss ld_nand2
+Xxcl2 xcl2/a xcl2/y vdd vss ld_inv
+Xxsr0 vdd ref xcl2/y xsr1/d xsr0/qb vdd vss ld_dff_clr
+Xxnor_p up dn xnor_p/y vdd vss ld_nor2
+Xxinv_p xnor_p/y xinv_p/y vdd vss ld_inv
+Xxsr1 xsr1/d ref xcl2/y xsr2/d xsr1/qb vdd vss ld_dff_clr
+Xxsr2 xsr2/d ref xcl2/y xsr3/d xsr2/qb vdd vss ld_dff_clr
+Xxsr3 xsr3/d ref xcl2/y xsr4/d xsr3/qb vdd vss ld_dff_clr
+Xxsr4 xsr4/d ref xcl2/y xsr5/d xsr4/qb vdd vss ld_dff_clr
+Xxsr5 xsr5/d ref xcl2/y xsr6/d xsr5/qb vdd vss ld_dff_clr
+Xxghb gear_hi gear_hib vdd vss ld_inv
+Xxsr7 xsr7/d ref xcl2/y locked xsr7/qb vdd vss ld_dff_clr
+Xxsr6 xsr6/d ref xcl2/y xsr7/d xsr6/qb vdd vss ld_dff_clr
+Xxgh gear_auto locked gear_hi vdd vss ld_nand2
+Xxw0 vdd clk_vco xinv_p/y xw1/d xw0/qb vdd vss ld_dff_clr
+Xxw1 xw1/d clk_vco xinv_p/y xw2/d xw1/qb vdd vss ld_dff_clr
+Xxw2 xw2/d clk_vco xinv_p/y xw3/d xw2/qb vdd vss ld_dff_clr
+Xxw3 xw3/d clk_vco xinv_p/y xw3/q xw3/qb vdd vss ld_dff_clr
+.ends
+

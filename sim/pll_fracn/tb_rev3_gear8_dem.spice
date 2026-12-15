@@ -1,0 +1,90 @@
+* ============================================================================
+* Rev-3 Full-Chip C+CC PEX Closed-Loop #2: Auto 8:1 Gear-Shifting + LFSR-DEM
+* Settings: N_int=16, K=32/256 (403.125 MHz), dsm_en=1, gear_auto=1, gear_mode=0, dem_en=1
+* Netlist: layout/pll_fracn/pll_fracn_top_pex_sim.spice (3,348 FETs, 6,325 caps)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/pll_fracn/pll_fracn_top_pex_sim.spice"
+
+.temp 27
+.options reltol=5e-3 vntol=5e-5 abstol=1e-11
+
+Vavdd avdd 0 DC 1.8
+Vdvdd dvdd 0 DC 1.8
+Vavss avss 0 DC 0
+Vdvss dvss 0 DC 0
+
+Vref ref 0 PULSE(0 1.8 10n 80p 80p 19.92n 40n)
+Vrst rst_b 0 PWL(0 0 28n 0 30n 1.8)
+Vdsmen dsm_en 0 DC 1.8
+Vgauto gear_auto 0 DC 1.8
+Vgmode gear_mode 0 DC 0
+Vdemen dem_en 0 DC 1.8
+
+Vk0 k0 0 DC 0
+Vk1 k1 0 DC 0
+Vk2 k2 0 DC 0
+Vk3 k3 0 DC 0
+Vk4 k4 0 DC 0
+Vk5 k5 0 DC 1.8
+Vk6 k6 0 DC 0
+Vk7 k7 0 DC 0
+
+Vni0 ni0 0 DC 0
+Vni1 ni1 0 DC 0
+Vni2 ni2 0 DC 0
+Vni3 ni3 0 DC 0
+Vni4 ni4 0 DC 1.8
+
+Xdut ref rst_b dsm_en gear_auto gear_mode dem_en
++ k0 k1 k2 k3 k4 k5 k6 k7
++ ni0 ni1 ni2 ni3 ni4
++ clk_out i_p i_n q_p q_n vctrl fb locked
++ avdd avss dvdd dvss pll_fracn_top
+
+Cload clk_out 0 20f
+
+.ic v(vctrl)=0.65 v(xdut.xlpf/vcp)=0.65 v(xdut.xlpf/xr1_5/R2)=0.65
++ v(xdut.xcp_arr/xbr7/vbp_cp)=0.58 v(xdut.xcp_arr/xbr7/vbn_cp)=0.76
++ v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+
+.save v(vctrl) v(clk_out) v(fb) v(locked) v(xdut.xld/gear_hi)
++ v(xdut.xcp_arr/en0) v(xdut.xcp_arr/en1) v(xdut.xcp_arr/en2) v(xdut.xcp_arr/en3)
++ i(Vavdd) i(Vdvdd)
+
+.control
+  set num_threads=3
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/pll_fracn/results
+
+  tran 150p 3.0u uic
+
+  meas tran t_lock_det when v(locked)=0.90 rise=1 td=0.15u
+
+  meas tran tv1 when v(clk_out)=0.90 rise=10  td=2.0u
+  meas tran tv2 when v(clk_out)=0.90 rise=360 td=2.0u
+  let fout_mhz = 350 / (tv2 - tv1) / 1e6
+
+  meas tran vc_avg avg v(vctrl) from=2.0u to=2.98u
+  meas tran vc_max max v(vctrl) from=2.0u to=2.98u
+  meas tran vc_min min v(vctrl) from=2.0u to=2.98u
+  let vc_rip_mv = (vc_max - vc_min) * 1e3
+
+  meas tran iav_hi avg i(Vavdd) from=0.20u to=0.70u
+  meas tran idv_hi avg i(Vdvdd) from=0.20u to=0.70u
+  meas tran iav_lo avg i(Vavdd) from=2.0u  to=2.98u
+  meas tran idv_lo avg i(Vdvdd) from=2.0u  to=2.98u
+  let p_ana_hi_mw = -iav_hi * 1.8 * 1e3
+  let p_dig_hi_mw = -idv_hi * 1.8 * 1e3
+  let p_ana_lo_mw = -iav_lo * 1.8 * 1e3
+  let p_dig_lo_mw = -idv_lo * 1.8 * 1e3
+  let p_tot_lo_mw = p_ana_lo_mw + p_dig_lo_mw
+
+  echo "=== REV3 PEX 8:1 GEAR-SHIFT + LFSR-DEM 403.125 MHz ==="
+  print t_lock_det fout_mhz vc_avg vc_rip_mv p_ana_hi_mw p_dig_hi_mw p_ana_lo_mw p_dig_lo_mw p_tot_lo_mw
+
+  wrdata sim/pll_fracn/results/rev3_pex_gear8_dem.txt v(vctrl) v(clk_out) v(fb) v(locked) v(xdut.xld/gear_hi) v(xdut.xcp_arr/en0) v(xdut.xcp_arr/en1) v(xdut.xcp_arr/en2) v(xdut.xcp_arr/en3)
+  quit
+.endc
+.end

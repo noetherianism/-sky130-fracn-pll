@@ -59,6 +59,11 @@ X22 a_2918_5720# cin xi_su/a vdd sky130_fd_pr__pfet_01v8 ad=0.528 pd=3.28 as=0.5
 X23 a_1240_1680# cin xi_co/a vdd sky130_fd_pr__pfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
 .ends
 
+.subckt dsm_ckbuf a y vdd vss
+X0 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.968 pd=5.28 as=0.968 ps=5.28 w=2.2 l=0.15
+X1 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.616 pd=3.68 as=0.616 ps=3.68 w=1.4 l=0.15
+.ends
+
 .subckt dsm_mux2 a b sel y vdd vss
 Xxta a xis/y sel y vdd vss dsm_tg
 Xxtb b sel xis/y y vdd vss dsm_tg
@@ -103,40 +108,42 @@ Xxb7 a7 xb7/cin clk rst_b q7 cout vdd vss dsm_acc1_clr
 .subckt dsm_mash111_8b clk rst_b dsm_en k0 k1 k2 k3 k4 k5 k6 k7 ni0 ni1 ni2 ni3 ni4
 + no0 no1 no2 no3 no4 vdd vss
 Xxiy34 xiy34/a xiy34/y vdd vss dsm_inv
-Xxnr0 xnr0/d xck2/y rst_b xnr0/q xnr0/qb vdd vss dsm_dff_clr
-Xxnr1 xnr1/d xck2/y rst_b xnr1/q xnr1/qb vdd vss dsm_dff_clr
-Xxnr2 xnr2/d xck2/y rst_b xnr2/q xnr2/qb vdd vss dsm_dff_clr
+Xxnr0 xnr0/d xck2c/y rst_b xnr0/q xnr0/qb vdd vss dsm_dff_clr
+Xxnr1 xnr1/d xck2c/y rst_b xnr1/q xnr1/qb vdd vss dsm_dff_clr
+Xxnr2 xnr2/d xck2c/y rst_b xnr2/q xnr2/qb vdd vss dsm_dff_clr
 Xxfa_r1 xfa_r1/a xdc2/d xdc2/qb xfa_r2/a xfa_r3/a vdd vss dsm_fa
-Xxnr3 xnr3/d xck2/y rst_b xnr3/q xnr3/qb vdd vss dsm_dff_clr
+Xxnr3 xnr3/d xck2c/y rst_b xnr3/q xnr3/qb vdd vss dsm_dff_clr
 Xxfa_r2 xfa_r2/a xdc3a/d xdc3b/q xfa_y0/a xfa_r3/b vdd vss dsm_fa
-Xxnr4 xnr4/d xck2/y rst_b xnr4/q xmx4/b vdd vss dsm_dff_clr
+Xxnr4 xnr4/d xck2c/y rst_b xnr4/q xmx4/b vdd vss dsm_dff_clr
 Xxfa_r3 xfa_r3/a xfa_r3/b xdc3a/qb xfa_y1/a xfa_y2/a vdd vss dsm_fa
 Xxfa_n0 ni0 xfa_n0/b vss xnr0/d xfa_n1/cin vdd vss dsm_fa
 Xxins4 xins4/a xnr4/d vdd vss dsm_inv
 Xxfa_n1 ni1 xfa_n1/b xfa_n1/cin xnr1/d xfa_n2/cin vdd vss dsm_fa
 Xxfa_n2 ni2 xfa_n2/b xfa_n2/cin xnr2/d xfa_n3/cin vdd vss dsm_fa
 Xxfa_n3 ni3 xiy34/y xfa_n3/cin xnr3/d xfa_n4/cin vdd vss dsm_fa
-Xxck1 clk xck2/a vdd vss dsm_inv
+Xxck1 clk xck1/y vdd vss dsm_ckbuf
 Xxfa_n4 ni4 xiy34/y xfa_n4/cin xins4/a xfa_n4/cout vdd vss dsm_fa
-Xxck2 xck2/a xck2/y vdd vss dsm_inv
 Xxmx0 ni0 xnr0/q dsm_en no0 vdd vss dsm_mux2
 Xxmx1 ni1 xnr1/q dsm_en no1 vdd vss dsm_mux2
 Xxmx2 ni2 xnr2/q dsm_en no2 vdd vss dsm_mux2
 Xxmx3 ni3 xnr3/q dsm_en no3 vdd vss dsm_mux2
 Xxmx4 ni4 xmx4/b dsm_en no4 vdd vss dsm_mux2
-Xxdc3a xdc3a/d xck2/y rst_b xdc3b/d xdc3a/qb vdd vss dsm_dff_clr
-Xxdc3b xdc3b/d xck2/y rst_b xdc3b/q xdc3b/qb vdd vss dsm_dff_clr
-Xxacc1 k0 k1 k2 k3 k4 k5 k6 k7 xck2/y rst_b xacc2/a0 xacc2/a1 xacc2/a2 xacc2/a3 xacc2/a4
+Xxdc3a xdc3a/d xck2c/y rst_b xdc3b/d xdc3a/qb vdd vss dsm_dff_clr
+Xxdc3b xdc3b/d xck2c/y rst_b xdc3b/q xdc3b/qb vdd vss dsm_dff_clr
+Xxck2a xck1/y xck2c/y vdd vss dsm_ckbuf
+Xxacc1 k0 k1 k2 k3 k4 k5 k6 k7 xck2c/y rst_b xacc2/a0 xacc2/a1 xacc2/a2 xacc2/a3 xacc2/a4
 + xacc2/a5 xacc2/a6 xacc2/a7 xfa_r1/a vdd vss dsm_acc8_seed1
 Xxfa_y0 xfa_y0/a vdd vss xfa_n0/b xfa_y1/cin vdd vss dsm_fa
-Xxacc2 xacc2/a0 xacc2/a1 xacc2/a2 xacc2/a3 xacc2/a4 xacc2/a5 xacc2/a6 xacc2/a7 xck2/y
+Xxck2b xck1/y xck2c/y vdd vss dsm_ckbuf
+Xxacc2 xacc2/a0 xacc2/a1 xacc2/a2 xacc2/a3 xacc2/a4 xacc2/a5 xacc2/a6 xacc2/a7 xck2c/y
 + rst_b xacc3/a0 xacc3/a1 xacc3/a2 xacc3/a3 xacc3/a4 xacc3/a5 xacc3/a6 xacc3/a7 xdc2/d
 + vdd vss dsm_acc8
 Xxfa_y1 xfa_y1/a vss xfa_y1/cin xfa_n1/b xfa_y2/cin vdd vss dsm_fa
-Xxacc3 xacc3/a0 xacc3/a1 xacc3/a2 xacc3/a3 xacc3/a4 xacc3/a5 xacc3/a6 xacc3/a7 xck2/y
+Xxck2c xck1/y xck2c/y vdd vss dsm_ckbuf
+Xxacc3 xacc3/a0 xacc3/a1 xacc3/a2 xacc3/a3 xacc3/a4 xacc3/a5 xacc3/a6 xacc3/a7 xck2c/y
 + rst_b xacc3/q0 xacc3/q1 xacc3/q2 xacc3/q3 xacc3/q4 xacc3/q5 xacc3/q6 xacc3/q7 xdc3a/d
 + vdd vss dsm_acc8
 Xxfa_y2 xfa_y2/a vdd xfa_y2/cin xfa_n2/b xiy34/a vdd vss dsm_fa
-Xxdc2 xdc2/d xck2/y rst_b xdc2/q xdc2/qb vdd vss dsm_dff_clr
+Xxdc2 xdc2/d xck2c/y rst_b xdc2/q xdc2/qb vdd vss dsm_dff_clr
 .ends
 

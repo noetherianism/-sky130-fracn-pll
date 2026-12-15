@@ -21,6 +21,11 @@ Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
 Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
 .ends dsm_inv
 
+.subckt dsm_ckbuf a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=2.20 l=0.15
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=1.40 l=0.15
+.ends dsm_ckbuf
+
 .subckt dsm_nand2 a b y vdd vss
 Xmp1 y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
 Xmp2 y b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
@@ -137,9 +142,11 @@ Xb7 a7 c7  clk rst_b q7 cout vdd vss dsm_acc1_clr
 + no0 no1 no2 no3 no4
 + vdd vss
 
-* Local buffered clock tree (keeps clk load light on MMD fb output!)
-Xck1 clk  clkb vdd vss dsm_inv
-Xck2 clkb clki vdd vss dsm_inv
+* Tapered local clock tree (3.6x -> 10.8x) drives all 32 DFFs + PEX cap on narrow 1-T_VCO MMD pulse!
+Xck1  clk  clkb vdd vss dsm_ckbuf
+Xck2a clkb clki vdd vss dsm_ckbuf
+Xck2b clkb clki vdd vss dsm_ckbuf
+Xck2c clkb clki vdd vss dsm_ckbuf
 
 * 1. Three Cascaded 8-Bit Accumulators (ACC1 seeded to 0x01!)
 Xacc1 k0 k1 k2 k3 k4 k5 k6 k7 clki rst_b q1_0 q1_1 q1_2 q1_3 q1_4 q1_5 q1_6 q1_7 c1 vdd vss dsm_acc8_seed1

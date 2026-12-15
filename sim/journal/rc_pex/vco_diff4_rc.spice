@@ -121,7 +121,7 @@ X116 vss xstg2/inp vss vss sky130_fd_pr__nfet_01v8 ad=0.44 pd=2.88 as=0 ps=0 w=1
 X117 vss xstg2/inn vss vss sky130_fd_pr__nfet_01v8 ad=0.44 pd=2.88 as=0 ps=0 w=1 l=0.18
 X118 vss xstg2/inp vss vss sky130_fd_pr__nfet_01v8 ad=0.24 pd=1.48 as=0 ps=0 w=1 l=0.18
 X119 vdd xbias/xr_min/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=4.8
-X120 xbias/xr_v2i/R1 vss vss sky130_fd_pr__res_xhigh_po_1p41 l=2.3
+X120 xbias/xr_v2i/R1 vss vss sky130_fd_pr__res_xhigh_po_1p41 l=1.2
 X121 vss xbias/xr_min/R2 xbias/xr_min/R2 vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.8
 X122 xbias/xr_v2i/R1 vctrl xstg4/vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3
 X123 xbias/xr_v2i/R1 vctrl xstg4/vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3
@@ -287,13 +287,13 @@ C123 xstg4/vbp i_n 1.39082f
 C124 xstg4/vbp i_p 0.71951f
 C125 xstg4/vbp xd2s/vbn 8.86806f
 C126 xstg4/vbp xbias/xr_min/R2 0.92177f
-C127 xstg4/vbp xbias/xr_v2i/R1 1.28775f
+C127 xstg4/vbp xbias/xr_v2i/R1 1.28339f
 C128 xstg4/vbp vctrl 1.66756f
 C129 xstg4/vbp q_p 0.3792f
 C130 xstg4/vbp q_n 1.99778f
 C131 xstg4/vbp xstg4/inp 0.3343f
 C132 xstg4/vbp xstg4/inn 1.89514f
-C133 xstg4/vbp vdd 8.70434f
+C133 xstg4/vbp vdd 8.70443f
 C134 i_n i_p 2.68185f
 C135 i_n xd2s/vbn 0.6707f
 C136 i_n xstg4/inp 0.88666f
@@ -311,11 +311,11 @@ C147 xd2s/vbn q_n 0.63548f
 C148 xd2s/vbn xstg4/inp 1.56493f
 C149 xd2s/vbn xstg4/inn 0.48037f
 C150 xd2s/vbn vdd 1.23544f
-C151 xbias/xr_min/R2 xbias/xr_v2i/R1 0.35223f
+C151 xbias/xr_min/R2 xbias/xr_v2i/R1 0.35319f
 C152 xbias/xr_min/R2 vctrl 0.67128f
 C153 xbias/xr_min/R2 vdd 0.04594f
-C154 xbias/xr_v2i/R1 vctrl 0.58467f
-C155 xbias/xr_v2i/R1 vdd 0.05528f
+C154 xbias/xr_v2i/R1 vctrl 0.59536f
+C155 xbias/xr_v2i/R1 vdd 0.0427f
 C156 vctrl vdd 0.07397f
 C157 q_p q_n 3.54194f
 C158 q_p xstg4/inp 0.0446f
@@ -327,18 +327,18 @@ C163 q_n vdd 1.22519f
 C164 xstg4/inp xstg4/inn 2.24625f
 C165 xstg4/inp vdd 0.61475f
 C166 xstg4/inn vdd 1.02039f
-C167 vdd vss 0.10113p
+C167 vdd vss 0.10114p
 C168 xstg4/inn vss 3.74277f
 C169 xstg4/inp vss 3.73991f
 C170 q_n vss 4.11047f
 C171 q_p vss 3.74806f
-C172 vctrl vss 2.54674f
-C173 xbias/xr_v2i/R1 vss 3.57558f
-C174 xbias/xr_min/R2 vss 5.42602f
+C172 vctrl vss 2.54846f
+C173 xbias/xr_v2i/R1 vss 3.62091f
+C174 xbias/xr_min/R2 vss 5.41796f
 C175 xd2s/vbn vss 9.01816f
 C176 i_p vss 4.16678f
 C177 i_n vss 4.05056f
-C178 xstg4/vbp vss 9.47553f
+C178 xstg4/vbp vss 9.47517f
 C179 xstg4/a_2392_1036# vss 2.02864f ; **FLOATING
 C180 xstg4/a_80_320# vss 2.10224f ; **FLOATING
 C181 xstg4/a_2392_2400# vss 0.2063f ; **FLOATING

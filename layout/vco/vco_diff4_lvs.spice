@@ -60,13 +60,13 @@ X3 vss inp vss vss sky130_fd_pr__nfet_01v8 ad=0.24 pd=1.48 as=0 ps=0 w=1 l=0.18
 X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=4.8
 .ends
 
-.subckt sky130_fd_pr__res_xhigh_po_1p41_ZDGDQD B R1 R2
-X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=2.3
+.subckt sky130_fd_pr__res_xhigh_po_1p41_7R57FF B R1 R2
+X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=1.2
 .ends
 
 .subckt vco_bias vctrl vbp vbn vdd vss
 Xxr_min vss vdd xr_min/R2 sky130_fd_pr__res_xhigh_po_1p41_LJR9KE
-Xxr_v2i vss xr_v2i/R1 vss sky130_fd_pr__res_xhigh_po_1p41_ZDGDQD
+Xxr_v2i vss xr_v2i/R1 vss sky130_fd_pr__res_xhigh_po_1p41_7R57FF
 X0 vss xr_min/R2 xr_min/R2 vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.8
 X1 xr_v2i/R1 vctrl vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3
 X2 xr_v2i/R1 vctrl vbp vss sky130_fd_pr__nfet_01v8 ad=0.72 pd=3.48 as=0.72 ps=3.48 w=3 l=0.3

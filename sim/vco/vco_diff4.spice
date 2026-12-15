@@ -65,7 +65,7 @@ Xm_xn2 outp outn vb2 vss sky130_fd_pr__nfet_01v8 l={len_x} w={wid_xn} nf=1
 * ----------------------------------------------------------------------------
 .subckt vco_bias vctrl vbp vbn vdd vss
 + wid_b_p=8.0 wid_b_n=4.0 len_cur=0.25
-+ l_rdeg=2.30 l_rmin=4.80
++ l_rdeg=1.20 l_rmin=4.80
 
 * --- 2a. Minimum baseline current -> clean ~285 MHz floor down to Vctrl=0.3V ---
 Xm_nmin_ref n_nmin n_nmin vss vss sky130_fd_pr__nfet_01v8 l=0.80 w=8.0 nf=4
@@ -138,7 +138,7 @@ Xm_dum2 vss inn vss vss sky130_fd_pr__nfet_01v8 l=0.18 w=2.0 nf=2
 + wid_p=3.0  wid_n=1.5  len_inv=0.18 nf_p=2 nf_n=2
 + wid_xp=0.6 wid_xn=0.42 len_x=0.18
 + wid_hdr=16.0 wid_tl=8.0 len_cur=0.25
-+ l_rdeg=2.30 l_rmin=4.80
++ l_rdeg=1.20 l_rmin=4.80
 
 Xbias vctrl vbp vbn vdd vss vco_bias
 + wid_b_p=8.0 wid_b_n=4.0 len_cur={len_cur} l_rdeg={l_rdeg} l_rmin={l_rmin}

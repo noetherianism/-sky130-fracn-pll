@@ -1,0 +1,84 @@
+* ============================================================================
+* Sky130 PVT-Tracking VCO-Clocked Digital Lock Detector (lock_det_vco)
+* ============================================================================
+* Architecture:
+*   - Replaces PVT-sensitive open-loop inverter delay chains (5.6..12.5 ns)
+*     with a 4-stage VCO-clocked digital phase-window detector:
+*       * p_err = up | dn acts as active-high enable / async clear (clr_b=p_err)
+*       * 4 DFFs (w0..w3) clocked by clk_vco assert err=w3 iff p_err stays high
+*         for >= 4 VCO rising edges -> t_win in [3.0, 4.0] T_VCO across ALL PVT!
+*       * Guaranteed immune to MASH 1-1-1 peak excursions (<= 2.5 T_VCO) in TT,
+*         FF (-40C, 1.98V), and SS (85C, 1.62V), while catching every cycle slip
+*         and channel hop!
+*   - 8-stage ref-clocked saturating shift register (8 consecutive clean ref
+*     cycles = 320 ns -> eliminates premature lock during overshoot!).
+* ============================================================================
+
+.subckt ld_inv a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+.ends ld_inv
+
+.subckt ld_nand2 a b y vdd vss
+Xmp1 y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp2 y b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn1 y a n1  vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+Xmn2 n1 b vss vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+.ends ld_nand2
+
+.subckt ld_nor2 a b y vdd vss
+Xmp1 n1 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.60 l=0.15
+Xmp2 y  b n1  vdd sky130_fd_pr__pfet_01v8 w=1.60 l=0.15
+Xmn1 y  a vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn2 y  b vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+.ends ld_nor2
+
+.subckt ld_tg a en_n en_p b vdd vss
+Xmn a en_n b vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+Xmp a en_p b vdd sky130_fd_pr__pfet_01v8 w=0.80 l=0.15
+.ends ld_tg
+
+.subckt ld_dff_clr d clk clr_b q qb vdd vss
+Xic1 clk  clkb vdd vss ld_inv
+Xic2 clkb clki vdd vss ld_inv
+Xtg_m1 d    clkb clki m_in vdd vss ld_tg
+Xmn_m1 m_in clr_b mb vdd vss ld_nand2
+Xim_fb mb   m_fb vdd vss ld_inv
+Xtg_m2 m_fb clki clkb m_in vdd vss ld_tg
+Xtg_s1 mb   clki clkb s_in vdd vss ld_tg
+Xis_q  s_in q    vdd vss ld_inv
+Xns_qb q    clr_b qb vdd vss ld_nand2
+Xtg_s2 qb   clkb clki s_in vdd vss ld_tg
+.ends ld_dff_clr
+
+* Top-Level PVT-Tracking VCO-Clocked Lock Detector
+.subckt lock_det_vco up dn clk_vco ref rst_b gear_auto gear_hi gear_hib locked vdd vss
+* 1. Combine UP | DN pulse (p_err=1 while either UP or DN is high)
+Xnor_p up dn perr_b vdd vss ld_nor2
+Xinv_p perr_b p_err vdd vss ld_inv
+
+* 2. 4-stage VCO-clocked phase-window counter (t_win in [3.0, 4.0] T_VCO across all PVT!)
+*    Clears instantaneously whenever p_err=0; asserts w3=1 iff p_err spans >= 4 VCO rising edges
+Xw0 vdd clk_vco p_err w0 w0b vdd vss ld_dff_clr
+Xw1 w0  clk_vco p_err w1 w1b vdd vss ld_dff_clr
+Xw2 w1  clk_vco p_err w2 w2b vdd vss ld_dff_clr
+Xw3 w2  clk_vco p_err w3 err_b vdd vss ld_dff_clr
+
+* 3. Combined active-low async clear: cnt_clrb = rst_b & err_b
+Xcl1 rst_b err_b cnt_clr  vdd vss ld_nand2
+Xcl2 cnt_clr     cnt_clrb vdd vss ld_inv
+
+* 4. 8-cycle ref-clocked saturating shift-register lock counter (320 ns clean window)
+Xsr0 vdd ref cnt_clrb s0 s0b vdd vss ld_dff_clr
+Xsr1 s0  ref cnt_clrb s1 s1b vdd vss ld_dff_clr
+Xsr2 s1  ref cnt_clrb s2 s2b vdd vss ld_dff_clr
+Xsr3 s2  ref cnt_clrb s3 s3b vdd vss ld_dff_clr
+Xsr4 s3  ref cnt_clrb s4 s4b vdd vss ld_dff_clr
+Xsr5 s4  ref cnt_clrb s5 s5b vdd vss ld_dff_clr
+Xsr6 s5  ref cnt_clrb s6 s6b vdd vss ld_dff_clr
+Xsr7 s6  ref cnt_clrb locked locked_b vdd vss ld_dff_clr
+
+* 5. Gear control: gear_hi = ~(gear_auto & locked)
+Xgh  gear_auto locked gear_hi  vdd vss ld_nand2
+Xghb gear_hi          gear_hib vdd vss ld_inv
+.ends lock_det_vco

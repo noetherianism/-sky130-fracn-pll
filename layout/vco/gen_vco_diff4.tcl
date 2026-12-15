@@ -243,7 +243,7 @@ proc build_vco_bias {} {
 
     # --- Left Section: Two real Sky130 sky130_fd_pr__res_xhigh_po_1p41 ---
     set r_min [sky_place_xhigh_res xr_min 2.10 7.40 4.80]
-    set r_v2i [sky_place_xhigh_res xr_v2i 5.90 7.40 2.30]
+    set r_v2i [sky_place_xhigh_res xr_v2i 5.90 7.40 1.20]
 
     foreach r [list $r_min $r_v2i] {
         set bx [dict get $r bx]; set by [dict get $r by]

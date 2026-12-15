@@ -46,8 +46,11 @@ sim/pfd/results/
 model/pll_model.py
 model/plot_pll.py
 
-# Large raw transient dumps (reproducible from sim/ testbenches)
+# Large raw transient dumps & temporary renders (reproducible from scripts)
 sim/pll_fracn/results/*.txt
 sim/journal/results/vco_trnoise_clk.txt
 sim/journal/results/vco_psrr_10m.txt
 sim/journal/results/tb_mc_cp_50.spice
+layout/pll_fracn/pll_fracn_top_raw.png
+layout/**/tmp_*
+sim/**/tmp_*
