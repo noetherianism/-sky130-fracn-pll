@@ -1,0 +1,178 @@
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Subcircuit summary:
+Circuit 1: ld_tg                           |Circuit 2: ld_tg                           
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (1)                |sky130_fd_pr__pfet_01v8 (1)                
+sky130_fd_pr__nfet_01v8 (1)                |sky130_fd_pr__nfet_01v8 (1)                
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ld_tg                           |Circuit 2: ld_tg                           
+-------------------------------------------|-------------------------------------------
+en_n                                       |en_n                                       
+vss                                        |vss                                        
+en_p                                       |en_p                                       
+vdd                                        |vdd                                        
+a                                          |a                                          
+b                                          |b                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ld_tg and ld_tg are equivalent.
+
+Subcircuit summary:
+Circuit 1: ld_nand2                        |Circuit 2: ld_nand2                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (2)                |sky130_fd_pr__pfet_01v8 (2)                
+sky130_fd_pr__nfet_01v8 (2)                |sky130_fd_pr__nfet_01v8 (2)                
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ld_nand2                        |Circuit 2: ld_nand2                        
+-------------------------------------------|-------------------------------------------
+y                                          |y                                          
+vss                                        |vss                                        
+b                                          |b                                          
+a                                          |a                                          
+vdd                                        |vdd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ld_nand2 and ld_nand2 are equivalent.
+
+Subcircuit summary:
+Circuit 1: ld_inv                          |Circuit 2: ld_inv                          
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (1)                |sky130_fd_pr__pfet_01v8 (1)                
+sky130_fd_pr__nfet_01v8 (1)                |sky130_fd_pr__nfet_01v8 (1)                
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ld_inv                          |Circuit 2: ld_inv                          
+-------------------------------------------|-------------------------------------------
+y                                          |y                                          
+a                                          |a                                          
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ld_inv and ld_inv are equivalent.
+
+Subcircuit summary:
+Circuit 1: ld_dff_clr                      |Circuit 2: ld_dff_clr                      
+-------------------------------------------|-------------------------------------------
+ld_tg (4)                                  |ld_tg (4)                                  
+ld_nand2 (2)                               |ld_nand2 (2)                               
+ld_inv (4)                                 |ld_inv (4)                                 
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ld_dff_clr                      |Circuit 2: ld_dff_clr                      
+-------------------------------------------|-------------------------------------------
+clk                                        |clk                                        
+d                                          |d                                          
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+clr_b                                      |clr_b                                      
+q                                          |q                                          
+qb                                         |qb                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ld_dff_clr and ld_dff_clr are equivalent.
+
+Subcircuit summary:
+Circuit 1: ld_nor2                         |Circuit 2: ld_nor2                         
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (2)                |sky130_fd_pr__pfet_01v8 (2)                
+sky130_fd_pr__nfet_01v8 (2)                |sky130_fd_pr__nfet_01v8 (2)                
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ld_nor2                         |Circuit 2: ld_nor2                         
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+b                                          |b                                          
+a                                          |a                                          
+vdd                                        |vdd                                        
+y                                          |y                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ld_nor2 and ld_nor2 are equivalent.
+
+Subcircuit summary:
+Circuit 1: lock_det_vco                    |Circuit 2: lock_det_vco                    
+-------------------------------------------|-------------------------------------------
+ld_nand2 (2)                               |ld_nand2 (2)                               
+ld_inv (3)                                 |ld_inv (3)                                 
+ld_dff_clr (12)                            |ld_dff_clr (12)                            
+ld_nor2 (1)                                |ld_nor2 (1)                                
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 38                         |Number of nets: 38                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: lock_det_vco                    |Circuit 2: lock_det_vco                    
+-------------------------------------------|-------------------------------------------
+clk_vco                                    |clk_vco                                    
+ref                                        |ref                                        
+vss                                        |vss                                        
+vdd                                        |vdd                                        
+locked                                     |locked                                     
+gear_hi                                    |gear_hi                                    
+up                                         |up                                         
+dn                                         |dn                                         
+gear_auto                                  |gear_auto                                  
+rst_b                                      |rst_b                                      
+gear_hib                                   |gear_hib                                   
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lock_det_vco and lock_det_vco are equivalent.
+
+Final result: Circuits match uniquely.
+.

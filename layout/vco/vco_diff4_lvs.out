@@ -1,0 +1,179 @@
+
+Circuit 1 cell sky130_fd_pr__res_xhigh_po_1p41 and Circuit 2 cell sky130_fd_pr__res_xhigh_po_1p41 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_1p41 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_1p41 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__res_xhigh_po_1p41 |Circuit 2: sky130_fd_pr__res_xhigh_po_1p41 
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__res_xhigh_po_1p41 and sky130_fd_pr__res_xhigh_po_1p41 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+
+Class vco_d2s (0):  Merged 10 parallel devices.
+Subcircuit summary:
+Circuit 1: vco_d2s                         |Circuit 2: vco_d2s                         
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (9->5)             |sky130_fd_pr__nfet_01v8 (5)                
+sky130_fd_pr__pfet_01v8 (10->4)            |sky130_fd_pr__pfet_01v8 (4)                
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 10                         |Number of nets: 10                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vco_d2s                         |Circuit 2: vco_d2s                         
+-------------------------------------------|-------------------------------------------
+out                                        |out                                        
+vss                                        |vss                                        
+vdd                                        |vdd                                        
+inn                                        |inn                                        
+inp                                        |inp                                        
+vbn                                        |vbn                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vco_d2s and vco_d2s are equivalent.
+
+Class vco_delay_cell (0):  Merged 12 parallel devices.
+Subcircuit summary:
+Circuit 1: vco_delay_cell                  |Circuit 2: vco_delay_cell                  
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (14->6)            |sky130_fd_pr__pfet_01v8 (6)                
+sky130_fd_pr__nfet_01v8 (10->6)            |sky130_fd_pr__nfet_01v8 (6)                
+Number of devices: 12                      |Number of devices: 12                      
+Number of nets: 12                         |Number of nets: 12                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vco_delay_cell                  |Circuit 2: vco_delay_cell                  
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+outn                                       |outn                                       
+outp                                       |outp                                       
+vbp                                        |vbp                                        
+vbn                                        |vbn                                        
+inp                                        |inp                                        
+inn                                        |inn                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vco_delay_cell and vco_delay_cell are equivalent.
+
+Cell vco_d2s_dummy (0) disconnected node: vdd
+Cell vco_d2s_dummy (1) disconnected node: vdd
+Class vco_d2s_dummy (0):  Merged 2 parallel devices.
+Cell vco_d2s_dummy (0) disconnected node: vdd
+Cell vco_d2s_dummy (1) disconnected node: vdd
+Subcircuit summary:
+Circuit 1: vco_d2s_dummy                   |Circuit 2: vco_d2s_dummy                   
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (4->2)             |sky130_fd_pr__nfet_01v8 (2)                
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 3                          |Number of nets: 3                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vco_d2s_dummy                   |Circuit 2: vco_d2s_dummy                   
+-------------------------------------------|-------------------------------------------
+inp                                        |inp                                        
+inn                                        |inn                                        
+vss                                        |vss                                        
+vdd                                        |vdd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vco_d2s_dummy and vco_d2s_dummy are equivalent.
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_1p41_LJR9KE in circuit vco_bias (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_1p41_7R57FF in circuit vco_bias (0)(1 instance)
+
+Class vco_bias (0):  Merged 24 parallel devices.
+Subcircuit summary:
+Circuit 1: vco_bias                        |Circuit 2: vco_bias                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__res_xhigh_po_1p41 (2)        |sky130_fd_pr__res_xhigh_po_1p41 (2)        
+sky130_fd_pr__nfet_01v8 (18->4)            |sky130_fd_pr__nfet_01v8 (4)                
+sky130_fd_pr__pfet_01v8 (12->2)            |sky130_fd_pr__pfet_01v8 (2)                
+Number of devices: 8                       |Number of devices: 8                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vco_bias                        |Circuit 2: vco_bias                        
+-------------------------------------------|-------------------------------------------
+vbn                                        |vbn                                        
+vctrl                                      |vctrl                                      
+vdd                                        |vdd                                        
+vbp                                        |vbp                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vco_bias and vco_bias are equivalent.
+
+Subcircuit summary:
+Circuit 1: vco_diff4                       |Circuit 2: vco_diff4                       
+-------------------------------------------|-------------------------------------------
+vco_d2s (1)                                |vco_d2s (1)                                
+vco_delay_cell (4)                         |vco_delay_cell (4)                         
+vco_d2s_dummy (3)                          |vco_d2s_dummy (3)                          
+vco_bias (1)                               |vco_bias (1)                               
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 14                         |Number of nets: 14                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: vco_diff4                       |Circuit 2: vco_diff4                       
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+vctrl                                      |vctrl                                      
+clk_out                                    |clk_out                                    
+i_n                                        |i_n                                        
+i_p                                        |i_p                                        
+q_p                                        |q_p                                        
+q_n                                        |q_n                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes vco_diff4 and vco_diff4 are equivalent.
+
+Final result: Circuits match uniquely.
+.

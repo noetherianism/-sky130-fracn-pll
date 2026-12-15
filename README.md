@@ -20,6 +20,9 @@
 Update the `.lib` path in the SPICE testbenches if your `sky130A` PDK is installed outside `/home/raihan/.ciel/sky130A`.
 
 ```bash
+# Re-run Netgen LVS (all 8 sub-macros + top) and KLayout MR-DRC
+bash layout/pll_fracn/verify_drc_lvs.sh
+
 # Closed-loop phase noise, ablation, corner loop dynamics, and MASH DEM folding
 python3 model/analyze_rev3_dem_noise.py
 

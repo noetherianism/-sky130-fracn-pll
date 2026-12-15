@@ -1,0 +1,172 @@
+
+Subcircuits instanced with more than one set of parameters
+were copied, one copy for each set:
+  Circuit (1): pfd_inv@1:  len=0.18 wn=0.8 wp=1.6
+  Circuit (1): pfd_inv@2:  len=0.18 wn=1.2 wp=2.4
+  Circuit (1): pfd_inv@3:  len=0.15 wn=1.2 wp=2.4
+  Circuit (1): pfd_inv@4:  len=0.15 wn=0.8 wp=1.6
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Class pfd_nand2 (0):  Merged 4 parallel devices.
+Subcircuit summary:
+Circuit 1: pfd_nand2                       |Circuit 2: pfd_nand2                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (4->2)             |sky130_fd_pr__nfet_01v8 (2)                
+sky130_fd_pr__pfet_01v8 (4->2)             |sky130_fd_pr__pfet_01v8 (2)                
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: pfd_nand2                       |Circuit 2: pfd_nand2                       
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+b                                          |b                                          
+a                                          |a                                          
+y                                          |y                                          
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfd_nand2 and pfd_nand2 are equivalent.
+
+Class pfd_nand3 (0):  Merged 6 parallel devices.
+Subcircuit summary:
+Circuit 1: pfd_nand3                       |Circuit 2: pfd_nand3                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (6->3)             |sky130_fd_pr__nfet_01v8 (3)                
+sky130_fd_pr__pfet_01v8 (6->3)             |sky130_fd_pr__pfet_01v8 (3)                
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: pfd_nand3                       |Circuit 2: pfd_nand3                       
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+y                                          |y                                          
+vss                                        |vss                                        
+b                                          |b                                          
+a                                          |a                                          
+c                                          |c                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfd_nand3 and pfd_nand3 are equivalent.
+Flattening unmatched subcell pfd_inv_16_08 in circuit pfd_comp_drv (0)(1 instance)
+Flattening unmatched subcell pfd_inv_24_12 in circuit pfd_comp_drv (0)(2 instances)
+Flattening unmatched subcell pfd_tg_12_06 in circuit pfd_comp_drv (0)(1 instance)
+Flattening unmatched subcell pfd_tg in circuit pfd_comp_drv (1)(1 instance)
+Flattening unmatched subcell pfd_inv@3 in circuit pfd_comp_drv (1)(2 instances)
+Flattening unmatched subcell pfd_inv@4 in circuit pfd_comp_drv (1)(1 instance)
+
+Class pfd_comp_drv (0):  Merged 4 parallel devices.
+Subcircuit summary:
+Circuit 1: pfd_comp_drv                    |Circuit 2: pfd_comp_drv                    
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (8->4)             |sky130_fd_pr__pfet_01v8 (4)                
+sky130_fd_pr__nfet_01v8 (4)                |sky130_fd_pr__nfet_01v8 (4)                
+Number of devices: 8                       |Number of devices: 8                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: pfd_comp_drv                    |Circuit 2: pfd_comp_drv                    
+-------------------------------------------|-------------------------------------------
+outb                                       |outb                                       
+out                                        |out                                        
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+in                                         |in                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfd_comp_drv and pfd_comp_drv are equivalent.
+
+Subcircuit summary:
+Circuit 1: pfd_dff_d1                      |Circuit 2: pfd_dff_d1                      
+-------------------------------------------|-------------------------------------------
+pfd_nand2 (3)                              |pfd_nand2 (3)                              
+pfd_nand3 (3)                              |pfd_nand3 (3)                              
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 10                         |Number of nets: 10                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: pfd_dff_d1                      |Circuit 2: pfd_dff_d1                      
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+clk                                        |clk                                        
+qb                                         |qb                                         
+q                                          |q                                          
+rst_b                                      |rst_b                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfd_dff_d1 and pfd_dff_d1 are equivalent.
+Flattening unmatched subcell pfd_inv_16_08_18 in circuit pfd_tristate (0)(1 instance)
+Flattening unmatched subcell pfd_inv_24_12_18 in circuit pfd_tristate (0)(1 instance)
+Flattening unmatched subcell pfd_inv@1 in circuit pfd_tristate (1)(1 instance)
+Flattening unmatched subcell pfd_inv@2 in circuit pfd_tristate (1)(1 instance)
+
+Class pfd_tristate (0):  Merged 2 parallel devices.
+Subcircuit summary:
+Circuit 1: pfd_tristate                    |Circuit 2: pfd_tristate                    
+-------------------------------------------|-------------------------------------------
+pfd_comp_drv (2)                           |pfd_comp_drv (2)                           
+sky130_fd_pr__pfet_01v8 (4->2)             |sky130_fd_pr__pfet_01v8 (2)                
+sky130_fd_pr__nfet_01v8 (2)                |sky130_fd_pr__nfet_01v8 (2)                
+pfd_dff_d1 (2)                             |pfd_dff_d1 (2)                             
+pfd_nand2 (1)                              |pfd_nand2 (1)                              
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 15                         |Number of nets: 15                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: pfd_tristate                    |Circuit 2: pfd_tristate                    
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+fb                                         |fb                                         
+ref                                        |ref                                        
+dn                                         |dn                                         
+up                                         |up                                         
+dnb                                        |dnb                                        
+upb                                        |upb                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfd_tristate and pfd_tristate are equivalent.
+
+Final result: Circuits match uniquely.
+.

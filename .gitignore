@@ -17,6 +17,7 @@ __pycache__/
 *.bbl
 *.blg
 *.out
+!layout/*/*_lvs.out
 *.spl
 
 # Manuscripts, internal notes, and early integer-N prototype
