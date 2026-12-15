@@ -1,0 +1,142 @@
+{
+  "vco_updated": {
+    "vco_trnoise": {
+      "f0_mhz": 400.205,
+      "sigma_T_ps": 3.057,
+      "sigma_c2c_ps": 4.397,
+      "c_s": 3.878804218986184e-15,
+      "L_white_1M_dbc_hz": -92.07,
+      "n_cycles": 399,
+      "vctrl_V": 0.744
+    },
+    "vco_psrr": {
+      "dc_sweep": {
+        "1.62": 349.851,
+        "1.75": 386.832,
+        "1.80": 399.975,
+        "1.85": 412.556,
+        "1.98": 442.764
+      },
+      "kvdd_static_mhz_v": 258.09,
+      "kvdd_dyn_10m_mhz_v": 239.22,
+      "df_peak_mhz": 5.98,
+      "beta_10m": 0.598,
+      "spur_10m_50mvpp_dbc": -10.49
+    }
+  },
+  "handover_rc_pex": {},
+  "handover_dummy_ab": {
+    "buf_on_vcp_pk_mV": 3.5975,
+    "buf_off_vcp_pk_mV": 5.1692,
+    "buf_on_vctrl_step_mV": 8.7418,
+    "buf_off_vctrl_step_mV": 8.9841
+  },
+  "lock_det_window_rc": {
+    "TT": {
+      "sweep": {
+        "5.5": false,
+        "6.0": false,
+        "6.5": false,
+        "7.0": false,
+        "7.5": false,
+        "8.0": false,
+        "8.5": true,
+        "9.0": true,
+        "9.5": true,
+        "10.0": true
+      },
+      "t_win_min_ns": 8.5
+    },
+    "FF": {
+      "sweep": {
+        "5.5": false,
+        "6.0": false,
+        "6.5": false,
+        "7.0": false,
+        "7.5": false,
+        "8.0": true,
+        "8.5": true,
+        "9.0": true,
+        "9.5": true,
+        "10.0": true
+      },
+      "t_win_min_ns": 8.0
+    },
+    "SS": {
+      "sweep": {
+        "5.5": false,
+        "6.0": false,
+        "6.5": false,
+        "7.0": false,
+        "7.5": false,
+        "8.0": false,
+        "8.5": false,
+        "9.0": false,
+        "9.5": false,
+        "10.0": false,
+        "10.5": false,
+        "11.0": false,
+        "11.5": true,
+        "12.0": true,
+        "12.5": true
+      },
+      "t_win_min_ns": 11.5
+    }
+  },
+  "spur_table_inband": {
+    "trimmed_0p74pct_static": {
+      "spur_806p5k_dbc": -68.4,
+      "spur_1p613M_dbc": -66.7,
+      "spur_3p125M_dbc": -83.2,
+      "spur_6p250M_dbc": -103.0,
+      "folded_jit_ps": 1.35
+    },
+    "mc1sig_static": {
+      "spur_806p5k_dbc": -54.0,
+      "spur_1p613M_dbc": -52.3,
+      "spur_3p125M_dbc": -68.8,
+      "spur_6p250M_dbc": -88.6,
+      "folded_jit_ps": 7.08
+    },
+    "mc1sig_barrel": {
+      "spur_806p5k_dbc": -45.3,
+      "spur_1p613M_dbc": -58.1,
+      "spur_3p125M_dbc": -59.0,
+      "spur_6p250M_dbc": -61.5,
+      "folded_jit_ps": 11.2
+    },
+    "mc1sig_lfsr": {
+      "spur_806p5k_dbc": -44.9,
+      "spur_1p613M_dbc": -45.9,
+      "spur_3p125M_dbc": -71.4,
+      "spur_6p250M_dbc": -82.1,
+      "folded_jit_ps": 9.47
+    }
+  },
+  "mc_25mhz_corners": {
+    "TT": {
+      "sys_mis_pct": 0.74,
+      "8to1_static_mean_dbc": -104.9,
+      "8to1_static_worst_dbc": -88.8,
+      "8to1_dem_mean_dbc": -112.6,
+      "8to1_dem_worst_dbc": -98.8,
+      "worst_gain_db": 10.0
+    },
+    "FF": {
+      "sys_mis_pct": 3.36,
+      "8to1_static_mean_dbc": -97.6,
+      "8to1_static_worst_dbc": -84.0,
+      "8to1_dem_mean_dbc": -97.4,
+      "8to1_dem_worst_dbc": -90.9,
+      "worst_gain_db": 6.9
+    },
+    "SS": {
+      "sys_mis_pct": 3.05,
+      "8to1_static_mean_dbc": -107.7,
+      "8to1_static_worst_dbc": -94.0,
+      "8to1_dem_mean_dbc": -108.5,
+      "8to1_dem_worst_dbc": -101.2,
+      "worst_gain_db": 7.2
+    }
+  }
+}
