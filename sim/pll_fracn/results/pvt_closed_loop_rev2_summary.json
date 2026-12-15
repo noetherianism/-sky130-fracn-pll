@@ -1,0 +1,39 @@
+{
+  "mmd_exhaustive_550mhz_rc": {
+    "ratios": "N=8..31 (24 ratios)",
+    "TT_27C_1p80V": "24/24 EXACT (max_err=0.0000)",
+    "FF_m40C_1p98V": "24/24 EXACT (max_err=0.0000)",
+    "SS_85C_1p62V": "24/24 EXACT (max_err=0.0000)"
+  },
+  "rev2_hopping_4p5us_tt": {
+    "channels": "N=15 (375 MHz) -> N=16 (400 MHz @ 1.5 us) -> N=18 (450 MHz @ 3.0 us)",
+    "ch2_locked_2p8_3p0us_mhz": 400.11,
+    "ch2_vctrl_pp_mv": 16.1,
+    "ch3_hop_reengage_delay_ns": 108,
+    "ch3_relock_first_us": 3.612,
+    "ch3_relock_final_us": 4.252
+  },
+  "rev2_closed_loop_pvt_403p125": {
+    "TT_27C_1p80V": {
+      "lock_us": 2.132,
+      "vctrl_pp_mv": 11.3,
+      "period_jit_ps": 10.0,
+      "power_mw": 2.49,
+      "gear_lo_stable": true
+    },
+    "FF_m40C_1p98V": {
+      "f_2p25_2p45us_mhz": 402.27,
+      "vctrl_avg_v": 0.912,
+      "power_mw": 3.63,
+      "gear_lo_entry_us": 2.251,
+      "retrigger_us": 2.382,
+      "note": "Confirms intermittent re-triggering under t_win=5.6 ns < 6.25 ns MASH peak"
+    },
+    "SS_85C_1p62V": {
+      "f_2p3_2p5us_mhz": 408.30,
+      "vctrl_avg_v": 1.184,
+      "power_mw": 1.97,
+      "note": "Monotonic acquisition from 295 MHz with zero MMD failures; slower pull-in due to reduced Icp and Kvco"
+    }
+  }
+}

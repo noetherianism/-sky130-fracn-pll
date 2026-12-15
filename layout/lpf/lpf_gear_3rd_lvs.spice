@@ -1,0 +1,64 @@
+* NGSPICE file created from lpf_gear_3rd.ext - technology: sky130A
+
+.subckt sky130_fd_pr__res_xhigh_po_1p41_32XENN B R1 R2
+X0 R1 R2 B sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+.ends
+
+.subckt lpf_gear_3rd vcp vctrl_vco gear_hi gear_hib vdd vss
+Xxr1_3 vss xr1_3/R1 xr1_4/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr1_4 vss xr1_5/R1 xr1_4/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr1_5 vss xr1_5/R1 xr1_5/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr3_1 vss vcp xr3_2/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr3_2 vss vctrl_vco xr3_2/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr1_1 vss vcp xr1_2/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+Xxr1_2 vss xr1_3/R1 xr1_2/R2 sky130_fd_pr__res_xhigh_po_1p41_32XENN
+X0 xr1_5/R2 gear_hib xr1_3/R1 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X1 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X2 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X3 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X4 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X5 vctrl_vco gear_hi vcp vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X6 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X7 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X8 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X9 vcp gear_hib vctrl_vco vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X10 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X11 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X12 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X13 vctrl_vco gear_hib vcp vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X14 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X15 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X16 xr1_3/R1 gear_hib xr1_5/R2 vdd sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X17 vcp gear_hi vctrl_vco vss sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X18 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X19 xr1_5/R2 gear_hi xr1_3/R1 vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X20 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X21 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X22 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X23 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X24 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X25 vctrl_vco gear_hib vcp vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X26 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X27 xr1_3/R1 gear_hib xr1_5/R2 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X28 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X29 vcp gear_hib vctrl_vco vdd sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X30 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X31 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X32 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X33 vss vcp sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
+X34 vss vctrl_vco sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
+X35 xr1_3/R1 gear_hi xr1_5/R2 vss sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X36 vcp vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
+X37 vctrl_vco vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
+X38 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X39 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X40 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X41 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X42 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X43 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X44 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X45 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X46 xr1_5/R2 gear_hib xr1_3/R1 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X47 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+.ends
+

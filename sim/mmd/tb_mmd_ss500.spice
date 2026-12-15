@@ -1,0 +1,37 @@
+* Quick SS 85C 1.62V @ 500 MHz check for mmd_8to31 (well above SS VCO peak 422 MHz!)
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" ss
+.include "sim/mmd/mmd_8to31.spice"
+.temp 85
+.options reltol=3e-3 vntol=2e-5 abstol=1e-11 method=gear
+Vdd vdd 0 DC 1.62
+Vss vss 0 DC 0
+Vclk clk_in 0 PULSE(0 1.62 0.5n 50p 50p 0.95n 2.0n)
+Vp0 p0 0 DC 0
+Vp1 p1 0 DC 0
+Vp2 p2 0 DC 0
+Vp3 p3 0 DC 0
+Vp4 p4 0 DC 1.62
+Xmmd clk_in p0 p1 p2 p3 p4 fb vdd vss mmd_8to31
+Cload fb 0 30f
+.control
+  echo "=== MMD_8to31 SS 85C 1.62V @ 500 MHz CHECK ==="
+  foreach nval 13 15 16 17 31
+    let b0 = ($nval % 2) * 1.62
+    let b1 = (floor($nval / 2) % 2) * 1.62
+    let b2 = (floor($nval / 4) % 2) * 1.62
+    let b3 = (floor($nval / 8) % 2) * 1.62
+    let b4 = (floor($nval / 16) % 2) * 1.62
+    alter Vp0 = $&b0
+    alter Vp1 = $&b1
+    alter Vp2 = $&b2
+    alter Vp3 = $&b3
+    alter Vp4 = $&b4
+    tran 40p 420n uic
+    meas tran t1 when v(fb)=0.81 rise=2 td=50n
+    meas tran t2 when v(fb)=0.81 rise=5 td=50n
+    let n_meas = ((t2 - t1) / 3) / 2.0e-9
+    echo "  SS 500MHz N_target = $nval -> N_meas = $&n_meas"
+  end
+  quit
+.endc
+.end

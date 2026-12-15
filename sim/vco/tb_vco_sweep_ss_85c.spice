@@ -1,0 +1,51 @@
+* PVT Sweep Testbench: ss_85c (corner=ss, T=85C, VDD=1.62V)
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" ss
+.include "sim/vco/vco_diff4.spice"
+
+.temp 85
+.param vdd_val=1.62
+.param vctrl_val=0.9
+
+Vdd   vdd   0 DC {vdd_val}
+Vss   vss   0 DC 0
+Vctrl vctrl 0 DC {vctrl_val}
+
+Xdut vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Cload clk_out 0 20f
+
+.ic v(i_p)=1.54 v(i_n)=0.08 v(q_p)=0.81 v(q_n)=0.81
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/vco/results
+  echo "vctrl,freq_mhz,pwr_mw,vsw_mv,vbp,vbn,iq_deg" > sim/vco/results/vco_sweep_ss_85c.csv
+
+  foreach vc 0.30 0.40 0.50 0.60 0.70 0.80 0.90 1.00 1.10 1.20 1.30 1.40 1.50
+    alter Vctrl = $vc
+    tran 25p 95n uic
+    meas tran t1 when v(clk_out)=0.810 rise=1 td=35n
+    meas tran t2 when v(clk_out)=0.810 rise=6 td=35n
+    let fmhz = 5 / (t2 - t1) / 1e6
+    meas tran idd avg i(Vdd) from=40n to=90n
+    let pmw = -idd * 1.62 * 1e3
+    meas tran ipmax max v(i_p) from=40n to=90n
+    meas tran ipmin min v(i_p) from=40n to=90n
+    let vsw = (ipmax - ipmin) * 1e3
+    meas tran vbp_a avg v(xdut.vbp) from=40n to=90n
+    meas tran vbn_a avg v(xdut.vbn) from=40n to=90n
+    let vdi = v(i_p) - v(i_n)
+    let vdq = v(q_p) - v(q_n)
+    meas tran tiz when vdi=0 rise=2 td=40n
+    meas tran tqz when vdq=0 rise=2 td=40n
+    let per = (t2 - t1) / 5
+    let iq = ((tqz - tiz) / per) * 360
+    if iq < 0
+      let iq = iq + 360
+    end
+    echo "$vc,$&fmhz,$&pmw,$&vsw,$&vbp_a,$&vbn_a,$&iq" >> sim/vco/results/vco_sweep_ss_85c.csv
+  end
+
+  quit
+.endc
+.end

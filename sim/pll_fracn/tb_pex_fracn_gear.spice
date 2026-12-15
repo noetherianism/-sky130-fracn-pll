@@ -1,0 +1,95 @@
+* ============================================================================
+* Post-Layout PEX Closed-Loop Verification #1 (Rev-2 Tape-Out):
+* Fractional-N 403.125 MHz with Automatic 8:1 Gear-Shifting Fast-Lock
+* Netlist: layout/pll_fracn/pll_fracn_top_pex_sim.spice (2,656 FETs, Rev-2 MMD + 8.3ns lock_det)
+* Settings: N_int=16, K=32/256 (0.125), dsm_en=1, gear_auto=1 -> Fout=403.125 MHz
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/pll_fracn/pll_fracn_top_pex_sim.spice"
+
+.temp 27
+.options reltol=4e-3 vntol=3e-5 abstol=1e-11
+
+Vavdd avdd 0 DC 1.8
+Vdvdd dvdd 0 DC 1.8
+Vavss avss 0 DC 0
+Vdvss dvss 0 DC 0
+
+* 25 MHz Reference Clock (T = 40 ns, 50% duty, 80 ps edges)
+Vref ref 0 PULSE(0 1.8 10n 80p 80p 19.92n 40n)
+
+* Active-low reset pulse (0..30ns -> high)
+Vrst rst_b 0 PWL(0 0 28n 0 30n 1.8)
+
+* Enable MASH 1-1-1 DSM & Automatic 8:1 Gear-Shifting
+Vdsmen dsm_en    0 DC 1.8
+Vgauto gear_auto 0 DC 1.8
+
+* K = 32 = 8'b0010_0000 (k5 = 1.8V, rest 0V -> +32/256 = +0.125 -> +3.125 MHz)
+Vk0 k0 0 DC 0
+Vk1 k1 0 DC 0
+Vk2 k2 0 DC 0
+Vk3 k3 0 DC 0
+Vk4 k4 0 DC 0
+Vk5 k5 0 DC 1.8
+Vk6 k6 0 DC 0
+Vk7 k7 0 DC 0
+
+* N_int = 16 = 5'b10000 (ni4 = 1.8V)
+Vni0 ni0 0 DC 0
+Vni1 ni1 0 DC 0
+Vni2 ni2 0 DC 0
+Vni3 ni3 0 DC 0
+Vni4 ni4 0 DC 1.8
+
+Xdut ref rst_b dsm_en gear_auto
++ k0 k1 k2 k3 k4 k5 k6 k7
++ ni0 ni1 ni2 ni3 ni4
++ clk_out i_p i_n q_p q_n vctrl fb locked
++ avdd avss dvdd dvss pll_fracn_top
+
+Cload clk_out 0 20f
+
+* Start 48 MHz below lock (0.70 V ~ 355 MHz) to prove Fast-Lock -> Auto Gear-Shift -> Low-Jitter Lock!
+.ic v(vctrl)=0.70 v(xdut.xlpf/vcp)=0.70 v(xdut.xlpf/xr1_5/R2)=0.70
++ v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+
+.save v(vctrl) v(xdut.xlpf/vcp) v(clk_out) v(ref) v(fb) v(locked) v(xdut.xld/gear_hi) i(Vavdd) i(Vdvdd)
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/pll_fracn/results
+
+  tran 100p 3.0u uic
+
+  * Lock detect transition time
+  meas tran t_lock_det when v(locked)=0.90 rise=1 td=0.15u
+
+  * Steady-state fractional frequency (1.6u .. 2.95u -> 1.35 us = 540+ cycles)
+  meas tran tv1 when v(clk_out)=0.90 rise=10  td=1.6u
+  meas tran tv2 when v(clk_out)=0.90 rise=510 td=1.6u
+  let fout_mhz = 500 / (tv2 - tv1) / 1e6
+
+  * Steady-state Vctrl stats in Gear-LO (1.8u .. 2.95u)
+  meas tran vc_avg avg v(vctrl) from=1.8u to=2.95u
+  meas tran vc_max max v(vctrl) from=1.8u to=2.95u
+  meas tran vc_min min v(vctrl) from=1.8u to=2.95u
+  let vc_rip_mv = (vc_max - vc_min) * 1e3
+
+  * Power during Fast-Lock Gear-HI (0.15u..0.55u) vs Locked Gear-LO (1.8u..2.95u)
+  meas tran iav_hi avg i(Vavdd) from=0.15u to=0.55u
+  meas tran iav_lo avg i(Vavdd) from=1.8u  to=2.95u
+  meas tran idv_lo avg i(Vdvdd) from=1.8u  to=2.95u
+  let p_ana_hi_mw = -iav_hi * 1.8 * 1e3
+  let p_ana_lo_mw = -iav_lo * 1.8 * 1e3
+  let p_dig_lo_mw = -idv_lo * 1.8 * 1e3
+  let p_tot_lo_mw = p_ana_lo_mw + p_dig_lo_mw
+
+  echo "=== PEX FRAC-N GEAR-SHIFT 403.125 MHz (gear_auto=1) ==="
+  print t_lock_det fout_mhz vc_avg vc_rip_mv p_ana_hi_mw p_ana_lo_mw p_dig_lo_mw p_tot_lo_mw
+
+  wrdata sim/pll_fracn/results/pex_fracn_gear.txt v(vctrl) v(clk_out) v(fb) v(locked) v(xdut.xld/gear_hi)
+  quit
+.endc
+.end

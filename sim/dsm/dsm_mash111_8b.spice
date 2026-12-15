@@ -1,0 +1,188 @@
+* ============================================================================
+* Sky130 Full-Custom Transistor-Level 8-Bit MASH 1-1-1 Delta-Sigma Modulator
+* (dsm_mash111_8b)
+* Architecture:
+*   - 3x 8-bit static CMOS ripple-carry accumulators (ACC1, ACC2, ACC3)
+*   - ACC1 bit 0 preset to 1 on rst_b=0 (odd seed -> suppresses idle tones!)
+*   - Positive-only error cancellation (3 FAs + 3 DFFs):
+*       y_off = c1 + c2 + ~c2_d1 + c3 + c3_d2 + 2*(~c3_d1) in [0..7]
+*       y[4:0] = y_off - 3 in [-3..+4] (2's complement, 3 FAs + 1 INV)
+*   - 5-bit adder (n_int + y) + 5 glitch-free registered output DFFs
+*   - 5-bit dsm_en bypass MUX (dsm_en=0 -> pure Integer-N n_out=n_int;
+*                              dsm_en=1 -> Fractional-N MASH 1-1-1 n_out)
+* Frequency resolution: Fref / 256 = 25 MHz / 256 = 97.65625 kHz
+* Technology: SkyWater 130nm (sky130A), 1.8V static CMOS
+* ============================================================================
+
+* --- Compact Static CMOS Leaf Cells (L = 0.15 um, uniform row pitch) ---
+
+.subckt dsm_inv a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+.ends dsm_inv
+
+.subckt dsm_nand2 a b y vdd vss
+Xmp1 y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp2 y b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn1 y a n1  vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+Xmn2 n1 b vss vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+.ends dsm_nand2
+
+.subckt dsm_tg a en_n en_p b vdd vss
+Xmn a en_n b vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+Xmp a en_p b vdd sky130_fd_pr__pfet_01v8 w=0.80 l=0.15
+.ends dsm_tg
+
+* 2:1 Static TG MUX (sel=0 -> a, sel=1 -> b)
+.subckt dsm_mux2 a b sel y vdd vss
+Xis sel selb vdd vss dsm_inv
+Xta a selb sel  y vdd vss dsm_tg
+Xtb b sel  selb y vdd vss dsm_tg
+.ends dsm_mux2
+
+* Static TG Rising-Edge DFF with Active-Low Async Clear (clr_b=0 -> q=0, qb=1)
+.subckt dsm_dff_clr d clk clr_b q qb vdd vss
+Xic1 clk  clkb vdd vss dsm_inv
+Xic2 clkb clki vdd vss dsm_inv
+Xtg_m1 d    clkb clki m_in vdd vss dsm_tg
+Xmn_m1 m_in clr_b mb vdd vss dsm_nand2
+Xim_fb mb   m_fb vdd vss dsm_inv
+Xtg_m2 m_fb clki clkb m_in vdd vss dsm_tg
+Xtg_s1 mb   clki clkb s_in vdd vss dsm_tg
+Xis_q  s_in q    vdd vss dsm_inv
+Xns_qb q    clr_b qb vdd vss dsm_nand2
+Xtg_s2 qb   clkb clki s_in vdd vss dsm_tg
+.ends dsm_dff_clr
+
+* 28T Static CMOS Mirror Full Adder (a, b, cin -> sum, cout)
+.subckt dsm_fa a b cin sum cout vdd vss
+* --- Carry-bar (cob) network ---
+* PMOS pull-up: (a & b) || ((a || b) & cin)
+Xmp_c1 p1 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_c2 cob b p1 vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_c3 p2 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_c4 p2 b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_c5 cob cin p2 vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+* NMOS pull-down: (a & b) || ((a || b) & cin)
+Xmn_c1 cob a n1 vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_c2 n1  b vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_c3 cob cin n2 vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_c4 n2  a vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_c5 n2  b vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+* Invert cob -> cout
+Xi_co cob cout vdd vss dsm_inv
+
+* --- Sum-bar (sb) network ---
+* PMOS pull-up: ((a || b || cin) & cob) || (a & b & cin)
+Xmp_s1 p3 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_s2 p3 b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_s3 p3 cin vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_s4 sb cob p3 vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp_s5 p4 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xmp_s6 p5 b p4 vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xmp_s7 sb cin p5 vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+* NMOS pull-down: ((a || b || cin) & cob) || (a & b & cin)
+Xmn_s1 sb cob n3 vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_s2 n3 a vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_s3 n3 b vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_s4 n3 cin vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn_s5 sb a n4 vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+Xmn_s6 n4 b n5 vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+Xmn_s7 n5 cin vss vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+* Invert sb -> sum
+Xi_su sb sum vdd vss dsm_inv
+.ends dsm_fa
+
+* --- 1-Bit Accumulator Slice (Clear to 0 on rst_b=0) ---
+.subckt dsm_acc1_clr a cin clk rst_b q cout vdd vss
+Xfa a q cin s cout vdd vss dsm_fa
+Xff s clk rst_b q qb vdd vss dsm_dff_clr
+.ends dsm_acc1_clr
+
+* --- 1-Bit Accumulator Slice (Preset to 1 on rst_b=0 for Odd Seed!) ---
+.subckt dsm_acc1_pre a cin clk rst_b q cout vdd vss
+Xfa a q cin s cout vdd vss dsm_fa
+Xis s sb vdd vss dsm_inv
+Xff sb clk rst_b qb q vdd vss dsm_dff_clr
+.ends dsm_acc1_pre
+
+* --- 8-Bit Accumulator (Reset = 0x00) ---
+.subckt dsm_acc8 a0 a1 a2 a3 a4 a5 a6 a7 clk rst_b q0 q1 q2 q3 q4 q5 q6 q7 cout vdd vss
+Xb0 a0 vss clk rst_b q0 c1 vdd vss dsm_acc1_clr
+Xb1 a1 c1  clk rst_b q1 c2 vdd vss dsm_acc1_clr
+Xb2 a2 c2  clk rst_b q2 c3 vdd vss dsm_acc1_clr
+Xb3 a3 c3  clk rst_b q3 c4 vdd vss dsm_acc1_clr
+Xb4 a4 c4  clk rst_b q4 c5 vdd vss dsm_acc1_clr
+Xb5 a5 c5  clk rst_b q5 c6 vdd vss dsm_acc1_clr
+Xb6 a6 c6  clk rst_b q6 c7 vdd vss dsm_acc1_clr
+Xb7 a7 c7  clk rst_b q7 cout vdd vss dsm_acc1_clr
+.ends dsm_acc8
+
+* --- 8-Bit Accumulator with Odd Seed (Reset = 0x01) ---
+.subckt dsm_acc8_seed1 a0 a1 a2 a3 a4 a5 a6 a7 clk rst_b q0 q1 q2 q3 q4 q5 q6 q7 cout vdd vss
+Xb0 a0 vss clk rst_b q0 c1 vdd vss dsm_acc1_pre
+Xb1 a1 c1  clk rst_b q1 c2 vdd vss dsm_acc1_clr
+Xb2 a2 c2  clk rst_b q2 c3 vdd vss dsm_acc1_clr
+Xb3 a3 c3  clk rst_b q3 c4 vdd vss dsm_acc1_clr
+Xb4 a4 c4  clk rst_b q4 c5 vdd vss dsm_acc1_clr
+Xb5 a5 c5  clk rst_b q5 c6 vdd vss dsm_acc1_clr
+Xb6 a6 c6  clk rst_b q6 c7 vdd vss dsm_acc1_clr
+Xb7 a7 c7  clk rst_b q7 cout vdd vss dsm_acc1_clr
+.ends dsm_acc8_seed1
+
+* --- Top-Level 8-Bit MASH 1-1-1 Delta-Sigma Modulator ---
+.subckt dsm_mash111_8b clk rst_b dsm_en
++ k0 k1 k2 k3 k4 k5 k6 k7
++ ni0 ni1 ni2 ni3 ni4
++ no0 no1 no2 no3 no4
++ vdd vss
+
+* Local buffered clock tree (keeps clk load light on MMD fb output!)
+Xck1 clk  clkb vdd vss dsm_inv
+Xck2 clkb clki vdd vss dsm_inv
+
+* 1. Three Cascaded 8-Bit Accumulators (ACC1 seeded to 0x01!)
+Xacc1 k0 k1 k2 k3 k4 k5 k6 k7 clki rst_b q1_0 q1_1 q1_2 q1_3 q1_4 q1_5 q1_6 q1_7 c1 vdd vss dsm_acc8_seed1
+Xacc2 q1_0 q1_1 q1_2 q1_3 q1_4 q1_5 q1_6 q1_7 clki rst_b q2_0 q2_1 q2_2 q2_3 q2_4 q2_5 q2_6 q2_7 c2 vdd vss dsm_acc8
+Xacc3 q2_0 q2_1 q2_2 q2_3 q2_4 q2_5 q2_6 q2_7 clki rst_b q3_0 q3_1 q3_2 q3_3 q3_4 q3_5 q3_6 q3_7 c3 vdd vss dsm_acc8
+
+* 2. Error Cancellation Delay Registers (c2_d1, c3_d1, c3_d2)
+Xdc2  c2    clki rst_b c2_d1 c2_d1b vdd vss dsm_dff_clr
+Xdc3a c3    clki rst_b c3_d1 c3_d1b vdd vss dsm_dff_clr
+Xdc3b c3_d1 clki rst_b c3_d2 c3_d2b vdd vss dsm_dff_clr
+
+* 3. Positive-Only MASH 1-1-1 Recombination: y_off[2:0] in [0..7]
+Xfa_r1 c1   c2   c2_d1b s_a   c_a   vdd vss dsm_fa
+Xfa_r2 s_a  c3   c3_d2  yoff0 c_b   vdd vss dsm_fa
+Xfa_r3 c_a  c_b  c3_d1b yoff1 yoff2 vdd vss dsm_fa
+
+* 4. Convert y_off [0..7] -> signed 5-bit y[4:0] = y_off - 3 (add 5'b11101)
+*    Bit 0..2: y_off[2:0] + 3'b101; Bit 3..4: y3 = y4 = ~cy2
+Xfa_y0 yoff0 vdd vss y0 cy0 vdd vss dsm_fa
+Xfa_y1 yoff1 vss cy0 y1 cy1 vdd vss dsm_fa
+Xfa_y2 yoff2 vdd cy1 y2 cy2 vdd vss dsm_fa
+Xiy34  cy2   y34     vdd vss dsm_inv
+
+* 5. 5-Bit Modulus Adder: n_sum[4:0] = n_int[4:0] + y[4:0]
+Xfa_n0 ni0 y0  vss ns0 cn0 vdd vss dsm_fa
+Xfa_n1 ni1 y1  cn0 ns1 cn1 vdd vss dsm_fa
+Xfa_n2 ni2 y2  cn1 ns2 cn2 vdd vss dsm_fa
+Xfa_n3 ni3 y34 cn2 ns3 cn3 vdd vss dsm_fa
+Xfa_n4 ni4 y34 cn3 ns4 cn4 vdd vss dsm_fa
+
+* 6. Glitch-Free Output Register (reset to 16 = 5'b10000 on rst_b=0!)
+Xnr0 ns0 clki rst_b nr0 nr0b vdd vss dsm_dff_clr
+Xnr1 ns1 clki rst_b nr1 nr1b vdd vss dsm_dff_clr
+Xnr2 ns2 clki rst_b nr2 nr2b vdd vss dsm_dff_clr
+Xnr3 ns3 clki rst_b nr3 nr3b vdd vss dsm_dff_clr
+Xins4 ns4 ns4b vdd vss dsm_inv
+Xnr4 ns4b clki rst_b nr4b nr4 vdd vss dsm_dff_clr
+
+* 7. Mode Select MUX (dsm_en=0 -> Integer-N n_int; dsm_en=1 -> Fractional-N nr)
+Xmx0 ni0 nr0 dsm_en no0 vdd vss dsm_mux2
+Xmx1 ni1 nr1 dsm_en no1 vdd vss dsm_mux2
+Xmx2 ni2 nr2 dsm_en no2 vdd vss dsm_mux2
+Xmx3 ni3 nr3 dsm_en no3 vdd vss dsm_mux2
+Xmx4 ni4 nr4 dsm_en no4 vdd vss dsm_mux2
+
+.ends dsm_mash111_8b

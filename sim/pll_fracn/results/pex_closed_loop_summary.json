@@ -1,0 +1,82 @@
+{
+  "rev": "Rev-2 (Registered-Modulus MMD + 8.3ns PEX lock_det, 2,656 FETs)",
+  "fracn_gear_403p125": {
+    "t_first_lock_us": 1.6515536,
+    "t_final_gear_lo_us": 2.1316536,
+    "unlock_retriggers_after_final_lock": 0,
+    "gear_lo_steady_2p4_3p0": {
+      "n_cycles": 234,
+      "fout_mhz": 397.8389956777429,
+      "vc_avg_v": 0.8071588782087156,
+      "vc_pp_mv": 11.306620999999906,
+      "vc_rms_mv": 3.0504159826882784,
+      "per_jit_ps": 9.954022254670084,
+      "c2c_jit_ps": 8.461167032482223,
+      "tie_rms_ps": 250.1486711506424
+    },
+    "gear_lo_full_2p15_3p0": {
+      "n_cycles": 334,
+      "fout_mhz": 398.9876016637407,
+      "vc_avg_v": 0.8101726252242668,
+      "vc_pp_mv": 36.556656999999994,
+      "vc_rms_mv": 7.439727747415409,
+      "per_jit_ps": 19.064356697496667,
+      "c2c_jit_ps": 9.580144302275215,
+      "tie_rms_ps": 773.9312530444413
+    },
+    "power_mw": {
+      "analog_hi": 1.272,
+      "analog_lo": 1.423,
+      "digital_lo": 1.066,
+      "total_lo": 2.489
+    }
+  },
+  "fracn_base_403p125": {
+    "n_cycles": 460,
+    "fout_mhz": 401.2276704236246,
+    "vc_avg_v": 0.8157866571680813,
+    "vc_pp_mv": 95.44191300000004,
+    "vc_rms_mv": 17.43857963811329,
+    "per_jit_ps": 43.30240048228857,
+    "c2c_jit_ps": 19.996214979574894,
+    "tie_rms_ps": 1097.7034747006544
+  },
+  "ab_improvement": {
+    "vctrl_pp_reduction_x": 8.441241021521888,
+    "vctrl_rms_reduction_x": 5.716787394598219,
+    "per_jitter_reduction_x": 4.350241477707423,
+    "tie_rms_reduction_x": 4.388204301271721
+  },
+  "hopping_3ch": {
+    "ch1_375": {
+      "n_cycles": 87,
+      "fout_mhz": 367.40910557110544,
+      "vc_avg_v": 0.7263065382991144,
+      "vc_pp_mv": 73.13064899999999,
+      "vc_rms_mv": 18.51598383509006,
+      "per_jit_ps": 49.30493873853448,
+      "c2c_jit_ps": 30.371722770674193,
+      "tie_rms_ps": 257.2020161452388
+    },
+    "ch2_400": {
+      "n_cycles": 115,
+      "fout_mhz": 400.05020362616415,
+      "vc_avg_v": 0.8128334617829277,
+      "vc_pp_mv": 72.40093000000003,
+      "vc_rms_mv": 20.345251197805727,
+      "per_jit_ps": 50.97893717322332,
+      "c2c_jit_ps": 23.5148335183914,
+      "tie_rms_ps": 779.1726458837687
+    },
+    "ch3_450": {
+      "n_cycles": 130,
+      "fout_mhz": 452.58922564715897,
+      "vc_avg_v": 0.9465972760880587,
+      "vc_pp_mv": 91.80736100000009,
+      "vc_rms_mv": 30.663341722841917,
+      "per_jit_ps": 58.9285116384502,
+      "c2c_jit_ps": 26.52252705713623,
+      "tie_rms_ps": 1047.4740379742263
+    }
+  }
+}

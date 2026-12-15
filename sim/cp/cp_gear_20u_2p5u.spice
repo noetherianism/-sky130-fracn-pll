@@ -1,0 +1,96 @@
+* ============================================================================
+* Sky130 8:1 Dual-Bandwidth Gear-Shifting Current-Steering Charge Pump
+* (cp_gear_20u_2p5u: 20.0 uA Fast-Lock <-> 2.5 uA Low-Jitter Fractional-N)
+* ============================================================================
+* Architecture:
+*   - Reuses verified Milestone-1 cp_bias (20 uA master) & cp_buf (unity-gain)
+*   - Exact 1:7 unit-finger current segmentation (L = 2.0 um):
+*       * Base branch  (always ON, 2.5 uA): PMOS w=3.0 (nf=1), NMOS w=1.0 (nf=1)
+*       * Turbo branch (gear_hi=1, 17.5 uA): PMOS w=21.0 (nf=7), NMOS w=7.0 (nf=7)
+*       * Total (gear_hi=1): PMOS w=24.0 (8 fingers), NMOS w=8.0 (8 fingers) -> 20.0 uA!
+*   - Zero-glitch gear transition:
+*       * Turbo switches gated by up_hi = up & gear_hi, dn_hi = dn & gear_hi
+*       * Turbo bias nodes (vbp_hi, vbn_hi) gated cleanly to VDD/VSS when gear_hi=0
+*         -> eliminates turbo noise AND saves ~63 uW steady-state power!
+* ============================================================================
+
+* --- Small local CMOS gates for clean switch/bias gating ---
+.subckt cpg_inv a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+.ends cpg_inv
+
+.subckt cpg_nand2 a b y vdd vss
+Xmp1 y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xmp2 y b vdd vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xmn1 y a n1  vss sky130_fd_pr__nfet_01v8 w=1.00 l=0.15
+Xmn2 n1 b vss vss sky130_fd_pr__nfet_01v8 w=1.00 l=0.15
+.ends cpg_nand2
+
+.subckt cpg_tg a en_n en_p b vdd vss
+Xmn a en_n b vss sky130_fd_pr__nfet_01v8 w=1.00 l=0.15
+Xmp a en_p b vdd sky130_fd_pr__pfet_01v8 w=1.80 l=0.15
+.ends cpg_tg
+
+* --- Unity-Gain Op-Amp Buffer (identical to verified M1 cp_buf) ---
+.subckt cpg_buf vin vout vbn_bias vdd vss
+Xm_in1 n_a  vout n_tail vss sky130_fd_pr__nfet_01v8 l=0.50 w=6.0 nf=4
+Xm_in2 n_b  vin  n_tail vss sky130_fd_pr__nfet_01v8 l=0.50 w=6.0 nf=4
+Xm_p1  n_a  n_a  vdd    vdd sky130_fd_pr__pfet_01v8 l=0.50 w=8.0 nf=4
+Xm_p2  n_b  n_a  vdd    vdd sky130_fd_pr__pfet_01v8 l=0.50 w=8.0 nf=4
+Xm_tl1 n_tail vbn_bias vss vss sky130_fd_pr__nfet_01v8 l=2.0 w=6.0 nf=4
+Xm_outp vout n_b      vdd vdd sky130_fd_pr__pfet_01v8 l=0.40 w=16.0 nf=8
+Xm_outn vout vbn_bias vss vss sky130_fd_pr__nfet_01v8 l=2.0  w=14.0 nf=8
+Xrz_c n_b  n_rc vss sky130_fd_pr__res_xhigh_po_1p41 l=2.65
+Xcc_m n_rc vout     sky130_fd_pr__cap_mim_m3_1 w=14.0 l=14.0
+.ends cpg_buf
+
+* --- Master 20 uA Bias Generator (identical to verified M1 cp_bias) ---
+.subckt cpg_bias vbp_cp vbn_cp vdd vss
+Xr_ref1 vdd    n_r1   vss sky130_fd_pr__res_xhigh_po_1p41 l=8.90
+Xr_ref2 n_r1   n_r2   vss sky130_fd_pr__res_xhigh_po_1p41 l=8.90
+Xr_ref3 n_r2   n_r3   vss sky130_fd_pr__res_xhigh_po_1p41 l=8.90
+Xr_ref4 n_r3   vbn_cp vss sky130_fd_pr__res_xhigh_po_1p41 l=8.90
+Xm_nref vbn_cp vbn_cp vss vss sky130_fd_pr__nfet_01v8 l=2.0 w=8.0 nf=4
+Xm_nmir vbp_cp vbn_cp vss vss sky130_fd_pr__nfet_01v8 l=2.0 w=8.0 nf=4
+Xm_pref vbp_cp vbp_cp vdd vdd sky130_fd_pr__pfet_01v8 l=2.0 w=24.0 nf=8
+.ends cpg_bias
+
+* --- Top-Level 8:1 Gear-Shifting Charge Pump ---
+.subckt cp_gear_20u_2p5u up upb dn dnb gear_hi gear_hib vctrl vdd vss
+Xbias vbp_cp vbn_cp vdd vss cpg_bias
+Xbuf  vctrl  v_dum  vbn_cp vdd vss cpg_buf
+
+* Gate turbo UP/DN controls:
+*   gear_hi=1 -> up_hi=up, upb_hi=~up, dn_hi=dn, dnb_hi=~dn
+*   gear_hi=0 -> up_hi=0,  upb_hi=1,   dn_hi=0,  dnb_hi=1 (turbo switches to vctrl OFF!)
+Xn_up up gear_hi upb_hi vdd vss cpg_nand2
+Xi_up upb_hi up_hi vdd vss cpg_inv
+Xn_dn dn gear_hi dnb_hi vdd vss cpg_nand2
+Xi_dn dnb_hi dn_hi vdd vss cpg_inv
+
+* Gate turbo bias nodes cleanly (saves 35 uA / 63 uW & cuts turbo noise when gear_hi=0!)
+Xtg_bp vbp_cp gear_hi gear_hib vbp_hi vdd vss cpg_tg
+Xm_pclamp vbp_hi gear_hi vdd vdd sky130_fd_pr__pfet_01v8 w=1.20 l=0.15
+Xtg_bn vbn_cp gear_hi gear_hib vbn_hi vdd vss cpg_tg
+Xm_nclamp vbn_hi gear_hib vss vss sky130_fd_pr__nfet_01v8 w=1.00 l=0.15
+
+* --- Base 2.5 uA Branch (ALWAYS ON, 1 unit finger: PMOS 3.0 um, NMOS 1.0 um) ---
+Xm_iup_lo   n_up_lo vbp_cp vdd vdd sky130_fd_pr__pfet_01v8 l=2.0 w=3.0 nf=1
+Xm_sw_up_lo vctrl   upb    n_up_lo vdd sky130_fd_pr__pfet_01v8 l=0.18 w=1.0 nf=1
+Xm_dm_up_lo v_dum   up     n_up_lo vdd sky130_fd_pr__pfet_01v8 l=0.18 w=1.0 nf=1
+
+Xm_idn_lo   n_dn_lo vbn_cp vss vss sky130_fd_pr__nfet_01v8 l=2.0 w=1.0 nf=1
+Xm_sw_dn_lo vctrl   dn     n_dn_lo vss sky130_fd_pr__nfet_01v8 l=0.18 w=0.5 nf=1
+Xm_dm_dn_lo v_dum   dnb    n_dn_lo vss sky130_fd_pr__nfet_01v8 l=0.18 w=0.5 nf=1
+
+* --- Turbo +17.5 uA Branch (ON when gear_hi=1, 7 unit fingers: PMOS 21.0 um, NMOS 7.0 um) ---
+Xm_iup_hi   n_up_hi vbp_hi vdd vdd sky130_fd_pr__pfet_01v8 l=2.0 w=21.0 nf=7
+Xm_sw_up_hi vctrl   upb_hi n_up_hi vdd sky130_fd_pr__pfet_01v8 l=0.18 w=3.5 nf=2
+Xm_dm_up_hi v_dum   up_hi  n_up_hi vdd sky130_fd_pr__pfet_01v8 l=0.18 w=3.5 nf=2
+
+Xm_idn_hi   n_dn_hi vbn_hi vss vss sky130_fd_pr__nfet_01v8 l=2.0 w=7.0 nf=7
+Xm_sw_dn_hi vctrl   dn_hi  n_dn_hi vss sky130_fd_pr__nfet_01v8 l=0.18 w=1.8 nf=2
+Xm_dm_dn_hi v_dum   dnb_hi n_dn_hi vss sky130_fd_pr__nfet_01v8 l=0.18 w=1.8 nf=2
+
+.ends cp_gear_20u_2p5u

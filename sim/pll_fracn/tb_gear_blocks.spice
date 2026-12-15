@@ -1,0 +1,91 @@
+* ============================================================================
+* Unit Verification Testbench for Journal Gear-Shifting Blocks:
+*   1. cp_gear_20u_2p5u (I_UP/I_DN in Gear-HI 20 uA & Gear-LO 2.5 uA + power)
+*   2. lock_det (t_win rejection of 3.5 ns DSM pulse vs 8 ns hop pulse + 4-cyc lock)
+*   3. lpf_gear_3rd (zero-glitch gear transition on vctrl_vco!)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "sim/cp/cp_gear_20u_2p5u.spice"
+.include "sim/lpf/lpf_gear_3rd.spice"
+.include "sim/pll_fracn/lock_det.spice"
+
+.temp 27
+.options reltol=1e-3 vntol=1e-6 abstol=1e-12 method=gear
+
+Vdd vdd 0 DC 1.80
+Vss vss 0 DC 0
+
+* --- Test 1: Gear-Shifting Charge Pump (DC/transient current & mismatch) ---
+Vdd_cp vdd_cp 0 DC 1.80
+Vctrl_dc vctrl_dc 0 DC 0.90
+* UP=1 during [0..200n], DN=1 during [200n..400n]; Gear-HI [0..400n], Gear-LO [400n..800n]
+Vup_c  up_c  0 PWL(0 1.80 199n 1.80 200n 0    399n 0    400n 1.80 599n 1.80 600n 0    800n 0)
+Vupb_c upb_c 0 PWL(0 0    199n 0    200n 1.80 399n 1.80 400n 0    599n 0    600n 1.80 800n 1.80)
+Vdn_c  dn_c  0 PWL(0 0    199n 0    200n 1.80 399n 1.80 400n 0    599n 0    600n 1.80 800n 1.80)
+Vdnb_c dnb_c 0 PWL(0 1.80 199n 1.80 200n 0    399n 0    400n 1.80 599n 1.80 600n 0    800n 0)
+Vgh_c  gh_c  0 PWL(0 1.80 399n 1.80 400n 0    800n 0)
+Vghb_c ghb_c 0 PWL(0 0    399n 0    400n 1.80 800n 1.80)
+Xcp up_c upb_c dn_c dnb_c gh_c ghb_c vctrl_dc vdd_cp vss cp_gear_20u_2p5u
+
+* --- Test 2: Lock Detector ---
+* ref = 25 MHz (T=40n, rise at 20n, 60n, 100n, 140n, 180n, 220n, 260n, 300n, 340n, 380n, 420n, 460n)
+* [0..260n]: narrow 3.0 ns UP pulses (simulating locked MASH DSM dither -> MUST lock by ~180n!)
+* [290n..299n]: wide 9.0 ns UP pulse (simulating channel hop -> MUST unlock immediately!)
+* [300n..560n]: narrow 3.0 ns UP pulses -> MUST re-lock after 4 cycles (~460n)!
+Vref_ld ref_ld 0 PULSE(0 1.80 20n 100p 100p 19.9n 40n)
+Vrst_ld rst_ld 0 PWL(0 0 10n 0 10.2n 1.80)
+Vauto   g_auto 0 DC 1.80
+Vup_ld  up_ld  0 PWL(0 0
++ 50n 0 50.1n 1.8 53.1n 1.8 53.2n 0
++ 90n 0 90.1n 1.8 93.1n 1.8 93.2n 0
++ 130n 0 130.1n 1.8 133.1n 1.8 133.2n 0
++ 170n 0 170.1n 1.8 173.1n 1.8 173.2n 0
++ 210n 0 210.1n 1.8 213.1n 1.8 213.2n 0
++ 285n 0 285.1n 1.8 294.1n 1.8 294.2n 0
++ 330n 0 330.1n 1.8 333.1n 1.8 333.2n 0
++ 560n 0)
+Vdn_ld dn_ld 0 DC 0
+Xld up_ld dn_ld ref_ld rst_ld g_auto gh_ld ghb_ld locked_ld vdd vss lock_det
+
+* --- Test 3: Zero-Glitch LPF Gear Switch at Vctrl = 0.90 V ---
+Xlpf vcp_g vctrl_g gh_c ghb_c vdd vss lpf_gear_3rd
+.ic v(vcp_g)=0.90 v(vctrl_g)=0.90 v(xlpf.n_c1)=0.90
+
+.control
+  tran 100p 800n uic
+  meas tran iup_hi avg i(Vctrl_dc) from=80n to=180n
+  meas tran idn_hi avg i(Vctrl_dc) from=280n to=380n
+  meas tran iup_lo avg i(Vctrl_dc) from=480n to=580n
+  meas tran idn_lo avg i(Vctrl_dc) from=680n to=780n
+  meas tran p_hi avg i(Vdd_cp) from=80n to=180n
+  meas tran p_lo avg i(Vdd_cp) from=480n to=580n
+  let iup_hi_u = -iup_hi * 1e6
+  let idn_hi_u =  idn_hi * 1e6
+  let iup_lo_u = -iup_lo * 1e6
+  let idn_lo_u =  idn_lo * 1e6
+  let p_hi_uw  = -p_hi * 1.80 * 1e6
+  let p_lo_uw  = -p_lo * 1.80 * 1e6
+  let ratio_up = iup_hi_u / iup_lo_u
+  let ratio_dn = idn_hi_u / idn_lo_u
+
+  meas tran t_lock1 when v(locked_ld)=0.9 rise=1
+  meas tran t_unlock when v(locked_ld)=0.9 fall=1
+  meas tran t_lock2 when v(locked_ld)=0.9 rise=2
+  meas tran t_dly_r when v(xld.up_d)=0.9 rise=1 td=45n
+  let twin_ns = (t_dly_r - 50.05e-9) * 1e9
+
+  meas tran v_pre  find v(vctrl_g) at=390n
+  meas tran v_post find v(vctrl_g) at=420n
+  meas tran v_min  min  v(vctrl_g) from=395n to=430n
+  meas tran v_max  max  v(vctrl_g) from=395n to=430n
+  let glitch_mv = (v_max - v_min) * 1e3
+
+  echo "=== CP_GEAR_20U_2P5U RESULTS (@ Vctrl=0.90V) ==="
+  print iup_hi_u idn_hi_u iup_lo_u idn_lo_u ratio_up ratio_dn p_hi_uw p_lo_uw
+  echo "=== LOCK_DET RESULTS ==="
+  print twin_ns t_lock1 t_unlock t_lock2
+  echo "=== LPF_GEAR_3RD SWITCHING GLITCH ==="
+  print v_pre v_post glitch_mv
+  quit
+.endc
+.end

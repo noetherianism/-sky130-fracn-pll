@@ -1,0 +1,172 @@
+* ============================================================================
+* Sky130 4-Stage Differential Current-Starved Ring VCO (Fully Symmetric)
+* ============================================================================
+* NOTE: Sky130 PDK sets ".option scale=1e-6", so MOSFET W, L, PD, PS are in
+*       microns (um) and AD, AS are in um^2 (no 'u'/'p' suffixes on MOS params).
+* Architecture:
+*   - 4-stage differential current-starved CMOS delay cells:
+*     * Dedicated PMOS header (Vbp) + NMOS footer (Vbn) per half-branch ->
+*       immune to common-mode DC collapse, full rail-to-rail swing, high PSRR.
+*     * Weak cross-coupled inverters (~20% strength) on each stage -> locks
+*       strict 180 deg differential phase & 90.0 deg quadrature (I/Q) mode
+*       across all PVT corners (TT / SS / FF) and full Vctrl range.
+*   - High-headroom linearized source-degenerated V-to-I + baseline current.
+*   - Differential-to-Single-Ended (D2S) converter + CMOS clock buffer.
+* Target:
+*   - VDD = 1.8 V, Fout ~ 430-460 MHz @ Vctrl = 0.90 V (TT, 27 C, pre-layout)
+*   - Smooth monotonic tuning ~ 220 - 650 MHz (TT), linear Kvco ~ 300 - 380 MHz/V
+*   - Power ~ 1.0 - 1.3 mW @ 400 MHz, Quadrature I/Q = 90.0 deg +/- 1 deg
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* 1. Differential Current-Starved Delay Cell (Dedicated Branch Starving)
+* ----------------------------------------------------------------------------
+.subckt vco_delay_cell inp inn outp outn vbp vbn vdd vss
++ wid_p=3.0  wid_n=1.5  len_inv=0.18 nf_p=2 nf_n=2
++ wid_xp=0.6 wid_xn=0.42 len_x=0.18
++ wid_hdr=16.0 wid_tl=8.0 len_cur=0.25
+
+* --- Branch 1: inp -> outn (dedicated PMOS header + NMOS footer) ---
+Xm_hdr1 vt1  vbp vdd vdd sky130_fd_pr__pfet_01v8 l={len_cur} w={wid_hdr} nf=4
++ ad={wid_hdr*0.29} as={wid_hdr*0.29} pd={2*(wid_hdr+0.29)} ps={2*(wid_hdr+0.29)}
+Xm_p1   outn inp vt1 vdd sky130_fd_pr__pfet_01v8 l={len_inv} w={wid_p} nf={nf_p}
++ ad={wid_p*0.29} as={wid_p*0.29} pd={2*(wid_p+0.29)} ps={2*(wid_p+0.29)}
+Xm_n1   outn inp vb1 vss sky130_fd_pr__nfet_01v8 l={len_inv} w={wid_n} nf={nf_n}
++ ad={wid_n*0.29} as={wid_n*0.29} pd={2*(wid_n+0.29)} ps={2*(wid_n+0.29)}
+Xm_tl1  vb1  vbn vss vss sky130_fd_pr__nfet_01v8 l={len_cur} w={wid_tl} nf=2
++ ad={wid_tl*0.29} as={wid_tl*0.29} pd={2*(wid_tl+0.29)} ps={2*(wid_tl+0.29)}
+
+* --- Branch 2: inn -> outp (dedicated PMOS header + NMOS footer) ---
+Xm_hdr2 vt2  vbp vdd vdd sky130_fd_pr__pfet_01v8 l={len_cur} w={wid_hdr} nf=4
++ ad={wid_hdr*0.29} as={wid_hdr*0.29} pd={2*(wid_hdr+0.29)} ps={2*(wid_hdr+0.29)}
+Xm_p2   outp inn vt2 vdd sky130_fd_pr__pfet_01v8 l={len_inv} w={wid_p} nf={nf_p}
++ ad={wid_p*0.29} as={wid_p*0.29} pd={2*(wid_p+0.29)} ps={2*(wid_p+0.29)}
+Xm_n2   outp inn vb2 vss sky130_fd_pr__nfet_01v8 l={len_inv} w={wid_n} nf={nf_n}
++ ad={wid_n*0.29} as={wid_n*0.29} pd={2*(wid_n+0.29)} ps={2*(wid_n+0.29)}
+Xm_tl2  vb2  vbn vss vss sky130_fd_pr__nfet_01v8 l={len_cur} w={wid_tl} nf=2
++ ad={wid_tl*0.29} as={wid_tl*0.29} pd={2*(wid_tl+0.29)} ps={2*(wid_tl+0.29)}
+
+* --- Weak cross-coupled inverters (~20% strength) enforcing 180 deg diff lock ---
+Xm_xp1 outn outp vt1 vdd sky130_fd_pr__pfet_01v8 l={len_x} w={wid_xp} nf=1
++ ad={wid_xp*0.29} as={wid_xp*0.29} pd={2*(wid_xp+0.29)} ps={2*(wid_xp+0.29)}
+Xm_xn1 outn outp vb1 vss sky130_fd_pr__nfet_01v8 l={len_x} w={wid_xn} nf=1
++ ad={wid_xn*0.29} as={wid_xn*0.29} pd={2*(wid_xn+0.29)} ps={2*(wid_xn+0.29)}
+
+Xm_xp2 outp outn vt2 vdd sky130_fd_pr__pfet_01v8 l={len_x} w={wid_xp} nf=1
++ ad={wid_xp*0.29} as={wid_xp*0.29} pd={2*(wid_xp+0.29)} ps={2*(wid_xp+0.29)}
+Xm_xn2 outp outn vb2 vss sky130_fd_pr__nfet_01v8 l={len_x} w={wid_xn} nf=1
++ ad={wid_xn*0.29} as={wid_xn*0.29} pd={2*(wid_xn+0.29)} ps={2*(wid_xn+0.29)}
+
+.ends vco_delay_cell
+
+
+* ----------------------------------------------------------------------------
+* 2. High-Headroom Linearized V-to-I Bias Generator (2:1 Master-to-Branch Mirror)
+* ----------------------------------------------------------------------------
+.subckt vco_bias vctrl vbp vbn vdd vss
++ wid_b_p=8.0 wid_b_n=4.0 len_cur=0.25
++ l_rdeg=2.30 l_rmin=4.80
+
+* --- 2a. Minimum baseline current -> clean ~285 MHz floor down to Vctrl=0.3V ---
+Xm_nmin_ref n_nmin n_nmin vss vss sky130_fd_pr__nfet_01v8 l=0.80 w=8.0 nf=4
++ ad=2.32 as=2.32 pd=16.58 ps=16.58
+Xr_min vdd n_nmin vss sky130_fd_pr__res_xhigh_po_1p41 l={l_rmin}
+
+Xm_nmin_mir vbp n_nmin vss vss sky130_fd_pr__nfet_01v8 l=0.80 w=8.0 nf=4
++ ad=2.32 as=2.32 pd=16.58 ps=16.58
+
+* --- 2b. Wide-headroom linearized Vctrl -> I_ctrl converter ---
+Xm_v2i_n vbp vctrl n_v2i_s vss sky130_fd_pr__nfet_01v8 l=0.30 w=24.0 nf=8
++ ad=6.96 as=6.96 pd=48.58 ps=48.58
+Xr_v2i n_v2i_s vss vss sky130_fd_pr__res_xhigh_po_1p41 l={l_rdeg}
+
+* Master PMOS diode (w=16.0 nf=8 -> wide Vbp headroom across PVT including 1.62V SS!)
+Xm_pref vbp vbp vdd vdd sky130_fd_pr__pfet_01v8 l={len_cur} w={2*wid_b_p} nf=8
++ ad={2*wid_b_p*0.29} as={2*wid_b_p*0.29} pd={2*(2*wid_b_p+0.29)} ps={2*(2*wid_b_p+0.29)}
+
+* Mirror 1:2 down into master NMOS diode (Vbn)
+Xm_pmir vbn vbp vdd vdd sky130_fd_pr__pfet_01v8 l={len_cur} w={wid_b_p} nf=4
++ ad={wid_b_p*0.29} as={wid_b_p*0.29} pd={2*(wid_b_p+0.29)} ps={2*(wid_b_p+0.29)}
+Xm_nref vbn vbn vss vss sky130_fd_pr__nfet_01v8 l={len_cur} w={wid_b_n} nf=2
++ ad={wid_b_n*0.29} as={wid_b_n*0.29} pd={2*(wid_b_n+0.29)} ps={2*(wid_b_n+0.29)}
+
+.ends vco_bias
+
+
+* ----------------------------------------------------------------------------
+* 3. Differential-to-Single-Ended (D2S) Converter + CMOS Output Buffer
+* ----------------------------------------------------------------------------
+.subckt vco_d2s inp inn out vbn vdd vss
+Xm_d1 n_m  inp n_t vss sky130_fd_pr__nfet_01v8 l=0.18 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xm_d2 n_o1 inn n_t vss sky130_fd_pr__nfet_01v8 l=0.18 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xm_p1 n_m  n_m vdd vdd sky130_fd_pr__pfet_01v8 l=0.18 w=3.0 nf=2
++ ad=0.87 as=0.87 pd=6.58 ps=6.58
+Xm_p2 n_o1 n_m vdd vdd sky130_fd_pr__pfet_01v8 l=0.18 w=3.0 nf=2
++ ad=0.87 as=0.87 pd=6.58 ps=6.58
+Xm_tl n_t  vbn vss vss sky130_fd_pr__nfet_01v8 l=0.25 w=2.5 nf=2
++ ad=0.725 as=0.725 pd=5.58 ps=5.58
+
+* Shaping inverter 1
+Xm_inv1_p n_o2 n_o1 vdd vdd sky130_fd_pr__pfet_01v8 l=0.15 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xm_inv1_n n_o2 n_o1 vss vss sky130_fd_pr__nfet_01v8 l=0.15 w=1.0 nf=1
++ ad=0.29 as=0.29 pd=2.58 ps=2.58
+
+* Output driver inverter 2
+Xm_inv2_p out n_o2 vdd vdd sky130_fd_pr__pfet_01v8 l=0.15 w=4.0 nf=4
++ ad=1.16 as=1.16 pd=8.58 ps=8.58
+Xm_inv2_n out n_o2 vss vss sky130_fd_pr__nfet_01v8 l=0.15 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+.ends vco_d2s
+
+
+* Matched capacitive dummy load on stages 1..3 (zero DC current, preserves 90 deg I/Q)
+.subckt vco_d2s_dummy inp inn vdd vss
+Xm_dum1 vss inp vss vss sky130_fd_pr__nfet_01v8 l=0.18 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xm_dum2 vss inn vss vss sky130_fd_pr__nfet_01v8 l=0.18 w=2.0 nf=2
++ ad=0.58 as=0.58 pd=4.58 ps=4.58
+.ends vco_d2s_dummy
+
+
+* ----------------------------------------------------------------------------
+* 4. Top-Level 4-Stage Differential Ring VCO (with Quadrature I/Q + clk_out)
+* ----------------------------------------------------------------------------
+.subckt vco_diff4 vctrl clk_out i_p i_n q_p q_n vdd vss
++ wid_p=3.0  wid_n=1.5  len_inv=0.18 nf_p=2 nf_n=2
++ wid_xp=0.6 wid_xn=0.42 len_x=0.18
++ wid_hdr=16.0 wid_tl=8.0 len_cur=0.25
++ l_rdeg=2.30 l_rmin=4.80
+
+Xbias vctrl vbp vbn vdd vss vco_bias
++ wid_b_p=8.0 wid_b_n=4.0 len_cur={len_cur} l_rdeg={l_rdeg} l_rmin={l_rmin}
+
+* Cross-coupled feedback at stage 4 -> stage 1 gives odd total inversions (5)
+Xstg1 i_n i_p n1p n1n vbp vbn vdd vss vco_delay_cell
++ wid_p={wid_p} wid_n={wid_n} len_inv={len_inv} nf_p={nf_p} nf_n={nf_n}
++ wid_xp={wid_xp} wid_xn={wid_xn} len_x={len_x}
++ wid_hdr={wid_hdr} wid_tl={wid_tl} len_cur={len_cur}
+
+Xstg2 n1p n1n q_p q_n vbp vbn vdd vss vco_delay_cell
++ wid_p={wid_p} wid_n={wid_n} len_inv={len_inv} nf_p={nf_p} nf_n={nf_n}
++ wid_xp={wid_xp} wid_xn={wid_xn} len_x={len_x}
++ wid_hdr={wid_hdr} wid_tl={wid_tl} len_cur={len_cur}
+
+Xstg3 q_p q_n n3p n3n vbp vbn vdd vss vco_delay_cell
++ wid_p={wid_p} wid_n={wid_n} len_inv={len_inv} nf_p={nf_p} nf_n={nf_n}
++ wid_xp={wid_xp} wid_xn={wid_xn} len_x={len_x}
++ wid_hdr={wid_hdr} wid_tl={wid_tl} len_cur={len_cur}
+
+Xstg4 n3p n3n i_p i_n vbp vbn vdd vss vco_delay_cell
++ wid_p={wid_p} wid_n={wid_n} len_inv={len_inv} nf_p={nf_p} nf_n={nf_n}
++ wid_xp={wid_xp} wid_xn={wid_xn} len_x={len_x}
++ wid_hdr={wid_hdr} wid_tl={wid_tl} len_cur={len_cur}
+
+Xdum1 n1p n1n vdd vss vco_d2s_dummy
+Xdum2 q_p q_n vdd vss vco_d2s_dummy
+Xdum3 n3p n3n vdd vss vco_d2s_dummy
+Xd2s  i_p i_n clk_out vbn vdd vss vco_d2s
+
+.ends vco_diff4

@@ -1,0 +1,43 @@
+* PFD Post-Layout PEX Verification: TT (27C, 1.80V) — Reset Pulse, Skew, Dead-Zone & Power
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/pfd/pfd_tristate_pex.spice"
+.temp 27
+
+Vdd vdd 0 DC 1.80
+Vss vss 0 DC 0
+
+* 25 MHz REF (T = 40 ns), FB delayed by dt_ps
+.param dt_s=0
+Vref ref 0 PULSE(0 1.80 10n          100p 100p 19.9n 40n)
+Vfb  fb  0 PULSE(0 1.80 {10n + dt_s} 100p 100p 19.9n 40n)
+
+Xpfd ref fb up upb dn dnb vdd vss pfd_tristate
+Cup  up  0 10f
+Cupb upb 0 10f
+Cdn  dn  0 10f
+Cdnb dnb 0 10f
+
+.control
+  echo "dt_ps,pw_up_ps,pw_dn_ps,diff_ps,skew_up_ps,pwr_uw" > sim/pfd/results/pfd_pex_tt.csv
+  foreach dtp -100 -10 0 10 100 2000
+    let dts = $dtp * 1e-12
+    alterparam dt_s = $&dts
+    reset
+    tran 10p 120n
+    meas tran tup_r when v(up)=0.90 rise=2 td=45n
+    meas tran tup_f when v(up)=0.90 fall=2 td=45n
+    meas tran tupb_f when v(upb)=0.90 fall=2 td=45n
+    meas tran tdn_r when v(dn)=0.90 rise=2 td=45n
+    meas tran tdn_f when v(dn)=0.90 fall=2 td=45n
+    meas tran idd avg i(Vdd) from=40n to=120n
+    let pwu = (tup_f - tup_r) * 1e12
+    let pwd = (tdn_f - tdn_r) * 1e12
+    let dff = pwu - pwd
+    let skw = (tupb_f - tup_r) * 1e12
+    let puw = -idd * 1.80 * 1e6
+    echo "PFD_PEX_TT dt=$dtp ps -> UP=$&pwu ps, DN=$&pwd ps, diff=$&dff ps, skew=$&skw ps, P=$&puw uW"
+    echo "$dtp,$&pwu,$&pwd,$&dff,$&skw,$&puw" >> sim/pfd/results/pfd_pex_tt.csv
+  end
+  quit
+.endc
+.end

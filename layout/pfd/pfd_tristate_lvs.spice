@@ -1,0 +1,84 @@
+* NGSPICE file created from pfd_tristate.ext - technology: sky130A
+
+.subckt pfd_inv_16_08 in out vdd vss
+X0 out in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X1 vss in out vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.352 ps=2.48 w=0.8 l=0.15
+X2 vdd in out vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+.ends
+
+.subckt pfd_inv_24_12 in out vdd vss
+X0 vss in out vss sky130_fd_pr__nfet_01v8 ad=0.528 pd=3.28 as=0.528 ps=3.28 w=1.2 l=0.15
+X1 out in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.528 pd=3.28 as=0.288 ps=1.68 w=1.2 l=0.15
+X2 vdd in out vdd sky130_fd_pr__pfet_01v8 ad=0.288 pd=1.68 as=0.528 ps=3.28 w=1.2 l=0.15
+.ends
+
+.subckt pfd_tg_12_06 in out vdd vss
+X0 in vss out vdd sky130_fd_pr__pfet_01v8 ad=0.264 pd=2.08 as=0.144 ps=1.08 w=0.6 l=0.15
+X1 out vss in vdd sky130_fd_pr__pfet_01v8 ad=0.144 pd=1.08 as=0.264 ps=2.08 w=0.6 l=0.15
+X2 out vdd in vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.15
+.ends
+
+.subckt pfd_comp_drv in out outb vdd vss
+Xxinv1 in xinv2/in vdd vss pfd_inv_16_08
+Xxinv2 xinv2/in out vdd vss pfd_inv_24_12
+Xxtg in xtg/out vdd vss pfd_tg_12_06
+Xxinvb xtg/out outb vdd vss pfd_inv_24_12
+.ends
+
+.subckt pfd_inv_16_08_18 in out vdd vss
+X0 out in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.18
+X1 vss in out vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.352 ps=2.48 w=0.8 l=0.18
+X2 vdd in out vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.18
+.ends
+
+.subckt pfd_inv_24_12_18 in out vdd vss
+X0 out in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.528 pd=3.28 as=0.288 ps=1.68 w=1.2 l=0.18
+X1 vss in out vss sky130_fd_pr__nfet_01v8 ad=0.528 pd=3.28 as=0.528 ps=3.28 w=1.2 l=0.18
+X2 vdd in out vdd sky130_fd_pr__pfet_01v8 ad=0.288 pd=1.68 as=0.528 ps=3.28 w=1.2 l=0.18
+.ends
+
+.subckt pfd_nand2 a b y vdd vss
+X0 y a a_298_400# vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.144 ps=1.08 w=0.6 l=0.15
+X1 vss b a_298_400# vss sky130_fd_pr__nfet_01v8 ad=0.144 pd=1.08 as=0.264 ps=2.08 w=0.6 l=0.15
+X2 y b vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X3 vdd b y vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X4 a_298_400# b vss vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.144 ps=1.08 w=0.6 l=0.15
+X5 y a vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X6 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X7 a_298_400# a y vss sky130_fd_pr__nfet_01v8 ad=0.144 pd=1.08 as=0.264 ps=2.08 w=0.6 l=0.15
+.ends
+
+.subckt pfd_nand3 a b c y vdd vss
+X0 a_898_360# c vss vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X1 y b vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X2 vdd b y vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X3 a_298_360# a y vss sky130_fd_pr__nfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X4 y a a_298_360# vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X5 a_898_360# b a_298_360# vss sky130_fd_pr__nfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X6 y a vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X7 y c vdd vdd sky130_fd_pr__pfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X8 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X9 vdd c y vdd sky130_fd_pr__pfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+X10 a_298_360# b a_898_360# vss sky130_fd_pr__nfet_01v8 ad=0.352 pd=2.48 as=0.192 ps=1.28 w=0.8 l=0.15
+X11 vss c a_898_360# vss sky130_fd_pr__nfet_01v8 ad=0.192 pd=1.28 as=0.352 ps=2.48 w=0.8 l=0.15
+.ends
+
+.subckt pfd_dff_d1 clk rst_b q qb vdd vss
+Xxg1 xg4/y xq/a xg2/a vdd vss pfd_nand2
+Xxg2 xg2/a clk rst_b xq/a vdd vss pfd_nand3
+Xxg3 xq/a clk xg4/y xqb/a vdd vss pfd_nand3
+Xxg4 xqb/a rst_b xg4/y vdd vss pfd_nand2
+Xxqb xqb/a q rst_b qb vdd vss pfd_nand3
+Xxq xq/a qb q vdd vss pfd_nand2
+.ends
+
+.subckt pfd_tristate ref fb up upb dn dnb vdd vss
+Xxdrv_up xdff_up/q up upb vdd vss pfd_comp_drv
+Xxrd1 xrd1/in xrd2/in vdd vss pfd_inv_16_08_18
+Xxrd2 xrd2/in xrd2/out vdd vss pfd_inv_24_12_18
+Xxdff_up ref xrd2/out xdff_up/q xdff_up/qb vdd vss pfd_dff_d1
+Xxdrv_dn xdff_dn/q dn dnb vdd vss pfd_comp_drv
+Xxdff_dn fb xrd2/out xdff_dn/q xdff_dn/qb vdd vss pfd_dff_d1
+Xxrst_nand xdff_up/q xdff_dn/q xrd1/in vdd vss pfd_nand2
+.ends
+

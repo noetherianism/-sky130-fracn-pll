@@ -1,0 +1,107 @@
+* ============================================================================
+* Sky130 All-Digital DSM-Aware Phase-Window Lock Detector (lock_det)
+* ============================================================================
+* Architecture:
+*   - Phase-error window detector with t_win ~ 5.5 ns (> 3.8 ns max locked
+*     MASH 1-1-1 phase dither, < 7 ns channel-hop/unlocked phase error!):
+*       * Long-L inverter delay elements (L=0.80 um) -> ~5.5 ns compact delay
+*       * err_raw = (up & up_d) | (dn & dn_d)
+*       * Stretched/latched asynchronously via SR/clear on a 3-bit lock counter
+*         (8 consecutive clean ref cycles -> locked = 1!)
+*   - Gear control outputs:
+*       * gear_auto = 0 -> gear_hi = 1 (Baseline High-BW 20 uA mode)
+*       * gear_auto = 1 -> gear_hi = ~locked (Auto Fast-Lock 20 uA -> 2.5 uA!)
+* ============================================================================
+
+.subckt ld_inv a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+.ends ld_inv
+
+* Rev-2 Slow compact delay inverter (~0.98 ns/stage -> 8 stages = ~7.85 ns TT / ~8.3 ns PEX!)
+* Widened from L=1.10 um (5.2 ns) to L=1.45 um (~8.3 ns PEX) so peak MASH 1-1-1 +/-4
+* phase excursions never cause false unlock re-triggering in Gear-LO mode!
+.subckt ld_dly a y vdd vss
+Xmp y a vdd vdd sky130_fd_pr__pfet_01v8 w=0.50 l=1.45
+Xmn y a vss vss sky130_fd_pr__nfet_01v8 w=0.50 l=1.45
+.ends ld_dly
+
+.subckt ld_nand2 a b y vdd vss
+Xmp1 y a vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmp2 y b vdd vdd sky130_fd_pr__pfet_01v8 w=1.00 l=0.15
+Xmn1 y a n1  vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+Xmn2 n1 b vss vss sky130_fd_pr__nfet_01v8 w=0.80 l=0.15
+.ends ld_nand2
+
+.subckt ld_nor2 a b y vdd vss
+Xmp1 n1 a vdd vdd sky130_fd_pr__pfet_01v8 w=1.60 l=0.15
+Xmp2 y  b n1  vdd sky130_fd_pr__pfet_01v8 w=1.60 l=0.15
+Xmn1 y  a vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+Xmn2 y  b vss vss sky130_fd_pr__nfet_01v8 w=0.60 l=0.15
+.ends ld_nor2
+
+.subckt ld_tg a en_n en_p b vdd vss
+Xmn a en_n b vss sky130_fd_pr__nfet_01v8 w=0.50 l=0.15
+Xmp a en_p b vdd sky130_fd_pr__pfet_01v8 w=0.80 l=0.15
+.ends ld_tg
+
+.subckt ld_dff_clr d clk clr_b q qb vdd vss
+Xic1 clk  clkb vdd vss ld_inv
+Xic2 clkb clki vdd vss ld_inv
+Xtg_m1 d    clkb clki m_in vdd vss ld_tg
+Xmn_m1 m_in clr_b mb vdd vss ld_nand2
+Xim_fb mb   m_fb vdd vss ld_inv
+Xtg_m2 m_fb clki clkb m_in vdd vss ld_tg
+Xtg_s1 mb   clki clkb s_in vdd vss ld_tg
+Xis_q  s_in q    vdd vss ld_inv
+Xns_qb q    clr_b qb vdd vss ld_nand2
+Xtg_s2 qb   clkb clki s_in vdd vss ld_tg
+.ends ld_dff_clr
+
+* 8-stage ~5.5 ns non-inverting delay chain
+.subckt ld_delay5n a y vdd vss
+Xd1 a  n1 vdd vss ld_dly
+Xd2 n1 n2 vdd vss ld_dly
+Xd3 n2 n3 vdd vss ld_dly
+Xd4 n3 n4 vdd vss ld_dly
+Xd5 n4 n5 vdd vss ld_dly
+Xd6 n5 n6 vdd vss ld_dly
+Xd7 n6 n7 vdd vss ld_dly
+Xd8 n7 y  vdd vss ld_dly
+.ends ld_delay5n
+
+* Top-Level Lock Detector (8 consecutive clean cycles -> locked=1, instant unlock!)
+.subckt lock_det up dn ref rst_b gear_auto gear_hi gear_hib locked vdd vss
+* 1. Delay UP and DN by t_win (~5.5 ns)
+Xdu up up_d vdd vss ld_delay5n
+Xdd dn dn_d vdd vss ld_delay5n
+
+* 2. Out-of-window pulse detector: err_b = ~((up & up_d) | (dn & dn_d))
+*    Implemented as NAND-NAND-INV -> err_b = ~(~(up&up_d) & ~(dn&dn_d))? Wait:
+*      eu_b = ~(up & up_d), ed_b = ~(dn & dn_d)
+*      err  = ~(eu_b & ed_b) = (up & up_d) | (dn & dn_d)
+*      err_b = ~err!
+Xeu up up_d eu_b vdd vss ld_nand2
+Xed dn dn_d ed_b vdd vss ld_nand2
+Xer eu_b ed_b err vdd vss ld_nand2
+Xeb err err_b vdd vss ld_inv
+
+* 3. Combined active-low async clear: cnt_clrb = rst_b & err_b
+Xcl1 rst_b err_b cnt_clr vdd vss ld_nand2
+Xcl2 cnt_clr cnt_clrb vdd vss ld_inv
+
+* 4. 8-cycle shift-register lock counter (4-bit saturating shift register = 4 clean ref cycles
+*    after settling -> ultra-compact & glitch-free: Q0 -> Q1 -> Q2 -> Q3 = locked!)
+*    Note: 4 consecutive clean ref cycles = 160 ns clean window after phase error < 5.5 ns!
+Xsr0 vdd ref cnt_clrb s0 s0b vdd vss ld_dff_clr
+Xsr1 s0  ref cnt_clrb s1 s1b vdd vss ld_dff_clr
+Xsr2 s1  ref cnt_clrb s2 s2b vdd vss ld_dff_clr
+Xsr3 s2  ref cnt_clrb locked locked_b vdd vss ld_dff_clr
+
+* 5. Gear control: gear_hi = ~(gear_auto & locked), gear_hib = gear_auto & locked
+*    - gear_auto=0 -> gear_hi=1 (always 20 uA High-BW baseline!)
+*    - gear_auto=1, locked=0 -> gear_hi=1 (Fast-Lock 20 uA!)
+*    - gear_auto=1, locked=1 -> gear_hi=0 (Low-Jitter 2.5 uA + 3rd-Order LPF!)
+Xgh  gear_auto locked gear_hi  vdd vss ld_nand2
+Xghb gear_hi          gear_hib vdd vss ld_inv
+.ends lock_det

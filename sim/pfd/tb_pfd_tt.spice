@@ -1,0 +1,70 @@
+* Dead-Zone, Skew, & Phase-Transfer Sweep Testbench for Sky130 Tri-State PFD (TT)
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "sim/pfd/pfd_tristate.spice"
+
+Vdd vdd 0 DC 1.8
+Vss vss 0 DC 0
+
+* 25 MHz Reference & Feedback clocks (T = 40 ns, 50% duty, 80 ps edges)
+* Nominal REF rising edge at t = 15 ns, 55 ns, 95 ns...
+Vref ref 0 PULSE(0 1.8 15n 80p 80p 19.92n 40n)
+Vfb  fb  0 PULSE(0 1.8 15n 80p 80p 19.92n 40n)
+
+Xdut ref fb up upb dn dnb vdd vss pfd_tristate
+
+* Realistic Charge Pump switch gate loads (~8 fF per pin)
+C_up  up  0 8f
+C_upb upb 0 8f
+C_dn  dn  0 8f
+C_dnb dnb 0 8f
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/pfd/results
+  echo "dt_ns,avg_up_norm,avg_dn_norm,avg_diff_norm,pw_up_ps,pw_dn_ps" > sim/pfd/results/pfd_transfer_tt.csv
+
+  * 1. Sweep phase error dt = t_fb - t_ref (positive dt => REF leads FB => UP pulse)
+  *    Includes ultra-fine sweep around 0 (+/-10ps, +/-20ps, +/-50ps, +/-100ps) for dead-zone test!
+  foreach dt_ns -5.0 -2.0 -1.0 -0.5 -0.2 -0.1 -0.05 -0.02 -0.01 0.0 0.01 0.02 0.05 0.1 0.2 0.5 1.0 2.0 5.0
+    let td_fb = 15e-9 + $dt_ns * 1e-9
+    alter @Vfb[pulse] = [ 0 1.8 $&td_fb 80p 80p 19.92n 40n ]
+    tran 10p 110n
+    * Integrate over 1 complete steady-state cycle [45 ns .. 85 ns] (covers 55 ns edge cleanly)
+    meas tran avg_up avg v(up) from=45n to=85n
+    meas tran avg_dn avg v(dn) from=45n to=85n
+    let u_n = avg_up / 1.8
+    let d_n = avg_dn / 1.8
+    let diff_n = u_n - d_n
+    let pw_up = u_n * 40e3
+    let pw_dn = d_n * 40e3
+    echo "$dt_ns,$&u_n,$&d_n,$&diff_n,$&pw_up,$&pw_dn" >> sim/pfd/results/pfd_transfer_tt.csv
+  end
+
+  * 2. Detailed check at dt = 0 ns: tau_rst, up/upb skew, power, waveform dump
+  alter @Vfb[pulse] = [ 0 1.8 15n 80p 80p 19.92n 40n ]
+  tran 5p 110n
+  meas tran t_up_r  when v(up)=0.9  rise=2 td=40n
+  meas tran t_up_f  when v(up)=0.9  fall=2 td=40n
+  meas tran t_upb_f when v(upb)=0.9 fall=2 td=40n
+  meas tran t_dn_r  when v(dn)=0.9  rise=2 td=40n
+  meas tran t_dn_f  when v(dn)=0.9  fall=2 td=40n
+  meas tran idd_0   avg i(Vdd) from=45n to=85n
+  let tau_rst_ps = (t_up_f - t_up_r) * 1e12
+  let skew_up_ps = (t_upb_f - t_up_r) * 1e12
+  let pwr_uw     = -idd_0 * 1.8 * 1e6
+  echo "=== PFD TT (27C, 1.8V) @ dt=0 ==="
+  print tau_rst_ps skew_up_ps pwr_uw
+
+  * Export dt = +2.0 ns waveform (REF leads FB -> UP pulses) & dt = 0 ns zoom
+  alter @Vfb[pulse] = [ 0 1.8 17n 80p 80p 19.92n 40n ]
+  tran 10p 105n 45n
+  wrdata sim/pfd/results/pfd_wave_lead.txt v(ref) v(fb) v(up) v(upb) v(dn) v(dnb)
+
+  alter @Vfb[pulse] = [ 0 1.8 15n 80p 80p 19.92n 40n ]
+  tran 5p 57n 54n
+  wrdata sim/pfd/results/pfd_wave_zero.txt v(ref) v(fb) v(up) v(upb) v(dn) v(dnb)
+
+  quit
+.endc
+.end

@@ -1,0 +1,43 @@
+* ============================================================================
+* Journal Verification 6C: VCO Supply Sensitivity (Kvdd) & Supply Ripple FM
+* Uses Extracted Post-Layout PEX VCO: layout/vco/vco_diff4_pex.spice
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/vco/vco_diff4_pex.spice"
+
+.temp 27
+.options reltol=2e-3 vntol=1e-5 abstol=1e-11 method=gear
+
+Vavdd avdd 0 DC 1.8
+Vavss avss 0 DC 0
+Vctrl vctrl 0 DC 0.83
+
+Xvco vctrl clk_out i_p i_n q_p q_n avdd avss vco_diff4
+Cload clk_out 0 20f
+
+.ic v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+
+.control
+  set filetype=ascii
+  shell mkdir -p sim/journal/results
+
+  echo "=== VCO POST-LAYOUT PEX SUPPLY SENSITIVITY (Kvdd) AT Vctrl=0.83V ==="
+  foreach vd 1.62 1.75 1.80 1.85 1.98
+    alter Vavdd = $vd
+    tran 20p 120n uic
+    meas tran t1 when v(clk_out)=0.90 rise=5  td=30n
+    meas tran t2 when v(clk_out)=0.90 rise=30 td=30n
+    let f_mhz = 25 / (t2 - t1) / 1e6
+    meas tran idd avg i(Vavdd) from=40n to=110n
+    let p_mw = -idd * $vd * 1e3
+    echo "VDD = $vd V -> Fout = $&f_mhz MHz | Power = $&p_mw mW"
+  end
+
+  * Now inject 50 mVpp (25 mV amplitude) sinusoidal supply ripple at f_m = 10 MHz
+  * on AVDD (1.80V + 25mV*sin(2*pi*10M*t)) and record 500 ns for FM spur extraction!
+  alter @Vavdd[sin] = [ 1.80 0.025 10Meg 0 0 ]
+  tran 20p 520n uic
+  wrdata sim/journal/results/vco_psrr_10m.txt v(clk_out) v(avdd)
+  quit
+.endc
+.end

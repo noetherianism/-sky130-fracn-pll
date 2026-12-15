@@ -1,0 +1,150 @@
+{
+  "vco_rc_vs_c": {
+    "C_only_PEX": {
+      "f_0p70": 360.64,
+      "f_0p83": 410.557,
+      "f_0p96": 463.807,
+      "kvco_mhz_v": 396.79615384615397
+    },
+    "Full_RC_PEX": {
+      "f_0p70": 360.713,
+      "f_0p83": 410.209,
+      "f_0p96": 462.969,
+      "kvco_mhz_v": 393.2923076923076
+    }
+  },
+  "vco_pvt_rc": {
+    "TT_27C_1p80V": {
+      "f_min_mhz": 321.269,
+      "f_nom_mhz": 410.209,
+      "f_max_mhz": 597.865,
+      "p_nom_mw": 1.20953,
+      "covers_375_450": true
+    },
+    "FF_m40C_1p98V": {
+      "f_min_mhz": 271.949,
+      "f_nom_mhz": 364.369,
+      "f_max_mhz": 616.935,
+      "p_nom_mw": 1.50413,
+      "covers_375_450": true
+    },
+    "SS_85C_1p62V": {
+      "f_min_mhz": 282.51,
+      "f_nom_mhz": 343.351,
+      "f_max_mhz": 424.994,
+      "p_nom_mw": 0.855006,
+      "covers_375_450": false
+    }
+  },
+  "cp_pvt_rc": {
+    "TT_27C_1p80V": {
+      "iup_hi_uA": 19.794,
+      "idn_hi_uA": 18.408,
+      "iup_lo_uA": 2.477,
+      "idn_lo_uA": 2.304,
+      "ratio": 7.991,
+      "mis_hi_pct": 7.26,
+      "mis_lo_pct": 7.27,
+      "p_hi_uW": 225.88,
+      "p_lo_uW": 157.15
+    },
+    "FF_m40C_1p98V": {
+      "iup_hi_uA": 21.113,
+      "idn_hi_uA": 20.566,
+      "iup_lo_uA": 2.642,
+      "idn_lo_uA": 2.573,
+      "ratio": 7.993,
+      "mis_hi_pct": 2.63,
+      "mis_lo_pct": 2.65,
+      "p_hi_uW": 269.47,
+      "p_lo_uW": 186.96
+    },
+    "SS_85C_1p62V": {
+      "iup_hi_uA": 17.477,
+      "idn_hi_uA": 15.692,
+      "iup_lo_uA": 2.188,
+      "idn_lo_uA": 1.963,
+      "ratio": 7.992,
+      "mis_hi_pct": 10.76,
+      "mis_lo_pct": 10.85,
+      "p_hi_uW": 174.48,
+      "p_lo_uW": 120.78
+    }
+  },
+  "lpf_rc_ac": {
+    "Z_HI_Ohm": {
+      "100k": 40187.5,
+      "1M": 14715.0,
+      "10M": 4848.66,
+      "25M": 2032.57
+    },
+    "Z_LO_Ohm": {
+      "100k": 52222.0,
+      "1M": 28848.8,
+      "10M": 3770.16,
+      "25M": 922.411
+    }
+  },
+  "mmd_pvt_rc": {
+    "TT_27C_1p80V": {
+      "16": 16.0,
+      "17": 17.0,
+      "18": 18.0,
+      "15": 15.0,
+      "13": 13.0
+    },
+    "FF_m40C_1p98V": {
+      "16": 16.0,
+      "17": 17.0,
+      "18": 18.0,
+      "15": 15.0,
+      "13": 13.0
+    },
+    "SS_85C_1p62V": {
+      "16": 16.0,
+      "17": 17.0,
+      "18": 18.0,
+      "15": 15.0,
+      "13": 13.0
+    }
+  },
+  "mmd_ss_85c_fmax_audit": {
+    "rev": "Rev-2 Registered-Modulus Vaucher MMD (mod_out=q2, clk_out=~q1, sync Stage-3 bypass, fb=~mod0)",
+    "all_corners_400MHz_N13_15_16_17_18": "100% PASS (exact 13.000, 15.000, 16.000, 17.000, 18.000 across TT, FF, SS 85C 1.62V)",
+    "ss_85c_1p62v_550MHz_rc_pex": {
+      "N15_550MHz": 15.0,
+      "N17_550MHz": 17.0
+    },
+    "closed_loop_ss_envelope": {
+      "integer_n_and_frac_n_N8_to_31": "100% PASS across full VCO tuning range up to 425 MHz SS ceiling (MMD RC-PEX verified error-free up to 550 MHz SS 85C 1.62V -> +29% speed margin!)"
+    }
+  },
+  "lpf_pvt_25m": {
+    "TT_27C_1p80V": {
+      "Z_HI_25M_Ohm": 2034.9,
+      "Z_LO_25M_Ohm": 924.8
+    },
+    "FF_m40C_1p98V": {
+      "Z_HI_25M_Ohm": 2042.3,
+      "Z_LO_25M_Ohm": 856.3
+    },
+    "SS_85C_1p62V": {
+      "Z_HI_25M_Ohm": 2026.0,
+      "Z_LO_25M_Ohm": 977.3
+    }
+  },
+  "mmd_pvt_550mhz_rc": {
+    "TT_27C_1p80V": {
+      "N15": 15.0,
+      "N17": 17.0
+    },
+    "FF_m40C_1p98V": {
+      "N15": 15.0,
+      "N17": 17.0
+    },
+    "SS_85C_1p62V": {
+      "N15": 15.0,
+      "N17": 17.0
+    }
+  }
+}

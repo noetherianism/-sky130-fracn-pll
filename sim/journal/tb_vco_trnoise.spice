@@ -1,0 +1,39 @@
+* ============================================================================
+* Journal Verification 6A-2: Direct ngspice TRNOISE Open-Loop VCO Phase Noise
+* Uses Extracted Post-Layout PEX VCO: layout/vco/vco_diff4_pex.spice
+* 4 independent BSIM4-calibrated stage thermal noise current sources (i_n = 9.3 pA/sqrt(Hz))
+*   NT = 50 ps (Nyquist = 10 GHz >> 400 MHz) -> NA = 9.3p / sqrt(2*50p) = 0.93 uA rms
+*   1.3 us = ~500 oscillation cycles @ 400 MHz for exact Hajimiri-Lee c*sqrt(dt) slope!
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/vco/vco_diff4_pex.spice"
+
+.temp 27
+.options reltol=2e-3 vntol=1e-5 abstol=1e-11
+
+Vdd vdd 0 DC 1.8
+Vss vss 0 DC 0
+Vvc vctrl 0 DC 0.83
+
+Xvco vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Cload clk_out 0 20f
+
+* 4 independent BSIM4-calibrated thermal noise current sources across the 4 ring stages
+In1 xvco.xstg2/inp xvco.xstg2/inn DC 0 TRNOISE(0.93u 50p 0 0 0 0 0)
+In2 q_p            q_n            DC 0 TRNOISE(0.93u 50p 0 0 0 0 0)
+In3 xvco.xstg4/inp xvco.xstg4/inn DC 0 TRNOISE(0.93u 50p 0 0 0 0 0)
+In4 i_p            i_n            DC 0 TRNOISE(0.93u 50p 0 0 0 0 0)
+
+.ic v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+.save v(clk_out)
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/journal/results
+
+  tran 50p 1.0u 50n 50p uic
+  wrdata sim/journal/results/vco_trnoise_clk.txt v(clk_out)
+  quit
+.endc
+.end

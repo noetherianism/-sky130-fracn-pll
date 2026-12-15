@@ -1,0 +1,41 @@
+* PVT Check: FF (-40C, 1.98V) for Sky130 Tri-State PFD
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" ff
+.include "sim/pfd/pfd_tristate.spice"
+
+.temp -40
+Vdd vdd 0 DC 1.98
+Vss vss 0 DC 0
+
+Vref ref 0 PULSE(0 1.98 15n 60p 60p 19.94n 40n)
+Vfb  fb  0 PULSE(0 1.98 15n 60p 60p 19.94n 40n)
+
+Xdut ref fb up upb dn dnb vdd vss pfd_tristate
+C_up  up  0 8f
+C_upb upb 0 8f
+C_dn  dn  0 8f
+C_dnb dnb 0 8f
+
+.control
+  * dt = 0 ns: measure reset pulse width, skew, power
+  tran 5p 100n
+  meas tran t_up_r  when v(up)=0.99  rise=2 td=40n
+  meas tran t_up_f  when v(up)=0.99  fall=2 td=40n
+  meas tran t_upb_f when v(upb)=0.99 fall=2 td=40n
+  meas tran idd_0   avg i(Vdd) from=45n to=85n
+  let tau_rst_ps = (t_up_f - t_up_r) * 1e12
+  let skew_up_ps = (t_upb_f - t_up_r) * 1e12
+  let pwr_uw     = -idd_0 * 1.98 * 1e6
+  echo "=== PFD FF (-40C, 1.98V) @ dt=0 ==="
+  print tau_rst_ps skew_up_ps pwr_uw
+
+  * Small phase error check: dt = +50 ps (verify dead-zone free in FF)
+  alter @Vfb[pulse] = [ 0 1.98 15.05n 60p 60p 19.94n 40n ]
+  tran 5p 100n
+  meas tran avg_up avg v(up) from=45n to=85n
+  meas tran avg_dn avg v(dn) from=45n to=85n
+  let net_pw_ps = ((avg_up - avg_dn) / 1.98) * 40e3
+  echo "=== PFD FF @ dt=+50ps ==="
+  print net_pw_ps
+  quit
+.endc
+.end

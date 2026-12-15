@@ -1,0 +1,42 @@
+* ============================================================================
+* Journal Verification 6C (Part 2): 1.98V DC point + 50 mVpp 10 MHz Supply Ripple FM
+* Extracted Post-Layout PEX VCO: layout/vco/vco_diff4_pex.spice
+* (1.62V=360.12, 1.75V=397.27, 1.80V=410.42, 1.85V=423.00 MHz already measured!)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/vco/vco_diff4_pex.spice"
+
+.temp 27
+.options reltol=3e-3 vntol=2e-5 abstol=1e-11
+
+Vavdd avdd 0 DC 1.98
+Vavss avss 0 DC 0
+Vctrl vctrl 0 DC 0.83
+
+Xvco vctrl clk_out i_p i_n q_p q_n avdd avss vco_diff4
+Cload clk_out 0 20f
+
+.ic v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+.save v(clk_out) v(avdd) i(Vavdd)
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/journal/results
+
+  * 1) 1.98 V DC point
+  tran 30p 90n uic
+  meas tran t1 when v(clk_out)=0.99 rise=5  td=25n
+  meas tran t2 when v(clk_out)=0.99 rise=25 td=25n
+  let f_198 = 20 / (t2 - t1) / 1e6
+  meas tran idd avg i(Vavdd) from=30n to=85n
+  let p_198 = -idd * 1.98 * 1e3
+  echo "VDD = 1.98 V -> Fout = $&f_198 MHz | Power = $&p_198 mW"
+
+  * 2) 50 mVpp (25 mV peak) sinusoidal 10 MHz ripple on AVDD (1.80V DC) for 260 ns (2.6 ripple cycles = 105 VCO cycles!)
+  alter @Vavdd[sin] = [ 1.80 0.025 10Meg 0 0 ]
+  tran 40p 260n uic
+  wrdata sim/journal/results/vco_psrr_10m.txt v(clk_out) v(avdd)
+  quit
+.endc
+.end

@@ -1,0 +1,7 @@
+* Project-local .spiceinit for SkyWater sky130A and ngspice KLU
+set ngbehavior=hsa
+set skywaterpdk
+set ng_nomodcheck
+set num_threads=4
+option noinit
+option klu

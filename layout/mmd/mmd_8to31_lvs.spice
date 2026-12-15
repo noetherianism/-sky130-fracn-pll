@@ -1,0 +1,79 @@
+* NGSPICE file created from mmd_8to31.ext - technology: sky130A
+
+.subckt mmd_inv_drv a y vdd vss
+X0 y a vdd vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.432 ps=2.28 w=1.8 l=0.15
+X1 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.616 pd=3.68 as=0.616 ps=3.68 w=1.4 l=0.15
+X2 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.432 pd=2.28 as=0.792 ps=4.48 w=1.8 l=0.15
+.ends
+
+.subckt mmd_inv a y vdd vss
+X0 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X1 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+.ends
+
+.subckt mmd_nor2 a b y vdd vss
+X0 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X1 vss b y vss sky130_fd_pr__nfet_01v8 ad=0.44 pd=2.88 as=0.44 ps=2.88 w=1 l=0.15
+X2 vdd a a_200_1680# vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+X3 a_200_1680# b y vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+.ends
+
+.subckt mmd_nand2 a b y vdd vss
+X0 vdd a y vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+X1 vdd b y vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+X2 a_318_240# a y vss sky130_fd_pr__nfet_01v8 ad=0.616 pd=3.68 as=0.616 ps=3.68 w=1.4 l=0.15
+X3 vss b a_318_240# vss sky130_fd_pr__nfet_01v8 ad=0.616 pd=3.68 as=0.616 ps=3.68 w=1.4 l=0.15
+.ends
+
+.subckt mmd_tg a en_n en_p b vdd vss
+X0 b en_p a vdd sky130_fd_pr__pfet_01v8 ad=0.792 pd=4.48 as=0.792 ps=4.48 w=1.8 l=0.15
+X1 b en_n a vss sky130_fd_pr__nfet_01v8 ad=0.528 pd=3.28 as=0.528 ps=3.28 w=1.2 l=0.15
+.ends
+
+.subckt mmd_dff_clr d clk clr_b q qb vdd vss
+Xxtg_m2 xtg_m2/a xic2/y xic2/a xtg_m2/b vdd vss mmd_tg
+Xxns_qb q clr_b qb vdd vss mmd_nand2
+Xxic2 xic2/a xic2/y vdd vss mmd_inv
+Xxic1 clk xic2/a vdd vss mmd_inv
+Xxmn_m1 xtg_m2/b clr_b xtg_s1/a vdd vss mmd_nand2
+Xxis_q xis_q/a q vdd vss mmd_inv
+Xxtg_s1 xtg_s1/a xic2/y xic2/a xis_q/a vdd vss mmd_tg
+Xxtg_s2 qb xic2/a xic2/y xis_q/a vdd vss mmd_tg
+Xxim_fb xtg_s1/a xtg_m2/a vdd vss mmd_inv
+Xxtg_m1 d xic2/a xic2/y xtg_m2/b vdd vss mmd_tg
+.ends
+
+.subckt div23_cell clk_in mod_in p clk_out mod_out vss vdd
+Xxco xmb/a clk_out vdd vss mmd_inv_drv
+Xxd1 xmb/a xsw/y xd1/y vdd vss mmd_nor2
+Xxmb xmb/a mod_in xmo/a vdd vss mmd_nand2
+Xxmd xmd/a mod_out vdd vss mmd_inv_drv
+Xxswb xswb/a p xsw/a vdd vss mmd_nand2
+Xxff1 xd1/y clk_in vdd xmb/a xff1/qb vdd vss mmd_dff_clr
+Xxmo xmo/a xmo/y vdd vss mmd_inv
+Xxff2 xmo/y clk_in vdd xswb/a xmd/a vdd vss mmd_dff_clr
+Xxsw xsw/a xsw/y vdd vss mmd_inv
+.ends
+
+.subckt div23_cell_s3 clk_in en p mod_out vss vdd
+Xxd1n xff1/q xsw/y xd1n/y vdd vss mmd_nor2
+Xxd1 xd1/a xd1/y vdd vss mmd_inv
+Xxd2 xd2/a en xd2/y vdd vss mmd_nand2
+Xxmd xmd/a mod_out vdd vss mmd_inv_drv
+Xxswb xswb/a p xsw/a vdd vss mmd_nand2
+Xxd1b xd1n/y en xd1/a vdd vss mmd_nand2
+Xxff1 xd1/y clk_in vdd xff1/q xd2/a vdd vss mmd_dff_clr
+Xxff2 xd2/y clk_in vdd xswb/a xmd/a vdd vss mmd_dff_clr
+Xxsw xsw/a xsw/y vdd vss mmd_inv
+.ends
+
+.subckt mmd_8to31 clk_in p0 p1 p2 p3 p4 fb vdd vss
+Xxfb_drv xfb_drv/a fb vdd vss mmd_inv_drv
+Xxcb1 clk_in xcb2/a vdd vss mmd_inv
+Xxcb2 xcb2/a xcb2/y vdd vss mmd_inv_drv
+Xxs0 xcb2/y xs0/mod_in p0 xs1/clk_in xfb_drv/a vss vdd div23_cell
+Xxs1 xs1/clk_in xs1/mod_in p1 xs2/clk_in xs0/mod_in vss vdd div23_cell
+Xxs2 xs2/clk_in xs2/mod_in p2 xs3/clk_in xs1/mod_in vss vdd div23_cell
+Xxs3 xs3/clk_in p4 p3 xs2/mod_in vss vdd div23_cell_s3
+.ends
+

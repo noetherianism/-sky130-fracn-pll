@@ -1,0 +1,99 @@
+* ============================================================================
+* Sky130 Dead-Zone-Free Tri-State Phase-Frequency Detector (Static 7474-based)
+* ============================================================================
+* NOTE: Sky130 PDK sets ".option scale=1e-6", so MOSFET W, L, PD, PS are in
+*       microns (um) and AD, AS are in um^2.
+* Architecture:
+*   - Two static 6-NAND positive-edge DFFs (D tied to VDD, active-low rst_b)
+*     -> 100% static (DC to >500 MHz), immune to false re-trigger on reset
+*     release while REF or FB is still HIGH.
+*   - Reset NAND2 + 4-inverter delay chain sets minimum simultaneous UP/DN
+*     pulse width tau_rst ~ 220-260 ps (TT) -> eliminates Charge Pump dead zone
+*     while keeping reference spur low.
+*   - Skew-matched complementary output drivers (up/upb, dn/dnb) for Charge Pump.
+* ============================================================================
+
+* --- Reusable Static Logic Primitives ---
+.subckt pfd_inv in out vdd vss wp=1.6 wn=0.8 len=0.15
+Xm_p out in vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_n out in vss vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=1
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+.ends pfd_inv
+
+.subckt pfd_nand2 a b y vdd vss wp=1.6 wn=1.2 len=0.15
+Xm_p1 y a vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_p2 y b vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_n1 y a n1  vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=2
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+Xm_n2 n1 b vss vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=2
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+.ends pfd_nand2
+
+.subckt pfd_nand3 a b c y vdd vss wp=1.6 wn=1.6 len=0.15
+Xm_p1 y  a vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_p2 y  b vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_p3 y  c vdd vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_n1 y  a n1  vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=2
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+Xm_n2 n1 b n2  vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=2
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+Xm_n3 n2 c vss vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=2
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+.ends pfd_nand3
+
+* Always-ON transmission gate used for complementary skew matching
+.subckt pfd_tg in out vdd vss wp=1.6 wn=0.8 len=0.15
+Xm_p in vss out vdd sky130_fd_pr__pfet_01v8 l={len} w={wp} nf=2
++ ad={wp*0.29} as={wp*0.29} pd={2*(wp+0.29)} ps={2*(wp+0.29)}
+Xm_n in vdd out vss sky130_fd_pr__nfet_01v8 l={len} w={wn} nf=1
++ ad={wn*0.29} as={wn*0.29} pd={2*(wn+0.29)} ps={2*(wn+0.29)}
+.ends pfd_tg
+
+* ----------------------------------------------------------------------------
+* Static Positive-Edge Resettable DFF with D = VDD (Active-Low rst_b)
+* ----------------------------------------------------------------------------
+.subckt pfd_dff_d1 clk rst_b q qb vdd vss
+Xg1 g4 g2        g1 vdd vss pfd_nand2
+Xg2 g1 clk rst_b g2 vdd vss pfd_nand3
+Xg3 g2 clk g4    g3 vdd vss pfd_nand3
+Xg4 g3 rst_b     g4 vdd vss pfd_nand2
+Xq  g2 qb        q  vdd vss pfd_nand2
+Xqb g3 q   rst_b qb vdd vss pfd_nand3
+.ends pfd_dff_d1
+
+* ----------------------------------------------------------------------------
+* Skew-Matched Complementary Output Driver (q -> out, outb)
+*   Path 1 (outb): q -> TG -> INV_out
+*   Path 2 (out) : q -> INV_pre -> INV_out
+* ----------------------------------------------------------------------------
+.subckt pfd_comp_drv in out outb vdd vss
+Xtg   in n_tg  vdd vss pfd_tg  wp=1.2 wn=0.6 len=0.15
+Xinvb n_tg outb vdd vss pfd_inv wp=2.4 wn=1.2 len=0.15
+
+Xinv1 in n_inv vdd vss pfd_inv wp=1.6 wn=0.8 len=0.15
+Xinv2 n_inv out vdd vss pfd_inv wp=2.4 wn=1.2 len=0.15
+.ends pfd_comp_drv
+
+* ----------------------------------------------------------------------------
+* Top-Level Dead-Zone-Free Tri-State PFD
+* ----------------------------------------------------------------------------
+.subckt pfd_tristate ref fb up upb dn dnb vdd vss
+* Two identical edge-triggered DFFs (matched layout for zero static phase offset)
+Xdff_up ref rst_b q_up qb_up vdd vss pfd_dff_d1
+Xdff_dn fb  rst_b q_dn qb_dn vdd vss pfd_dff_d1
+
+* Reset NAND2 + 2-stage delay buffer (sets min reset pulse tau_rst ~ 260-310 ps TT)
+Xrst_nand q_up q_dn n_r0 vdd vss pfd_nand2 wp=1.6 wn=1.2 len=0.15
+Xrd1 n_r0 n_r1  vdd vss pfd_inv wp=1.6 wn=0.8 len=0.18
+Xrd2 n_r1 rst_b vdd vss pfd_inv wp=2.4 wn=1.2 len=0.18
+
+* Skew-matched complementary outputs for Charge Pump
+Xdrv_up q_up up upb vdd vss pfd_comp_drv
+Xdrv_dn q_dn dn dnb vdd vss pfd_comp_drv
+.ends pfd_tristate

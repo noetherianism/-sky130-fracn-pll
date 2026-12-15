@@ -1,0 +1,29 @@
+* NGSPICE file created from vco_delay_cell.ext - technology: sky130A
+
+.subckt vco_delay_cell inp inn outp outn vbp vbn vdd vss
+X0 a_2392_2400# inn outp vdd sky130_fd_pr__pfet_01v8 ad=0.36 pd=1.98 as=0.66 ps=3.88 w=1.5 l=0.18
+X1 vdd vbp a_80_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=1.76 ps=8.88 w=4 l=0.25
+X2 a_80_2400# vbp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=0.96 ps=4.48 w=4 l=0.25
+X3 a_80_2400# vbp vdd vdd sky130_fd_pr__pfet_01v8 ad=1.76 pd=8.88 as=0.96 ps=4.48 w=4 l=0.25
+X4 a_80_2400# outp outn vdd sky130_fd_pr__pfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.18
+X5 a_2392_1036# vbn vss vss sky130_fd_pr__nfet_01v8 ad=1.76 pd=8.88 as=0.96 ps=4.48 w=4 l=0.25
+X6 outn inp a_80_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.66 pd=3.88 as=0.36 ps=1.98 w=1.5 l=0.18
+X7 vdd vbp a_80_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=0.96 ps=4.48 w=4 l=0.25
+X8 outp inn a_2392_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.66 pd=3.88 as=0.36 ps=1.98 w=1.5 l=0.18
+X9 a_2392_1036# outn outp vss sky130_fd_pr__nfet_01v8 ad=0.1848 pd=1.72 as=0.1848 ps=1.72 w=0.42 l=0.18
+X10 vss vbn a_2392_1036# vss sky130_fd_pr__nfet_01v8 ad=0.96 pd=4.48 as=1.76 ps=8.88 w=4 l=0.25
+X11 a_80_320# inp outn vss sky130_fd_pr__nfet_01v8 ad=0.18 pd=1.23 as=0.33 ps=2.38 w=0.75 l=0.18
+X12 vdd vbp a_2392_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=1.76 ps=8.88 w=4 l=0.25
+X13 vdd vbp a_2392_2400# vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=0.96 ps=4.48 w=4 l=0.25
+X14 a_80_2400# inp outn vdd sky130_fd_pr__pfet_01v8 ad=0.36 pd=1.98 as=0.66 ps=3.88 w=1.5 l=0.18
+X15 a_2392_1036# inn outp vss sky130_fd_pr__nfet_01v8 ad=0.18 pd=1.23 as=0.33 ps=2.38 w=0.75 l=0.18
+X16 outn inp a_80_320# vss sky130_fd_pr__nfet_01v8 ad=0.33 pd=2.38 as=0.18 ps=1.23 w=0.75 l=0.18
+X17 a_80_320# outp outn vss sky130_fd_pr__nfet_01v8 ad=0.1848 pd=1.72 as=0.1848 ps=1.72 w=0.42 l=0.18
+X18 a_2392_2400# outn outp vdd sky130_fd_pr__pfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.18
+X19 a_2392_2400# vbp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.96 pd=4.48 as=0.96 ps=4.48 w=4 l=0.25
+X20 a_2392_2400# vbp vdd vdd sky130_fd_pr__pfet_01v8 ad=1.76 pd=8.88 as=0.96 ps=4.48 w=4 l=0.25
+X21 a_80_320# vbn vss vss sky130_fd_pr__nfet_01v8 ad=1.76 pd=8.88 as=0.96 ps=4.48 w=4 l=0.25
+X22 outp inn a_2392_1036# vss sky130_fd_pr__nfet_01v8 ad=0.33 pd=2.38 as=0.18 ps=1.23 w=0.75 l=0.18
+X23 vss vbn a_80_320# vss sky130_fd_pr__nfet_01v8 ad=0.96 pd=4.48 as=1.76 ps=8.88 w=4 l=0.25
+.ends
+

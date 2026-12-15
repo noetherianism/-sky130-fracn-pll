@@ -1,0 +1,53 @@
+# Python & OS
+__pycache__/
+*.pyc
+.DS_Store
+
+# EDA / SPICE / LaTeX scratch files
+/*.ext
+/*.res.ext
+/*.sim
+/*.nodes
+**/*.ext
+**/*.res.ext
+**/*.sim
+**/*.nodes
+**/*.log
+*.aux
+*.bbl
+*.blg
+*.out
+*.spl
+
+# Manuscripts, internal notes, and early integer-N prototype
+paper/
+paper_elsevier/
+docs/
+SPEC.md
+Pasted image.png
+layout/pll_top/
+layout/divider/
+layout/cp/cp_20u*
+layout/cp/gen_cp_20u.tcl
+layout/cp/cp_bias.mag
+layout/cp/cp_buf.mag
+layout/lpf/lpf_sky130*
+layout/lpf/gen_lpf.tcl
+sim/pll_top/
+sim/divider/
+sim/cp/cp_20u.spice
+sim/cp/tb_cp_*.spice
+sim/cp/tb_pfd_cp_*.spice
+sim/cp/results/
+sim/lpf/lpf_sky130.spice
+sim/lpf/tb_lpf_*.spice
+sim/vco/results/
+sim/pfd/results/
+model/pll_model.py
+model/plot_pll.py
+
+# Large raw transient dumps (reproducible from sim/ testbenches)
+sim/pll_fracn/results/*.txt
+sim/journal/results/vco_trnoise_clk.txt
+sim/journal/results/vco_psrr_10m.txt
+sim/journal/results/tb_mc_cp_50.spice

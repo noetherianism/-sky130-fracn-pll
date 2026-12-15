@@ -1,0 +1,54 @@
+* Single-point sanity check testbench for 4-Stage Differential Ring VCO (Sky130 TT)
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "sim/vco/vco_diff4.spice"
+
+.param vdd_val=1.8
+.param vctrl_val=0.9
+
+Vdd   vdd   0 DC {vdd_val}
+Vss   vss   0 DC 0
+Vctrl vctrl 0 DC {vctrl_val}
+
+Xdut vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+
+* Realistic load representing divider input (~20 fF)
+Cload clk_out 0 20f
+
+* Small asymmetric initial condition to ensure immediate oscillation startup in noiseless tran
+.ic v(i_p)=1.7 v(i_n)=1.1 v(q_p)=1.4 v(q_n)=1.4
+
+.tran 20p 60n uic
+
+.control
+  run
+  * Measure period & frequency after startup settles (between 30n and 58n)
+  meas tran t1 when v(clk_out)=0.9 rise=1 td=30n
+  meas tran t2 when v(clk_out)=0.9 rise=11 td=30n
+  let freq_hz = 10 / (t2 - t1)
+  let freq_mhz = freq_hz / 1e6
+
+  * Measure quadrature I/Q phase offset (i_p - i_n vs q_p - q_n)
+  let vdiff_i = v(i_p) - v(i_n)
+  let vdiff_q = v(q_p) - v(q_n)
+  meas tran ti_z when vdiff_i=0 rise=1 td=35n
+  meas tran tq_z when vdiff_q=0 rise=1 td=35n
+  let per = (t2 - t1) / 10
+  let iq_deg = ((tq_z - ti_z) / per) * 360
+
+  * Measure swing, bias nodes, and average power
+  meas tran ip_max max v(i_p) from=35n to=55n
+  meas tran ip_min min v(i_p) from=35n to=55n
+  meas tran clk_max max v(clk_out) from=35n to=55n
+  meas tran clk_min min v(clk_out) from=35n to=55n
+  meas tran vbp_avg avg v(xdut.vbp) from=35n to=55n
+  meas tran vbn_avg avg v(xdut.vbn) from=35n to=55n
+  meas tran vrep_avg avg v(xdut.xbias.vrep) from=35n to=55n
+  meas tran vlow_avg avg v(xdut.xbias.vlow) from=35n to=55n
+  meas tran idd_avg avg i(Vdd) from=35n to=55n
+  let pwr_mw = -idd_avg * 1.8 * 1e3
+
+  echo "=== VCO SANITY CHECK (TT, 27C, Vctrl=0.9V) ==="
+  print freq_mhz iq_deg ip_max ip_min clk_max clk_min vbp_avg vbn_avg vrep_avg vlow_avg pwr_mw
+  quit
+.endc
+.end

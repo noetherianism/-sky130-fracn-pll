@@ -1,0 +1,69 @@
+* ============================================================================
+* Journal Verification 6A-1: Transistor-Level Noise Characterization (.noise)
+* 1) CP Output Current Noise PSD (Gear-HI 20 uA vs Gear-LO 2.5 uA)
+* 2) VCO Delay Cell Small-Signal Noise PSD (thermal + 1/f corner)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "sim/cp/cp_gear_20u_2p5u.spice"
+.include "sim/vco/vco_diff4.spice"
+
+.temp 27
+.options sparse gmin=1e-11
+
+* --- Part 1: Charge Pump Output Current Noise (Gear-HI & Gear-LO) ---
+* Measure output noise current into a low-Z AC voltage source (vctrl = 0.83V)
+* with UP=1 (ON) and DN=0 (OFF) — worst-case active pulse noise!
+Vdd vdd 0 DC 1.8
+Vss vss 0 DC 0
+
+* Gear-HI instance (UP=1 -> sourcing 20 uA into Vmeas_hi)
+Vup_hi  up_hi  0 DC 1.8
+Vupb_hi upb_hi 0 DC 0
+Vdn_hi  dn_hi  0 DC 0
+Vdnb_hi dnb_hi 0 DC 1.8
+Vgh_1   gh1    0 DC 1.8
+Vghb_1  ghb1   0 DC 0
+Vmeas_hi vcp_hi 0 DC 0.83 AC 1
+Xcp_hi up_hi upb_hi dn_hi dnb_hi gh1 ghb1 vcp_hi vdd vss cp_gear_20u_2p5u
+Hhi out_cp_hi 0 Vmeas_hi 1
+
+* Gear-LO instance (UP=1 -> sourcing 2.5 uA into Vmeas_lo)
+Vgh_0   gh0    0 DC 0
+Vghb_0  ghb0   0 DC 1.8
+Vmeas_lo vcp_lo 0 DC 0.83 AC 1
+Xcp_lo up_hi upb_hi dn_hi dnb_hi gh0 ghb0 vcp_lo vdd vss cp_gear_20u_2p5u
+Hlo out_cp_lo 0 Vmeas_lo 1
+
+* --- Part 2: VCO Single Delay Cell + Bias Small-Signal Noise ---
+* Bias generator at Vctrl = 0.83 V
+Vvc vctrl_n 0 DC 0.83 AC 1
+Xvb vctrl_n vbn_n vbp_n vdd vss vco_bias
+* Delay cell balanced at mid-swing (inp=inn=1.35V DC) for small-signal noise & gm
+Vcm vin_cm 0 DC 1.35 AC 0
+Xdc vin_cm vin_cm vbn_n vbp_n vop_n von_n vdd vss vco_delay_cell
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/journal/results
+
+  * 1) CP Gear-HI current noise PSD (A^2/Hz) from 1 kHz to 100 MHz
+  noise v(out_cp_hi) Vmeas_hi dec 20 1k 100Meg
+  setplot noise1
+  wrdata sim/journal/results/noise_cp_hi.txt onoise_spectrum
+
+  * 2) CP Gear-LO current noise PSD (A^2/Hz) from 1 kHz to 100 MHz
+  noise v(out_cp_lo) Vmeas_lo dec 20 1k 100Meg
+  setplot noise3
+  wrdata sim/journal/results/noise_cp_lo.txt onoise_spectrum
+
+  * 3) VCO Delay Cell differential output voltage noise PSD (V^2/Hz)
+  noise v(vop_n,von_n) Vvc dec 20 1k 100Meg
+  setplot noise5
+  wrdata sim/journal/results/noise_vco_cell.txt onoise_spectrum
+
+  op
+  print i(Vmeas_hi) i(Vmeas_lo) v(vbn_n) v(vbp_n) v(vop_n)
+  quit
+.endc
+.end

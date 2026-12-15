@@ -1,0 +1,50 @@
+* ============================================================================
+* Post-Layout PEX Testbench for Programmable MMD (layout/mmd/mmd_8to31_pex.spice)
+* Verifies static ratios N = 13, 15, 16, 18, 24 at 400 MHz (TT 27C, 1.80V)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/mmd/mmd_8to31_pex.spice"
+
+.temp 27
+.options reltol=2e-3 vntol=1e-5 abstol=1e-11 method=gear
+
+Vdd vdd 0 DC 1.80
+Vss vss 0 DC 0
+
+* 400 MHz clock (T = 2.5 ns, 50% duty, 60 ps edges)
+Vclk clk_in 0 PULSE(0 1.80 0.5n 60p 60p 1.19n 2.5n)
+
+Vp0 p0 0 DC 0
+Vp1 p1 0 DC 0
+Vp2 p2 0 DC 0
+Vp3 p3 0 DC 0
+Vp4 p4 0 DC 1.80
+
+Xmmd clk_in p0 p1 p2 p3 p4 fb vdd vss mmd_8to31
+Cload fb 0 30f
+
+.control
+  echo "=== MMD_8to31 POST-LAYOUT PEX VERIFICATION AT 400 MHz (TT 27C, 1.80V) ==="
+  foreach nval 13 15 16 18 24
+    let b0 = ($nval % 2) * 1.80
+    let b1 = (floor($nval / 2) % 2) * 1.80
+    let b2 = (floor($nval / 4) % 2) * 1.80
+    let b3 = (floor($nval / 8) % 2) * 1.80
+    let b4 = (floor($nval / 16) % 2) * 1.80
+    alter Vp0 = $&b0
+    alter Vp1 = $&b1
+    alter Vp2 = $&b2
+    alter Vp3 = $&b3
+    alter Vp4 = $&b4
+    tran 50p 420n uic
+    meas tran t1 when v(fb)=0.9 rise=2 td=60n
+    meas tran t2 when v(fb)=0.9 rise=5 td=60n
+    let per_ns = (t2 - t1) / 3 * 1e9
+    let n_meas = per_ns / 2.5
+    meas tran ivdd avg i(Vdd) from=100n to=400n
+    let p_uw = -ivdd * 1.80 * 1e6
+    echo "  PEX N_target = $nval -> N_meas = $&n_meas (T_fb = $&per_ns ns, P = $&p_uw uW)"
+  end
+  quit
+.endc
+.end

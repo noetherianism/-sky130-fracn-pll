@@ -1,0 +1,49 @@
+* ============================================================================
+* Corner & High-Speed Stress Testbench for mmd_8to31: SS 85C, 1.62V @ 650 MHz!
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" ss
+.include "sim/mmd/mmd_8to31.spice"
+
+.temp 85
+.options reltol=2e-3 vntol=1e-5 abstol=1e-11 method=gear
+
+Vdd vdd 0 DC 1.62
+Vss vss 0 DC 0
+
+* 650 MHz clock (T = 1.53846 ns, 50% duty, 50 ps edges)
+Vclk clk_in 0 PULSE(0 1.62 0.5n 50p 50p 0.71923n 1.5384615n)
+
+Vp0 p0 0 DC 0
+Vp1 p1 0 DC 0
+Vp2 p2 0 DC 0
+Vp3 p3 0 DC 0
+Vp4 p4 0 DC 1.62
+
+Xmmd clk_in p0 p1 p2 p3 p4 fb vdd vss mmd_8to31
+Cload fb 0 30f
+
+.control
+  echo "=== MMD_8to31 HIGH-SPEED STRESS AT 650 MHz (SS 85C, 1.62V) ==="
+  foreach nval 8 13 15 16 17 24 31
+    let b0 = ($nval % 2) * 1.62
+    let b1 = (floor($nval / 2) % 2) * 1.62
+    let b2 = (floor($nval / 4) % 2) * 1.62
+    let b3 = (floor($nval / 8) % 2) * 1.62
+    let b4 = (floor($nval / 16) % 2) * 1.62
+    alter Vp0 = $&b0
+    alter Vp1 = $&b1
+    alter Vp2 = $&b2
+    alter Vp3 = $&b3
+    alter Vp4 = $&b4
+    tran 40p 360n uic
+    meas tran t1 when v(fb)=0.81 rise=2 td=50n
+    meas tran t2 when v(fb)=0.81 rise=5 td=50n
+    let per_ns = (t2 - t1) / 3 * 1e9
+    let n_meas = per_ns / 1.5384615
+    meas tran ivdd avg i(Vdd) from=80n to=340n
+    let p_uw = -ivdd * 1.62 * 1e6
+    echo "  N_target = $nval -> N_meas = $&n_meas (T_fb = $&per_ns ns, P = $&p_uw uW)"
+  end
+  quit
+.endc
+.end

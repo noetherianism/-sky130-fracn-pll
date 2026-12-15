@@ -1,0 +1,56 @@
+* ============================================================================
+* Post-Layout PEX Bit-Exact Testbench for 8-Bit MASH 1-1-1 DSM
+* (layout/dsm/dsm_mash111_8b_pex.spice — ~1,500 FETs + extracted parasitics)
+* Clock = 25 MHz (T = 40 ns), N_int = 16, K_frac = 32 (0.125), 20 cycles
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/dsm/dsm_mash111_8b_pex.spice"
+
+.temp 27
+.options reltol=3e-3 vntol=2e-5 abstol=1e-11 method=gear
+
+Vdd vdd 0 DC 1.80
+Vss vss 0 DC 0
+
+Vclk  clk    0 PULSE(0 1.80 30n 100p 100p 19.9n 40n)
+Vrstb rst_b  0 PWL(0 0 15n 0 15.2n 1.80)
+Ven   dsm_en 0 DC 1.80
+
+Vk0 k0 0 DC 0
+Vk1 k1 0 DC 0
+Vk2 k2 0 DC 0
+Vk3 k3 0 DC 0
+Vk4 k4 0 DC 0
+Vk5 k5 0 DC 1.80
+Vk6 k6 0 DC 0
+Vk7 k7 0 DC 0
+
+Vni0 ni0 0 DC 0
+Vni1 ni1 0 DC 0
+Vni2 ni2 0 DC 0
+Vni3 ni3 0 DC 0
+Vni4 ni4 0 DC 1.80
+
+Xdsm clk rst_b dsm_en k0 k1 k2 k3 k4 k5 k6 k7 ni0 ni1 ni2 ni3 ni4 no0 no1 no2 no3 no4 vdd vss dsm_mash111_8b
+
+C0 no0 0 10f
+C1 no1 0 10f
+C2 no2 0 10f
+C3 no3 0 10f
+C4 no4 0 10f
+
+.save v(clk) v(no0) v(no1) v(no2) v(no3) v(no4) i(Vdd)
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/dsm/results
+  tran 250p 860n uic
+  meas tran idd avg i(Vdd) from=100n to=820n
+  let p_uw = -idd * 1.80 * 1e6
+  echo "=== DSM_MASH111_8B POST-LAYOUT PEX 25 MHz POWER ==="
+  print p_uw
+  wrdata sim/dsm/results/dsm_pex_k32.txt v(clk) v(no0) v(no1) v(no2) v(no3) v(no4)
+  quit
+.endc
+.end
