@@ -1,0 +1,365 @@
+{
+  "meta": {
+    "n_fft": 65536,
+    "df_hz": 381.47,
+    "enbw_hz": 572.2,
+    "chip_trial_idx": 49,
+    "chip_rank": "190/200 (p95 @ Vctrl=0.744V)",
+    "chip_static_mis_pct": -8.01,
+    "chip_lfsr5_avg_mis_pct": 0.47
+  },
+  "channels": {
+    "K=1/256": {
+      "static": {
+        "full_pll_all_noise": {
+          "inband_pk_dbc": -23.65,
+          "inband_pk_khz": 97.66,
+          "inband_local_floor_dbc": -51.65,
+          "inband_snr_db": 28.0,
+          "subref_pk_dbc": -23.65,
+          "subref_pk_khz": 97.66,
+          "subref_local_floor_dbc": -51.65,
+          "subref_snr_db": 28.0,
+          "tone_97p7k": [
+            -23.65,
+            97.66,
+            -51.65
+          ],
+          "tone_195p3k": [
+            -28.7,
+            195.31,
+            -52.77
+          ],
+          "tone_806p5k": [
+            -54.99,
+            805.66,
+            -59.1
+          ],
+          "jit_10k_12p5M_ps": 82.01
+        },
+        "full_pll_dsm_mis_only": {
+          "inband_pk_dbc": -23.67,
+          "inband_pk_khz": 97.66,
+          "inband_local_floor_dbc": -300.0,
+          "inband_snr_db": 276.33,
+          "subref_pk_dbc": -23.67,
+          "subref_pk_khz": 97.66,
+          "subref_local_floor_dbc": -300.0,
+          "subref_snr_db": 276.33,
+          "tone_97p7k": [
+            -23.67,
+            97.66,
+            -300.0
+          ],
+          "tone_195p3k": [
+            -28.97,
+            195.31,
+            -300.0
+          ],
+          "tone_806p5k": [
+            -300.0,
+            804.9,
+            -300.0
+          ],
+          "jit_10k_12p5M_ps": 62.17
+        },
+        "isolated_mismatch_model": {
+          "inband_pk_dbc": -28.28,
+          "inband_pk_khz": 97.66,
+          "subref_pk_dbc": -28.28,
+          "subref_pk_khz": 97.66,
+          "tone_806p5k_dbc": -300.0
+        }
+      },
+      "lfsr_5b": {
+        "full_pll_all_noise": {
+          "inband_pk_dbc": -30.31,
+          "inband_pk_khz": 195.31,
+          "inband_local_floor_dbc": -52.53,
+          "inband_snr_db": 22.23,
+          "subref_pk_dbc": -30.31,
+          "subref_pk_khz": 195.31,
+          "subref_local_floor_dbc": -52.53,
+          "subref_snr_db": 22.23,
+          "tone_97p7k": [
+            -31.78,
+            97.66,
+            -52.24
+          ],
+          "tone_195p3k": [
+            -30.31,
+            195.31,
+            -52.53
+          ],
+          "tone_806p5k": [
+            -46.42,
+            806.43,
+            -58.48
+          ],
+          "jit_10k_12p5M_ps": 72.91
+        },
+        "full_pll_dsm_mis_only": {
+          "inband_pk_dbc": -30.65,
+          "inband_pk_khz": 195.31,
+          "inband_local_floor_dbc": -70.09,
+          "inband_snr_db": 39.44,
+          "subref_pk_dbc": -30.65,
+          "subref_pk_khz": 195.31,
+          "subref_local_floor_dbc": -70.09,
+          "subref_snr_db": 39.44,
+          "tone_97p7k": [
+            -31.88,
+            97.66,
+            -71.45
+          ],
+          "tone_195p3k": [
+            -30.65,
+            195.31,
+            -70.09
+          ],
+          "tone_806p5k": [
+            -48.28,
+            806.43,
+            -80.75
+          ],
+          "jit_10k_12p5M_ps": 49.27
+        },
+        "isolated_mismatch_model": {
+          "inband_pk_dbc": -47.33,
+          "inband_pk_khz": 135.42,
+          "subref_pk_dbc": -47.33,
+          "subref_pk_khz": 135.42,
+          "tone_806p5k_dbc": -48.41
+        }
+      },
+      "ideal_zero_mismatch_all_noise": {
+        "inband_pk_dbc": -30.22,
+        "inband_pk_khz": 195.31,
+        "inband_local_floor_dbc": -52.74,
+        "inband_snr_db": 22.53,
+        "subref_pk_dbc": -30.22,
+        "subref_pk_khz": 195.31,
+        "subref_local_floor_dbc": -52.74,
+        "subref_snr_db": 22.53,
+        "tone_97p7k": [
+          -31.08,
+          97.66,
+          -51.71
+        ],
+        "tone_195p3k": [
+          -30.22,
+          195.31,
+          -52.74
+        ],
+        "tone_806p5k": [
+          -55.03,
+          805.66,
+          -59.11
+        ],
+        "jit_10k_12p5M_ps": 72.26
+      },
+      "ideal_zero_mismatch_noiseless": {
+        "inband_pk_dbc": -30.55,
+        "inband_pk_khz": 195.31,
+        "inband_local_floor_dbc": -300.0,
+        "inband_snr_db": 269.45,
+        "subref_pk_dbc": -30.55,
+        "subref_pk_khz": 195.31,
+        "subref_local_floor_dbc": -300.0,
+        "subref_snr_db": 269.45,
+        "tone_97p7k": [
+          -31.16,
+          97.66,
+          -300.0
+        ],
+        "tone_195p3k": [
+          -30.55,
+          195.31,
+          -300.0
+        ],
+        "tone_806p5k": [
+          -300.0,
+          804.9,
+          -300.0
+        ],
+        "jit_10k_12p5M_ps": 48.24
+      }
+    },
+    "K=32/256": {
+      "static": {
+        "full_pll_all_noise": {
+          "inband_pk_dbc": -38.01,
+          "inband_pk_khz": 195.31,
+          "inband_local_floor_dbc": -52.69,
+          "inband_snr_db": 14.67,
+          "subref_pk_dbc": -26.95,
+          "subref_pk_khz": 3125.0,
+          "subref_local_floor_dbc": -74.53,
+          "subref_snr_db": 47.58,
+          "tone_97p7k": [
+            -46.1,
+            97.66,
+            -51.64
+          ],
+          "tone_195p3k": [
+            -38.01,
+            195.31,
+            -52.69
+          ],
+          "tone_806p5k": [
+            -55.06,
+            805.66,
+            -59.1
+          ],
+          "jit_10k_12p5M_ps": 67.03
+        },
+        "full_pll_dsm_mis_only": {
+          "inband_pk_dbc": -37.26,
+          "inband_pk_khz": 195.31,
+          "inband_local_floor_dbc": -300.0,
+          "inband_snr_db": 262.74,
+          "subref_pk_dbc": -27.0,
+          "subref_pk_khz": 3125.0,
+          "subref_local_floor_dbc": -300.0,
+          "subref_snr_db": 273.0,
+          "tone_97p7k": [
+            -46.05,
+            97.66,
+            -300.0
+          ],
+          "tone_195p3k": [
+            -37.26,
+            195.31,
+            -300.0
+          ],
+          "tone_806p5k": [
+            -300.0,
+            804.9,
+            -300.0
+          ],
+          "jit_10k_12p5M_ps": 40.36
+        },
+        "isolated_mismatch_model": {
+          "inband_pk_dbc": -37.42,
+          "inband_pk_khz": 195.31,
+          "subref_pk_dbc": -37.42,
+          "subref_pk_khz": 195.31,
+          "tone_806p5k_dbc": -300.0
+        }
+      },
+      "lfsr_5b": {
+        "full_pll_all_noise": {
+          "inband_pk_dbc": -40.97,
+          "inband_pk_khz": 171.66,
+          "inband_local_floor_dbc": -51.3,
+          "inband_snr_db": 10.33,
+          "subref_pk_dbc": -27.08,
+          "subref_pk_khz": 3125.0,
+          "subref_local_floor_dbc": -74.65,
+          "subref_snr_db": 47.57,
+          "tone_97p7k": [
+            -48.77,
+            96.51,
+            -51.47
+          ],
+          "tone_195p3k": [
+            -43.69,
+            196.84,
+            -52.94
+          ],
+          "tone_806p5k": [
+            -46.75,
+            806.43,
+            -59.28
+          ],
+          "jit_10k_12p5M_ps": 66.97
+        },
+        "full_pll_dsm_mis_only": {
+          "inband_pk_dbc": -42.8,
+          "inband_pk_khz": 255.2,
+          "inband_local_floor_dbc": -74.45,
+          "inband_snr_db": 31.64,
+          "subref_pk_dbc": -27.12,
+          "subref_pk_khz": 3125.0,
+          "subref_local_floor_dbc": -98.96,
+          "subref_snr_db": 71.84,
+          "tone_97p7k": [
+            -70.0,
+            99.18,
+            -71.53
+          ],
+          "tone_195p3k": [
+            -62.12,
+            195.31,
+            -71.99
+          ],
+          "tone_806p5k": [
+            -48.79,
+            806.43,
+            -79.87
+          ],
+          "jit_10k_12p5M_ps": 39.98
+        },
+        "isolated_mismatch_model": {
+          "inband_pk_dbc": -43.11,
+          "inband_pk_khz": 255.2,
+          "subref_pk_dbc": -43.11,
+          "subref_pk_khz": 255.2,
+          "tone_806p5k_dbc": -48.86
+        }
+      },
+      "ideal_zero_mismatch_all_noise": {
+        "inband_pk_dbc": -40.96,
+        "inband_pk_khz": 171.66,
+        "inband_local_floor_dbc": -51.67,
+        "inband_snr_db": 10.71,
+        "subref_pk_dbc": -26.99,
+        "subref_pk_khz": 3125.0,
+        "subref_local_floor_dbc": -74.53,
+        "subref_snr_db": 47.54,
+        "tone_97p7k": [
+          -48.64,
+          96.51,
+          -51.63
+        ],
+        "tone_195p3k": [
+          -43.74,
+          196.84,
+          -52.83
+        ],
+        "tone_806p5k": [
+          -55.05,
+          805.66,
+          -59.12
+        ],
+        "jit_10k_12p5M_ps": 65.67
+      },
+      "ideal_zero_mismatch_noiseless": {
+        "inband_pk_dbc": -60.29,
+        "inband_pk_khz": 390.62,
+        "inband_local_floor_dbc": -300.0,
+        "inband_snr_db": 239.71,
+        "subref_pk_dbc": -27.03,
+        "subref_pk_khz": 3125.0,
+        "subref_local_floor_dbc": -300.0,
+        "subref_snr_db": 272.97,
+        "tone_97p7k": [
+          -83.0,
+          97.66,
+          -300.0
+        ],
+        "tone_195p3k": [
+          -72.55,
+          195.31,
+          -300.0
+        ],
+        "tone_806p5k": [
+          -300.0,
+          804.9,
+          -300.0
+        ],
+        "jit_10k_12p5M_ps": 37.78
+      }
+    }
+  }
+}

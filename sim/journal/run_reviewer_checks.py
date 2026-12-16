@@ -369,8 +369,8 @@ mc = json.load(open(f"{OUT_DIR}/mc_cp_dem_200runs.json"))
 pvt = json.load(open(f"{OUT_DIR}/pvt_rc_rev3.json"))
 
 # 1. Exact spurs in dBc from 8192-cycle Welch PSD (df_bin = 25 MHz / 8192 = 3051.76 Hz -> ENBW ~ 1.5*df_bin = 4577.6 Hz -> 10*log10(ENBW) = +36.61 dB? Wait: check exact bin power in analyze_rev3_dem_noise!)
-# Remember in analyze_rev3_dem_noise.py: df = 25e6/1024 = 24.414 kHz (Welch 1024-pt Hann, ENBW = 1.5*df = 36.621 kHz -> 10*log10(36621) = 45.64 dB!)
-ENBW_DB = 10.0 * math.log10(1.5 * (25e6 / 1024.0))  # 45.637 dB
+# In analyze_rev3_dem_noise.py: Welch nfft=2048 -> df = 25e6/2048 = 12.207 kHz, ENBW = 1.5*df = 18.311 kHz
+ENBW_DB = 10.0 * math.log10(1.5 * (25e6 / 2048.0))  # 42.627 dB
 spur_table = {}
 for mode_key in ["trimmed_0p74pct_static", "mc1sig_static", "mc1sig_barrel", "mc1sig_lfsr"]:
     sp = an["dem_spectra"][mode_key]

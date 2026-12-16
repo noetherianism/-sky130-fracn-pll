@@ -1,0 +1,399 @@
+{
+  "tt_base_3u": {
+    "name": "tt_base_3u",
+    "t_end_us": 3.0,
+    "t_lock_first_us": 2.1309,
+    "t_gear_lo_cont_us": null,
+    "retriggers_after_lock": 0,
+    "t_settle_64cyc_0p5pct_us": null,
+    "t_settle_64cyc_1p0pct_us": 2.7927,
+    "t_settle_32cyc_1p0pct_us": 2.9089,
+    "settled_window_us": [
+      2.0,
+      2.98
+    ],
+    "n_cycles_settled": 395,
+    "f_mean_mhz": 404.736,
+    "f_err_pct": 0.3997,
+    "vc_avg_V": 0.7604,
+    "vc_ripple_mVpp": 45.53,
+    "sigma_T_ps": 45.48,
+    "sigma_c2c_ps": 20.01
+  },
+  "tt_fixed8_4p5u": {
+    "name": "tt_fixed8_4p5u",
+    "t_end_us": 4.5,
+    "t_lock_first_us": null,
+    "t_gear_lo_cont_us": null,
+    "retriggers_after_lock": 0,
+    "t_settle_64cyc_0p5pct_us": null,
+    "t_settle_64cyc_1p0pct_us": null,
+    "t_settle_32cyc_1p0pct_us": null,
+    "settled_window_us": [
+      4.0,
+      4.48
+    ],
+    "n_cycles_settled": 153,
+    "f_mean_mhz": 320.348,
+    "f_err_pct": -20.5337,
+    "vc_avg_V": 0.4881,
+    "vc_ripple_mVpp": 19.15,
+    "sigma_T_ps": 24.15,
+    "sigma_c2c_ps": 34.12
+  },
+  "tt_gear4_4p5u": {
+    "name": "tt_gear4_4p5u",
+    "t_end_us": 4.5,
+    "t_lock_first_us": 2.1309,
+    "t_gear_lo_cont_us": 2.132,
+    "retriggers_after_lock": 0,
+    "t_settle_64cyc_0p5pct_us": 2.8402,
+    "t_settle_64cyc_1p0pct_us": 2.1484,
+    "t_settle_32cyc_1p0pct_us": 2.1431,
+    "settled_window_us": [
+      2.5,
+      4.48
+    ],
+    "n_cycles_settled": 799,
+    "f_mean_mhz": 403.811,
+    "f_err_pct": 0.1702,
+    "vc_avg_V": 0.7591,
+    "vc_ripple_mVpp": 12.03,
+    "sigma_T_ps": 12.6,
+    "sigma_c2c_ps": 17.04,
+    "lfsr_31cyc_verification": {
+      "window_us": [
+        2.21,
+        3.41
+      ],
+      "n_ref_cycles_sampled": 31,
+      "en_counts_31cyc": [
+        7,
+        8,
+        8,
+        8,
+        7,
+        8,
+        8,
+        8
+      ],
+      "cycle1_active": [
+        1,
+        5
+      ],
+      "cycle32_active": [
+        1,
+        5
+      ],
+      "exact_period31_wrap": true,
+      "sequence": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    }
+  },
+  "tt_gear8_4p5u": {
+    "name": "tt_gear8_4p5u",
+    "t_end_us": 4.5,
+    "t_lock_first_us": 2.1309,
+    "t_gear_lo_cont_us": 2.7722,
+    "retriggers_after_lock": 1,
+    "t_settle_64cyc_0p5pct_us": 3.3524,
+    "t_settle_64cyc_1p0pct_us": 2.8073,
+    "t_settle_32cyc_1p0pct_us": 2.7897,
+    "settled_window_us": [
+      2.9,
+      4.48
+    ],
+    "n_cycles_settled": 636,
+    "f_mean_mhz": 402.818,
+    "f_err_pct": -0.0762,
+    "vc_avg_V": 0.7576,
+    "vc_ripple_mVpp": 11.24,
+    "sigma_T_ps": 13.42,
+    "sigma_c2c_ps": 16.81,
+    "lfsr_31cyc_verification": {
+      "window_us": [
+        2.85,
+        4.05
+      ],
+      "n_ref_cycles_sampled": 31,
+      "en_counts_31cyc": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "cycle1_active": [
+        6
+      ],
+      "cycle32_active": [
+        6
+      ],
+      "exact_period31_wrap": true,
+      "sequence": [
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          3
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          1
+        ],
+        [
+          3
+        ],
+        [
+          6
+        ],
+        [
+          5
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          5
+        ],
+        [
+          2
+        ],
+        [
+          5
+        ],
+        [
+          3
+        ],
+        [
+          7
+        ],
+        [
+          6
+        ],
+        [
+          5
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  },
+  "ff_gear8_3u": {
+    "name": "ff_gear8_3u",
+    "t_end_us": 3.0,
+    "t_lock_first_us": 2.4906,
+    "t_gear_lo_cont_us": 2.4913,
+    "retriggers_after_lock": 1,
+    "t_settle_64cyc_0p5pct_us": null,
+    "t_settle_64cyc_1p0pct_us": null,
+    "t_settle_32cyc_1p0pct_us": null,
+    "settled_window_us": [
+      2.5,
+      2.98
+    ],
+    "n_cycles_settled": 193,
+    "f_mean_mhz": 404.221,
+    "f_err_pct": 0.2719,
+    "vc_avg_V": 0.8137,
+    "vc_ripple_mVpp": 63.45,
+    "sigma_T_ps": 69.83,
+    "sigma_c2c_ps": 47.77
+  },
+  "ss_gear8_4p5u": {
+    "name": "ss_gear8_4p5u",
+    "t_end_us": 4.5,
+    "t_lock_first_us": 3.4916,
+    "t_gear_lo_cont_us": 4.2937,
+    "retriggers_after_lock": 2,
+    "t_settle_64cyc_0p5pct_us": 4.4167,
+    "t_settle_64cyc_1p0pct_us": 3.4381,
+    "t_settle_32cyc_1p0pct_us": 3.8297,
+    "settled_window_us": [
+      4.0,
+      4.48
+    ],
+    "n_cycles_settled": 193,
+    "f_mean_mhz": 405.379,
+    "f_err_pct": 0.5592,
+    "vc_avg_V": 0.9938,
+    "vc_ripple_mVpp": 25.54,
+    "sigma_T_ps": 23.24,
+    "sigma_c2c_ps": 39.54
+  }
+}

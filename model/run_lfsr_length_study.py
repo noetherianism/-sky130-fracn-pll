@@ -11,6 +11,7 @@ LFSR-Length Scaling (5, 8, 11, 15 bits) & 1st-Order Noise-Shaped DWA DEM Study:
 import cmath, json, math, random
 
 pvt = json.load(open("sim/journal/results/pvt_rc_rev3.json"))
+pvt_lpf = json.load(open("sim/journal/results/pvt_rc_signoff.json"))["lpf_pvt_25m"]
 mc  = json.load(open("sim/journal/results/mc_cp_dem_200runs.json"))
 
 FREF  = 25.0e6
@@ -98,14 +99,15 @@ def gen_ns_tree(N):
     return out
 
 N_FFT = 32768
-# 1. Exact MASH 1-1-1 sequence
-a1, a2, a3, c2d1, c3d1, c3d2 = 1, 0, 0, 0, 0, 0
+# 1. Exact SPICE-netlist MASH 1-1-1 sequence (dsm_mash111_8b.spice: registered q1->Xacc2, q2->Xacc3)
+q1, q2, q3, c2d1, c3d1, c3d2 = 1, 0, 0, 0, 0, 0
 acc, ep = 0.0, []
 for _ in range(N_FFT):
-    s1 = a1 + 32; c1 = s1 >> 8; a1 = s1 & 0xFF
-    s2 = a2 + a1; c2 = s2 >> 8; a2 = s2 & 0xFF
-    s3 = a3 + a2; c3 = s3 >> 8; a3 = s3 & 0xFF
+    s1 = q1 + 32; c1 = s1 >> 8
+    s2 = q2 + q1; c2 = s2 >> 8
+    s3 = q3 + q2; c3 = s3 >> 8
     dm = c1 + (c2 - c2d1) + (c3 - 2 * c3d1 + c3d2)
+    q1, q2, q3 = s1 & 0xFF, s2 & 0xFF, s3 & 0xFF
     c2d1, c3d2, c3d1 = c2, c3d1, c3
     acc += (dm - 32.0 / 256.0)
     ep.append(acc)
@@ -201,9 +203,10 @@ for name, (idx_seq, n_dff) in schemes.items():
             spec_dbc.append(round(pk, 2))
         plot_spectra[name] = {"freqs_hz": spec_f, "spur_dbc": spec_dbc}
 
-    # Exact distinct 200-run MC 25-MHz spur across TT / FF / SS using exact scheme weights!
+    # Exact distinct 200-run MC 25-MHz spur across TT / FF / SS using exact scheme weights & pvt_rc_signoff LPF!
     mc_25m = {}
-    for cname, key_pvt, z25 in [("TT", "TT_27C_1p80V", 922.5), ("FF", "FF_m40C_1p98V", 860.0), ("SS", "SS_85C_1p62V", 980.0)]:
+    for cname, key_pvt in [("TT", "TT_27C_1p80V"), ("FF", "FF_m40C_1p98V"), ("SS", "SS_85C_1p62V")]:
+        z25 = pvt["lpf_rc_ac"]["Z_LO_Ohm"]["25M"] if cname == "TT" else pvt_lpf[key_pvt]["Z_LO_25M_Ohm"]
         kv = pvt["vco_pvt_rc"][key_pvt]["kvco_400_mhz_v"] * 1e6
         cp = pvt["cp_pvt_rc"][key_pvt]
         i8 = 0.5 * (cp["iup_8_uA"] + cp["idn_8_uA"]) * 1e-6

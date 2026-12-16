@@ -18,7 +18,7 @@ FREF    = 25.0e6
 N_DIV   = F0 / FREF
 K_BOLTZ = 1.380649e-23
 TEMP    = 300.15
-L_WHITE_1M_DBC = tr["vco_trnoise"]["L_white_1M_dbc_hz"]  # -91.90 dBc/Hz
+L_WHITE_1M_DBC = tr["vco_trnoise"]["L_white_1M_dbc_hz"]  # -92.07 dBc/Hz
 
 def load_noise_file(path):
     pts = []
@@ -89,7 +89,7 @@ def find_bw_pm(icp, kvco, order=3, gear_hi=False):
     return 0.0, 0.0
 
 def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=600e3,
-            f_hi=40e6, fold_floor_dbc=None, dem_white_var=0.0):
+            f_hi=40e6, fold_floor_dbc=None, dem_white_var=0.0, dsm_model="spice_actual"):
     npts = 600
     freqs = [10**(4.0 + (math.log10(f_hi) - 4.0) * i / (npts - 1)) for i in range(npts)]
     duty = 0.048 if dsm_en else 0.013
@@ -114,7 +114,18 @@ def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=600e3,
         Lcp = 0.5 * Si_cp * ((2.0 * math.pi / icp)**2) * (abs(Hcl)**2)
         Llpf = 0.5 * Sv * ((kvco / f)**2) * (abs(Hhp)**2)
         if dsm_en:
-            sh = (2.0 * abs(math.sin(math.pi * f / FREF))) ** 4
+            s2 = (2.0 * abs(math.sin(math.pi * f / FREF))) ** 2
+            s4 = s2 * s2
+            if dsm_model == "spice_actual":
+                # Exact laid-out dsm_mash111_8b.spice Z-transform:
+                # Y(z) = K/256 - z(1-z^-1)^2 E1(z) - z(1-z^-1)^3 [E2(z) + E3(z)]
+                sh = s2 + 2.0 * s4
+            elif dsm_model == "carry_1dff":
+                # +1 DFF on c1 cancels E1(z): Y(z) = K/256 z^-1 - z(1-z^-1)^3 [E2(z) + E3(z)]
+                sh = 2.0 * s4
+            else:
+                # +3 DFFs total (2 on c1, 1 on c2) = ideal 3rd-order MASH 1-1-1: -z(1-z^-1)^3 E3(z)
+                sh = s4
             Ldsm = ((2.0 * math.pi)**2 / (12.0 * FREF)) * sh * (abs(Hcl / N_DIV)**2)
         else:
             Ldsm = 1e-30
@@ -176,20 +187,19 @@ def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=600e3,
 # ============================================================================
 def sim_mash_and_dem():
     N_CYC = 8192
-    # 1. Exact 8-bit MASH 1-1-1 (K = 32, odd seed a1=1) -> exact phase error sequence e_phi[n]
-    a1, a2, a3 = 1, 0, 0
+    # 1. Exact SPICE-netlist 8-bit MASH 1-1-1 (dsm_mash111_8b.spice, K = 32, odd seed q1=1)
+    #    Registered q1 feeds Xacc2, registered q2 feeds Xacc3, combinational carries c1,c2,c3
+    q1, q2, q3 = 1, 0, 0
     c2_d1, c3_d1, c3_d2 = 0, 0, 0
     e_phi = []   # cumulative divider phase error in VCO cycles (normalized)
     acc_phi = 0.0
     K = 32
     for _ in range(N_CYC):
-        s1 = a1 + K
-        c1 = s1 >> 8; a1 = s1 & 0xFF
-        s2 = a2 + a1
-        c2 = s2 >> 8; a2 = s2 & 0xFF
-        s3 = a3 + a2
-        c3 = s3 >> 8; a3 = s3 & 0xFF
+        s1 = q1 + K;  c1 = s1 >> 8
+        s2 = q2 + q1; c2 = s2 >> 8
+        s3 = q3 + q2; c3 = s3 >> 8
         dm = c1 + (c2 - c2_d1) + (c3 - 2*c3_d1 + c3_d2)
+        q1, q2, q3 = s1 & 0xFF, s2 & 0xFF, s3 & 0xFF
         c2_d1 = c2; c3_d2 = c3_d1; c3_d1 = c3
         # Instantaneous phase error at PFD in VCO cycles (mean-zero)
         acc_phi += (dm - K / 256.0)
@@ -430,15 +440,37 @@ def main():
             "tot_ps": r["jit_40M_ps"], "vco_ps": r["vco_ps"], "dsm_ps": r["dsm_ps"],
         })
 
+    # 5b. Carry-alignment comparison (Actual laid-out GDS vs +1 DFF on c1 vs +3 DFFs ideal MASH 1-1-1)
+    dsm_alignment_cmp = {}
+    for dm_key in ("spice_actual", "carry_1dff", "ideal_mash111"):
+        rw = eval_pn(icp_hi_tt, kv_tt, order=2, gear_hi=True,  dsm_en=True, dsm_model=dm_key)
+        r4 = eval_pn(icp_4_tt,  kv_tt, order=3, gear_hi=False, dsm_en=True, dsm_model=dm_key)
+        r8 = eval_pn(icp_8_tt,  kv_tt, order=3, gear_hi=False, dsm_en=True, dsm_model=dm_key)
+        dsm_alignment_cmp[dm_key] = {
+            "wide": {"tot_ps": round(rw["jit_40M_ps"], 2), "dsm_ps": round(rw["dsm_ps"], 2), "pn_10M": round(rw["pn_10M"], 2)},
+            "g4":   {"tot_ps": round(r4["jit_40M_ps"], 2), "dsm_ps": round(r4["dsm_ps"], 2), "pn_10M": round(r4["pn_10M"], 2)},
+            "g8":   {"tot_ps": round(r8["jit_40M_ps"], 2), "dsm_ps": round(r8["dsm_ps"], 2), "pn_10M": round(r8["pn_10M"], 2)},
+        }
+
+    # Also fc sensitivity for ideal +3 DFF carry-aligned MASH 1-1-1 for Limitations discussion
+    fc_sens_ideal = {}
+    for fc in [0, 100e3, 300e3, 600e3]:
+        r4 = eval_pn(icp_4_tt, kv_tt, order=3, gear_hi=False, dsm_en=True, fc_vco=fc, dsm_model="ideal_mash111")
+        r8 = eval_pn(icp_8_tt, kv_tt, order=3, gear_hi=False, dsm_en=True, fc_vco=fc, dsm_model="ideal_mash111")
+        fc_sens_ideal[str(int(fc/1e3))] = {"g4_ps": round(r4["jit_40M_ps"], 2), "g8_ps": round(r8["jit_40M_ps"], 2)}
+
     # 6. DEM Spectrum & MASH Non-Linear Noise Folding
     dem_spec = sim_mash_and_dem()
 
     # Strip bulky arrays from ablation/summary, keep spectra for plotting!
     summary = {
+        "dsm_model": "spice_actual (dsm_mash111_8b.spice: s2 + 2*s4)",
         "modes": {k: {m: v[m] for m in v if not isinstance(v[m], list)} for k, v in modes.items()},
         "ablation": {k: {m: v[m] for m in ["fbw_khz","pm_deg","jit_40M_ps","jit_12p5M_ps","vco_ps","dsm_ps","pn_10M"]} for k, v in ablation.items()},
         "corners_cl": corners_cl,
         "fc_sensitivity_khz": fc_sens,
+        "fc_sensitivity_ideal_mash111_khz": fc_sens_ideal,
+        "dsm_carry_alignment_comparison": dsm_alignment_cmp,
         "bw_sweep": bw_sweep,
         "dem_folding_summary": {k: {m: v[m] for m in v if not isinstance(v[m], list)} for k, v in dem_spec.items()},
     }

@@ -1,0 +1,233 @@
+{
+  "summary": {
+    "pass": 24,
+    "fail": 1
+  },
+  "results": [
+    {
+      "id": "1a",
+      "name": "Hann FFT on-bin synthetic FM tone (beta=0.02)",
+      "status": "PASS",
+      "measured": "-40.0000 dBc",
+      "expected": "-40.0000 dBc",
+      "residual": "+0.00000 dB",
+      "note": ""
+    },
+    {
+      "id": "1b",
+      "name": "Hann FFT half-bin leakage (scalloping check)",
+      "status": "PASS",
+      "measured": "-41.424 dBc (-1.424 dB)",
+      "expected": "theo -1.424 dB",
+      "residual": "+0.0000 dB",
+      "note": "Note: non-bin tones (e.g., f_ref/31) suffer up to -1.42 dB Hann scalloping!"
+    },
+    {
+      "id": "1c",
+      "name": "Hann window ENBW ratio (N*w_sq / w_sum^2)",
+      "status": "PASS",
+      "measured": "1.500000",
+      "expected": "1.500000",
+      "residual": "+0.00e+00",
+      "note": ""
+    },
+    {
+      "id": "1d",
+      "name": "White-noise SSB PSD L(f) & Parseval RMS check",
+      "status": "PASS",
+      "measured": "L=-99.98 dBc/Hz, var_ratio=1.0047",
+      "expected": "L=-100.00 dBc/Hz, var_ratio=1.0000",
+      "residual": "dL=+0.021 dB, dVar=+0.47%",
+      "note": ""
+    },
+    {
+      "id": "1e",
+      "name": "Cross-script Welch NFFT consistency (run_reviewer_checks vs analyze_rev3)",
+      "status": "PASS",
+      "measured": "consistent",
+      "expected": "consistent NFFT",
+      "residual": "0 dB",
+      "note": "Legacy script run_reviewer_checks.py Exp D assumed 1024-pt Welch while analyze_rev3 used 2048-pt (not used in Table 3/paper)"
+    },
+    {
+      "id": "2a-Gear",
+      "name": "|L(f_BW)| at 1318 kHz (Gear-HI (2nd-ord))",
+      "status": "PASS",
+      "measured": "|L|=0.9997 (exact f_BW=1318.3 kHz, PM=59.1 deg)",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0003 (current Eq.1 gives 0.1591, off by 2*pi!)",
+      "note": "Confirms manuscript Eq. (1) had erroneous 1/(2*pi) for K_VCO in Hz/V"
+    },
+    {
+      "id": "2a-4:1 ",
+      "name": "|L(f_BW)| at 755 kHz (4:1 LO (3rd-ord))",
+      "status": "PASS",
+      "measured": "|L|=0.9975 (exact f_BW=755.1 kHz, PM=49.9 deg)",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0025 (current Eq.1 gives 0.1588, off by 2*pi!)",
+      "note": "Confirms manuscript Eq. (1) had erroneous 1/(2*pi) for K_VCO in Hz/V"
+    },
+    {
+      "id": "2a-8:1 ",
+      "name": "|L(f_BW)| at 422 kHz (8:1 LO (3rd-ord))",
+      "status": "PASS",
+      "measured": "|L|=0.9977 (exact f_BW=421.7 kHz, PM=56.8 deg)",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0023 (current Eq.1 gives 0.1588, off by 2*pi!)",
+      "note": "Confirms manuscript Eq. (1) had erroneous 1/(2*pi) for K_VCO in Hz/V"
+    },
+    {
+      "id": "2b",
+      "name": "Boundary case 1: Pure DC mismatch FFT at f_ref vs Eq. (6)",
+      "status": "PASS",
+      "measured": "-95.9371 dBc",
+      "expected": "-95.9395 dBc",
+      "residual": "+0.00239 dB",
+      "note": ""
+    },
+    {
+      "id": "2c",
+      "name": "Boundary case 2: Zero mismatch (DEM-only & MASH+DEM)",
+      "status": "PASS",
+      "measured": "DEM-only=-300.0 dBc, MASH+DEM=-300.0 dBc",
+      "expected": "< -200.0 dBc (both)",
+      "residual": "jit=3.88e-14 ps",
+      "note": ""
+    },
+    {
+      "id": "3a",
+      "name": "CP pulse charge asymmetry (dt>0, dt<0, t_rst, |dt| rectification)",
+      "status": "PASS",
+      "measured": "rect=0.4605 fC",
+      "expected": "theo=0.4605 fC",
+      "residual": "err=3.94e-31 C",
+      "note": ""
+    },
+    {
+      "id": "3b",
+      "name": "I_CP -> phi_out TF identity: (2pi/I)*|Hcl| == |Z*Kvco/(f*(1+L))|",
+      "status": "PASS",
+      "measured": "max rel err = 3.77e-16",
+      "expected": "< 1e-12",
+      "residual": "3.77e-16",
+      "note": ""
+    },
+    {
+      "id": "3c",
+      "name": "Analytical Z(25 MHz) vs Full-R+C PEX AC impedance",
+      "status": "PASS",
+      "measured": "Model 2171.1->1037.6 Ohm (-6.41 dB)",
+      "expected": "PEX 2032.5->922.5 Ohm (-6.86 dB)",
+      "residual": "HI +6.8%, LO +12.5%, dAtt=+0.45 dB",
+      "note": "Expected ~6-12% parasitic C shift; now shown transparently on Fig. 3(a)"
+    },
+    {
+      "id": "4a",
+      "name": "Updated Python MASH 1-1-1 range [-3,+4], period=512, mean=32/256",
+      "status": "PASS",
+      "measured": "range=[-3,4], T=512, mean=0.125000",
+      "expected": "[-3,+4], T=512, mean=0.125000",
+      "residual": "err_mean=+0.00e+00, max|e_phi|=2.00 T_vco",
+      "note": ""
+    },
+    {
+      "id": "4b",
+      "name": "Bit-exactness: Updated Python MASH vs ngspice dsm_pex_k32.txt",
+      "status": "PASS",
+      "measured": "21/21 cycles bit-exact, all 3 scripts synced=True",
+      "expected": "21/21 bit-exact",
+      "residual": "0 bit errors (100% bit-exact with laid-out dsm_mash111_8b PEX!)",
+      "note": ""
+    },
+    {
+      "id": "4c",
+      "name": "5-bit LFSR bit-exact vs cp_dem_ctrl (T=31, 3/31 & 4/31, 4:1 pairs)",
+      "status": "PASS",
+      "measured": "T=31, cnt8=[3, 4, 4, 4, 4, 4, 4, 4], cnt4=[7, 8, 8, 8, 7, 8, 8, 8], PEX_match=True",
+      "expected": "T=31, cnt8=[3,4..4], cnt4=[7,8,8,8,7,8,8,8]",
+      "residual": "0 errors (bit-exact with cp_dem_ctrl_rc PEX!)",
+      "note": ""
+    },
+    {
+      "id": "5-static",
+      "name": "FFT convergence 32k..262k (static sub-ref peak)",
+      "status": "PASS",
+      "measured": "[-43.7, -43.7, -43.7, -43.7] dBc",
+      "expected": "span < 0.30 dB",
+      "residual": "span=0.00 dB, phase_span=0.00 dB",
+      "note": ""
+    },
+    {
+      "id": "5-barrel",
+      "name": "FFT convergence 32k..262k (barrel sub-ref peak)",
+      "status": "PASS",
+      "measured": "[-35.76, -35.76, -35.76, -35.76] dBc",
+      "expected": "span < 0.30 dB",
+      "residual": "span=0.00 dB, phase_span=8.51 dB",
+      "note": ""
+    },
+    {
+      "id": "5-lfsr_5b",
+      "name": "FFT convergence 32k..262k (lfsr_5b sub-ref peak)",
+      "status": "FAIL",
+      "measured": "[-45.55, -45.57, -45.64, -45.92] dBc",
+      "expected": "span < 0.30 dB",
+      "residual": "span=0.37 dB, phase_span=0.00 dB",
+      "note": "Off-bin Hann scalloping at f_ref/31 causes 0.37 dB shift at 262k"
+    },
+    {
+      "id": "5-lfsr15",
+      "name": "15-bit LFSR RBW scaling (32k..262k)",
+      "status": "PASS",
+      "measured": "MASH+15b=[-50.22, -50.93, -52.1, -53.14] dBc | DEM-only=[-68.6, -74.25, -74.29, -74.31] dBc",
+      "expected": "monotonic drop with N_FFT (RBW effect)",
+      "residual": "32k->262k drop=2.92 dB, phase_span=2.62 dB",
+      "note": "DEM-only plateaus past N>32767 (its period); MASH+15b (period 16.8M) keeps dropping with df"
+    },
+    {
+      "id": "6a",
+      "name": "VCO L_white(1M) sync (vco_trnoise_psrr.json vs rev3_pn_dem_analysis.json)",
+      "status": "PASS",
+      "measured": "JSON L=-92.07 dBc/Hz; live 4:1=91.62, 8:1=67.57 ps",
+      "expected": "stored 4:1=91.62, 8:1=67.57 ps",
+      "residual": "d4=0.000 ps, d8=0.000 ps (stale comment #-92.07 in code)",
+      "note": ""
+    },
+    {
+      "id": "6b",
+      "name": "Hardcoded I_CP (18.42 / 4.61 / 2.30 uA) vs pvt_rc_rev3.json",
+      "status": "PASS",
+      "measured": "hardcoded: 18.42 / 4.61 / 2.30 uA",
+      "expected": "PEX RC: 18.422 / 4.605 / 2.303 uA",
+      "residual": "dHI=-0.002, d4=+0.005, d8=-0.003 uA",
+      "note": ""
+    },
+    {
+      "id": "6c",
+      "name": "LPF |Z(25M)| TT/FF/SS provenance (pvt_rc_rev3 + pvt_rc_signoff)",
+      "status": "PASS",
+      "measured": "TT=922.5, FF=856.3, SS=977.3 Ohm (loaded from JSON=True)",
+      "expected": "TT 922.5, FF 856.3, SS 977.3 Ohm",
+      "residual": "0 hardcoded mismatches (all 3 corners verified in JSON)",
+      "note": ""
+    },
+    {
+      "id": "6d",
+      "name": "Systematic mismatch sync (pvt_rc_rev3 vs Step 1 DC compliance sweep)",
+      "status": "PASS",
+      "measured": "DC sweep @400M: TT=+0.74%, FF=-3.36%, SS=+3.05%",
+      "expected": "pvt_rc_rev3 abs: TT=0.74%, FF=3.36%, SS=3.05%",
+      "residual": "400M->403M shift: TT -0.11%, FF -0.05%, SS -0.08%",
+      "note": ""
+    },
+    {
+      "id": "6e",
+      "name": "Monte Carlo 1-sigma slice mismatch sync (0.744 V)",
+      "status": "PASS",
+      "measured": "3.8907%",
+      "expected": "3.89%",
+      "residual": "+0.0007%",
+      "note": ""
+    }
+  ]
+}
