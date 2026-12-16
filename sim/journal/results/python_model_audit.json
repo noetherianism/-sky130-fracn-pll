@@ -161,35 +161,35 @@
       "id": "5-barrel",
       "name": "FFT convergence 32k..262k (barrel sub-ref peak)",
       "status": "PASS",
-      "measured": "[-35.76, -35.76, -35.76, -35.76] dBc",
+      "measured": "[-36.04, -36.04, -36.04, -36.04] dBc",
       "expected": "span < 0.30 dB",
-      "residual": "span=0.00 dB, phase_span=8.51 dB",
+      "residual": "span=0.00 dB, phase_span=7.40 dB",
       "note": ""
     },
     {
       "id": "5-lfsr_5b",
       "name": "FFT convergence 32k..262k (lfsr_5b sub-ref peak)",
       "status": "FAIL",
-      "measured": "[-45.55, -45.57, -45.64, -45.92] dBc",
+      "measured": "[-46.58, -46.71, -46.47, -46.99] dBc",
       "expected": "span < 0.30 dB",
-      "residual": "span=0.37 dB, phase_span=0.00 dB",
+      "residual": "span=0.52 dB, phase_span=0.01 dB",
       "note": "Off-bin Hann scalloping at f_ref/31 causes 0.37 dB shift at 262k"
     },
     {
       "id": "5-lfsr15",
       "name": "15-bit LFSR RBW scaling (32k..262k)",
       "status": "PASS",
-      "measured": "MASH+15b=[-50.22, -50.93, -52.1, -53.14] dBc | DEM-only=[-68.6, -74.25, -74.29, -74.31] dBc",
+      "measured": "MASH+15b=[-52.06, -55.33, -57.37, -59.63] dBc | DEM-only=[-71.62, -77.24, -77.28, -77.33] dBc",
       "expected": "monotonic drop with N_FFT (RBW effect)",
-      "residual": "32k->262k drop=2.92 dB, phase_span=2.62 dB",
+      "residual": "32k->262k drop=7.57 dB, phase_span=2.60 dB",
       "note": "DEM-only plateaus past N>32767 (its period); MASH+15b (period 16.8M) keeps dropping with df"
     },
     {
       "id": "6a",
       "name": "VCO L_white(1M) sync (vco_trnoise_psrr.json vs rev3_pn_dem_analysis.json)",
       "status": "PASS",
-      "measured": "JSON L=-92.07 dBc/Hz; live 4:1=91.62, 8:1=67.57 ps",
-      "expected": "stored 4:1=91.62, 8:1=67.57 ps",
+      "measured": "JSON L=-92.07 dBc/Hz; live 4:1=91.65, 8:1=67.55 ps",
+      "expected": "stored 4:1=91.65, 8:1=67.55 ps",
       "residual": "d4=0.000 ps, d8=0.000 ps (stale comment #-92.07 in code)",
       "note": ""
     },

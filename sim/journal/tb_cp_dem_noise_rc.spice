@@ -1,0 +1,56 @@
+* ============================================================================
+* Rev-3 C+CC PEX Charge-Pump Output Current Noise Characterization (.noise)
+* Directly characterizes actual laid-out cp_dem_array_rc at locked TT Vctrl=0.744V
+* Modes: Gear-HI (8/8 slices), 4:1 (2/8 slices: en1,en5), 8:1 (1/8 slice: en1)
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "sim/journal/rc_pex/cp_dem_array_rc.spice"
+
+.temp 27
+.options sparse gmin=1e-11
+
+Vdd vdd 0 DC 1.8
+Vss vss 0 DC 0
+
+Vup up 0 DC 1.8
+Vdn dn 0 DC 0
+Vhi hi 0 DC 1.8
+Vlo lo 0 DC 0
+
+* 1) Gear-HI (all 8 slices active) at Vctrl = 0.744 V
+Vmeas_hi vcp_hi 0 DC 0.744 AC 1
+Xcp_hi up dn hi hi hi hi hi hi hi hi vcp_hi vdd vss cp_dem_array
+Hhi out_hi 0 Vmeas_hi 1
+
+* 2) 4:1 Gear-LO (2 slices active: en1, en5 matching reset state 00001)
+Vmeas_4 vcp_4 0 DC 0.744 AC 1
+Xcp_4 up dn lo hi lo lo lo hi lo lo vcp_4 vdd vss cp_dem_array
+H4 out_4 0 Vmeas_4 1
+
+* 3) 8:1 Gear-LO (1 slice active: en1 matching reset state 00001)
+Vmeas_8 vcp_8 0 DC 0.744 AC 1
+Xcp_8 up dn lo hi lo lo lo lo lo lo vcp_8 vdd vss cp_dem_array
+H8 out_8 0 Vmeas_8 1
+
+.control
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/journal/results
+
+  noise v(out_hi) Vmeas_hi dec 20 1k 100Meg
+  setplot noise1
+  wrdata sim/journal/results/noise_cp_dem_hi_0744.txt onoise_spectrum
+
+  noise v(out_4) Vmeas_4 dec 20 1k 100Meg
+  setplot noise3
+  wrdata sim/journal/results/noise_cp_dem_4to1_0744.txt onoise_spectrum
+
+  noise v(out_8) Vmeas_8 dec 20 1k 100Meg
+  setplot noise5
+  wrdata sim/journal/results/noise_cp_dem_8to1_0744.txt onoise_spectrum
+
+  op
+  print i(Vmeas_hi) i(Vmeas_4) i(Vmeas_8)
+  quit
+.endc
+.end

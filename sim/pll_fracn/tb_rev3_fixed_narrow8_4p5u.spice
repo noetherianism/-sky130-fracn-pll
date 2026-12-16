@@ -1,0 +1,73 @@
+* ============================================================================
+* Rev-3 Full-Chip C+CC PEX Closed-Loop (4.5 us): Forced Fixed-Narrow 8:1 Control
+* Settings: N_int=16, K=32/256 (403.125 MHz), dsm_en=1, gear_mode=0, dem_en=1
+* Forces internal gear_hi=0 (permanent 8:1 narrowband 3rd-order LPF, 2.30 uA CP)
+* under identical initial conditions to tb_rev3_gear8_dem_4p5u.spice to provide
+* a reproducible apples-to-apples pull-in baseline.
+* ============================================================================
+.lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "layout/pll_fracn/pll_fracn_top_pex_sim.spice"
+
+.temp 27
+.options reltol=5e-3 vntol=5e-5 abstol=1e-11
+
+Vavdd avdd 0 DC 1.8
+Vdvdd dvdd 0 DC 1.8
+Vavss avss 0 DC 0
+Vdvss dvss 0 DC 0
+
+Vref ref 0 PULSE(0 1.8 10n 80p 80p 19.92n 40n)
+Vrst rst_b 0 PWL(0 0 28n 0 30n 1.8)
+Vdsmen dsm_en 0 DC 1.8
+Vgauto gear_auto 0 DC 1.8
+Vgmode gear_mode 0 DC 0
+Vdemen dem_en 0 DC 1.8
+
+Vk0 k0 0 DC 0
+Vk1 k1 0 DC 0
+Vk2 k2 0 DC 0
+Vk3 k3 0 DC 0
+Vk4 k4 0 DC 0
+Vk5 k5 0 DC 1.8
+Vk6 k6 0 DC 0
+Vk7 k7 0 DC 0
+
+Vni0 ni0 0 DC 0
+Vni1 ni1 0 DC 0
+Vni2 ni2 0 DC 0
+Vni3 ni3 0 DC 0
+Vni4 ni4 0 DC 1.8
+
+Xdut ref rst_b dsm_en gear_auto gear_mode dem_en
++ k0 k1 k2 k3 k4 k5 k6 k7
++ ni0 ni1 ni2 ni3 ni4
++ clk_out i_p i_n q_p q_n vctrl fb locked
++ avdd avss dvdd dvss pll_fracn_top
+
+* Force permanent Gear-LO (8:1 narrowband mode)
+Vforce_gh xdut.xld/gear_hi 0 DC 0
+
+Cload clk_out 0 20f
+
+.ic v(vctrl)=0.65 v(xdut.xlpf/vcp)=0.65 v(xdut.xlpf/xr1_5/R2)=0.65
++ v(xdut.xcp_arr/xbr7/vbp_cp)=0.58 v(xdut.xcp_arr/xbr7/vbn_cp)=0.76
++ v(i_p)=1.71 v(i_n)=0.09 v(q_p)=0.90 v(q_n)=0.90
+
+.save v(vctrl) v(clk_out) v(fb) v(locked) v(xdut.xld/gear_hi)
+
+.control
+  set num_threads=3
+  set filetype=ascii
+  set wr_singlescale
+  shell mkdir -p sim/pll_fracn/results
+
+  tran 150p 4.5u uic
+
+  meas tran vc_end avg v(vctrl) from=4.0u to=4.48u
+  echo "=== REV3 PEX FIXED-NARROW 8:1 CONTROL (4.5 us) ==="
+  print vc_end
+
+  wrdata sim/pll_fracn/results/rev3_pex_fixed8.txt v(vctrl) v(clk_out) v(fb) v(locked) v(xdut.xld/gear_hi)
+  quit
+.endc
+.end

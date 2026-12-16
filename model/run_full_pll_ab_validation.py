@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
 """
-Step 2 (Final Patch): Paired A/B Full-PLL Time-Domain Behavioral Spectrum Validation
-Validates the isolated CP-mismatch spur model (Q_actual - Q_ideal through H_cl)
-against a full closed-loop cycle-by-cycle behavioral PLL simulation (f_s = 25 MHz,
-N_FFT = 65,536, df = 381.47 Hz, ENBW = 572.2 Hz) that simultaneously includes ALL
-physical PLL output components:
+Population-Scale Paired A/B Full-PLL Time-Domain Behavioral Validation
+Runs ALL 200 genuine BSIM4 MC chips (V_ctrl = 0.744 V) x 6 fractional channels x
+2 independent noise realizations (= 2,400 paired static vs. 5-bit LFSR-DEM pairs)
+through an exact 3-state LPF closed-loop 3rd-order Type-II PLL simulator
+(f_ref = 25 MHz, N_FFT = 65,536, df = 381.47 Hz, ENBW = 572.20 Hz) combining:
   1. Bit-exact laid-out DSM quantization sequence (dsm_mash111_8b.spice, Eq. 5)
-  2. Ring VCO phase noise (thermal L_white(1M) = -92.07 dBc/Hz + 1/f corner fc = 600 kHz)
-  3. 3rd-order passive LPF thermal noise (4kTR1, 4kTR3) & exact 3-state LPF ODE dynamics
-  4. BSIM4 CP current noise (noise_cp_lo.txt, duty = 0.048)
-  5. Real BSIM4 Pelgrom 8-slice CP branch currents (a p95/high-mismatch chip from the
-     200-run BSIM4 MC distribution at V_ctrl = 0.744 V)
+  2. Ring VCO phase noise (L_white(1M) = -92.07 dBc/Hz, f_c = 600 kHz)
+  3. 3rd-order passive LPF thermal noise (4kTR1, 4kTR3)
+  4. BSIM4 C+CC PEX CP current noise directly from cp_dem_array_rc @ 0.744 V
+  5. Genuine 8-slice BSIM4 Pelgrom branch currents (200 trials @ V_ctrl = 0.744 V)
 
-Paired A/B comparison (identical random noise waveforms + identical chip mismatch):
-  - Run A: Static slice (dem_en = 0)
-  - Run B: 5-bit LFSR-DEM (dem_en = 1, x^5 + x^2 + 1)
-Evaluated on two channels:
-  - K = 1/256  (near-integer boundary where 5-bit LFSR helps most)
-  - K = 32/256 (primary channel where static often wins median / sub-ref)
+Static baseline freezes hardware reset slice 1 (matching LFSR reset seed 00001 -> en1).
+Also computes the isolated CP-mismatch component (Q_actual - Q_ideal through H_cl)
+on the exact same 200 BSIM4 chips and logs chip #49 (p95 static mismatch) separately.
 """
-import cmath
 import ctypes
 import json
 import math
@@ -34,9 +29,6 @@ import analyze_rev3_dem_noise as mod_pn
 OUT_DIR = "sim/journal/results"
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ----------------------------------------------------------------------------
-# Compile fast C helper: exact 3-state LPF closed-loop time-domain PLL + radix-2 FFT
-# ----------------------------------------------------------------------------
 C_SRC = r"""
 #include <math.h>
 #include <stdlib.h>
@@ -84,16 +76,13 @@ void fft_radix2_c(double *re, double *im, int n, int inverse) {
 }
 
 /*
- * Exact discrete-time closed-loop 3rd-order Type-II PLL simulator (Gear-LO 8:1).
- * Uses sub-stepping (M_SUB = 8 sub-steps per 40-ns T_ref, dt_sub = 5 ns) with exact
- * backward-Euler implicit solve on the 3-node LPF (v_c1, v_cp, v_ctrl) so stiff pole
- * R3*C3 = 22.9 ns is resolved smoothly and matches continuous-time H_cl(f) tightly.
- * Charge packet q_cp[n] is injected as an impulse onto C2 (v_cp) at the start of each
- * reference cycle, matching a narrow PFD/CP pulse!
+ * Closed-loop 3rd-order Type-II PLL + Hann FFT peak & jitter evaluator.
+ * out[0]=inband_pk_dbc, out[1]=inband_pk_hz,
+ * out[2]=subref_pk_dbc, out[3]=subref_pk_hz,
+ * out[4]=tone_806p5k_dbc, out[5]=jit_10k_12p5M_ps
  */
-void run_closed_loop_pll(
-    int n_total,
-    int n_burn,
+void eval_closed_loop_pll(
+    int n_total, int n_burn, int n_fft,
     const int *idx_seq,
     const double *e_dsm_vco_cyc,
     const double *iup_b,
@@ -101,22 +90,18 @@ void run_closed_loop_pll(
     const double *q_noise_cp,
     const double *v_noise_lpf,
     const double *dphi_noise_vco,
-    double kvco_hz_v,
-    double f_ref,
-    double f0,
-    double t_rst,
+    const double *win,
+    double w_sum, double w_sq,
+    double kvco_hz_v, double f_ref, double f0, double t_rst,
     double C1, double C2, double C3, double R1, double R3,
-    double *theta_vco_out
+    int k_lo, int k_in, int k_hi, int kc_806,
+    double *re, double *im, double *out
 ) {
     double T_ref = 1.0 / f_ref;
     double T_vco = 1.0 / f0;
     const int M_SUB = 16;
     double h = T_ref / (double)M_SUB;
 
-    // Backward-Euler matrix (I - h*A) for state x = [v1 (cap C1), v2 (vcp on C2), v3 (vctrl on C3)]:
-    //   C1 dv1/dt = (v2 - v1)/R1
-    //   C2 dv2/dt = (v1 - v2)/R1 + (v3 - v2)/R3
-    //   C3 dv3/dt = (v2 - v3)/R3
     double a11 = 1.0 + h / (R1 * C1);
     double a12 = -h / (R1 * C1);
     double a21 = -h / (R1 * C2);
@@ -125,7 +110,6 @@ void run_closed_loop_pll(
     double a32 = -h / (R3 * C3);
     double a33 = 1.0 + h / (R3 * C3);
 
-    // Precompute exact inverse of 3x3 tridiagonal matrix via determinant
     double det = a11 * (a22 * a33 - a23 * a32) - a12 * (a21 * a33);
     double inv11 = (a22 * a33 - a23 * a32) / det;
     double inv12 = -(a12 * a33) / det;
@@ -141,11 +125,10 @@ void run_closed_loop_pll(
     double theta_vco = 0.0;
     double two_pi_kv = 2.0 * M_PI * kvco_hz_v;
     double inv_two_pi_f0 = 1.0 / (2.0 * M_PI * f0);
+    double sum_th = 0.0;
 
     for (int n = 0; n < n_total; n++) {
-        // PFD timing error at start of cycle n: dt = -theta_vco/(2*pi*f0) + e_dsm * T_vco
         double dt = -theta_vco * inv_two_pi_f0 + e_dsm_vco_cyc[n] * T_vco;
-        // Clamp physical PFD range to +/- T_ref/2
         if (dt > 0.5 * T_ref) dt = 0.5 * T_ref;
         if (dt < -0.5 * T_ref) dt = -0.5 * T_ref;
 
@@ -155,11 +138,8 @@ void run_closed_loop_pll(
         double dp = dt > 0.0 ? dt : 0.0;
         double dn = dt < 0.0 ? -dt : 0.0;
         double q_cp = iu * (t_rst + dp) - idn * (t_rst + dn) + q_noise_cp[n];
-
-        // Inject CP charge packet onto C2 (vcp)
         v2 += q_cp / C2;
 
-        // Integrate LPF + VCO excess phase across T_ref
         double v3_avg = 0.0;
         for (int s = 0; s < M_SUB; s++) {
             double nv1 = inv11 * v1 + inv12 * v2 + inv13 * v3;
@@ -170,81 +150,166 @@ void run_closed_loop_pll(
         }
         v3_avg /= (double)M_SUB;
 
-        // Advance VCO excess phase with LPF output + LPF thermal noise + open-loop VCO phase noise
         theta_vco += two_pi_kv * (v3_avg + v_noise_lpf[n]) * T_ref + dphi_noise_vco[n];
-
         if (n >= n_burn) {
-            theta_vco_out[n - n_burn] = theta_vco;
+            re[n - n_burn] = theta_vco;
+            sum_th += theta_vco;
         }
     }
+
+    double mu = sum_th / (double)n_fft;
+    for (int i = 0; i < n_fft; i++) {
+        re[i] = (re[i] - mu) * win[i];
+        im[i] = 0.0;
+    }
+    fft_radix2_c(re, im, n_fft, 0);
+
+    double df = f_ref / (double)n_fft;
+    double inv_wsum = 1.0 / w_sum;
+    double inv_fs_wsq = 1.0 / (f_ref * w_sq);
+    double pk_in = -400.0, pk_in_f = 0.0;
+    double pk_sub = -400.0, pk_sub_f = 0.0;
+    double pk_806 = -400.0;
+    double jit_int = 0.0;
+
+    for (int k = k_lo; k <= k_hi; k++) {
+        double mag2 = re[k] * re[k] + im[k] * im[k];
+        double mag = sqrt(mag2);
+        double amp = mag * inv_wsum;
+        double db = 20.0 * log10(amp > 1e-15 ? amp : 1e-15);
+        if (k <= k_in && db > pk_in) { pk_in = db; pk_in_f = k * df; }
+        if (db > pk_sub) { pk_sub = db; pk_sub_f = k * df; }
+        if (k >= kc_806 - 4 && k <= kc_806 + 4 && db > pk_806) pk_806 = db;
+        jit_int += mag2 * inv_fs_wsq * df;
+    }
+
+    out[0] = pk_in;
+    out[1] = pk_in_f;
+    out[2] = pk_sub;
+    out[3] = pk_sub_f;
+    out[4] = pk_806;
+    out[5] = sqrt(2.0 * jit_int) / (2.0 * M_PI * f0) * 1e12;
+}
+
+void eval_isolated_mismatch_c(
+    int n_fft,
+    const int *idx_seq,
+    const double *dt_seq,
+    const double *iup_b,
+    const double *idn_b,
+    const double *win,
+    double w_sum,
+    const double *H_mag,
+    double i_nom, double f_ref, double t_rst,
+    int k_lo, int k_in, int k_hi, int kc_806,
+    double *re, double *im, double *out
+) {
+    double q_scale = 2.0 * M_PI / (i_nom / f_ref);
+    double sum_s = 0.0;
+    for (int n = 0; n < n_fft; n++) {
+        int k = idx_seq[n];
+        double dt = dt_seq[n];
+        double dp = dt > 0.0 ? dt : 0.0;
+        double dn = dt < 0.0 ? -dt : 0.0;
+        double q_act = iup_b[k] * (t_rst + dp) - idn_b[k] * (t_rst + dn);
+        double q_id  = i_nom * dt;
+        double val = q_scale * (q_act - q_id);
+        re[n] = val;
+        sum_s += val;
+    }
+    double mu = sum_s / (double)n_fft;
+    for (int n = 0; n < n_fft; n++) {
+        re[n] = (re[n] - mu) * win[n];
+        im[n] = 0.0;
+    }
+    fft_radix2_c(re, im, n_fft, 0);
+
+    double df = f_ref / (double)n_fft;
+    double inv_wsum = 1.0 / w_sum;
+    double pk_in = -400.0, pk_in_f = 0.0;
+    double pk_sub = -400.0, pk_sub_f = 0.0;
+    double pk_806 = -400.0;
+
+    for (int k = k_lo; k <= k_hi; k++) {
+        double amp = hypot(re[k], im[k]) * inv_wsum * H_mag[k];
+        double db = 20.0 * log10(amp > 1e-15 ? amp : 1e-15);
+        if (k <= k_in && db > pk_in) { pk_in = db; pk_in_f = k * df; }
+        if (db > pk_sub) { pk_sub = db; pk_sub_f = k * df; }
+        if (k >= kc_806 - 4 && k <= kc_806 + 4 && db > pk_806) pk_806 = db;
+    }
+    out[0] = pk_in; out[1] = pk_in_f;
+    out[2] = pk_sub; out[3] = pk_sub_f;
+    out[4] = pk_806;
 }
 """
 
-c_path = "/tmp/libpll_ab.c"
-so_path = "/tmp/libpll_ab.so"
+c_path = "/tmp/libpll_ab_pop.c"
+so_path = "/tmp/libpll_ab_pop.so"
 with open(c_path, "w") as f:
     f.write(C_SRC)
 subprocess.run(["gcc", "-O3", "-shared", "-fPIC", c_path, "-o", so_path, "-lm"], check=True)
 lib = ctypes.CDLL(so_path)
 lib.fft_radix2_c.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.c_int, ctypes.c_int]
-lib.run_closed_loop_pll.argtypes = [
-    ctypes.c_int, ctypes.c_int,
+lib.eval_closed_loop_pll.argtypes = [
+    ctypes.c_int, ctypes.c_int, ctypes.c_int,
     ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_double),
     ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
     ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+    ctypes.POINTER(ctypes.c_double),
+    ctypes.c_double, ctypes.c_double,
     ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
     ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+    ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+]
+lib.eval_isolated_mismatch_c.argtypes = [
+    ctypes.c_int,
+    ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_double),
+    ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+    ctypes.POINTER(ctypes.c_double), ctypes.c_double,
     ctypes.POINTER(ctypes.c_double),
+    ctypes.c_double, ctypes.c_double, ctypes.c_double,
+    ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+    ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
 ]
 
 def c_arr_d(lst): return (ctypes.c_double * len(lst))(*lst)
 def c_arr_i(lst): return (ctypes.c_int * len(lst))(*lst)
+def pctile(vals, p):
+    s = sorted(vals)
+    idx = (p / 100.0) * (len(s) - 1)
+    lo = int(math.floor(idx)); hi = min(len(s) - 1, lo + 1)
+    return s[lo] + (idx - lo) * (s[hi] - s[lo])
 
-# ----------------------------------------------------------------------------
-# Load calibrated SKY130 parameters & genuine BSIM4 200-run MC chips @ 0.744 V
-# ----------------------------------------------------------------------------
+# Load calibrated SKY130 parameters & all 200 genuine BSIM4 MC chips @ 0.744 V
 pvt = json.load(open(f"{OUT_DIR}/pvt_rc_rev3.json"))
 mc  = json.load(open(f"{OUT_DIR}/mc_cp_dem_200runs.json"))
 tr  = json.load(open(f"{OUT_DIR}/vco_trnoise_psrr.json"))
 
 FREF = 25.0e6
 T_RST = 260e-12
-KV_TT = pvt["vco_pvt_rc"]["TT_27C_1p80V"]["kvco_400_mhz_v"] * 1e6  # 513.82e6
+KV_TT = pvt["vco_pvt_rc"]["TT_27C_1p80V"]["kvco_400_mhz_v"] * 1e6
 I8_TT = 0.5 * (pvt["cp_pvt_rc"]["TT_27C_1p80V"]["iup_8_uA"] + pvt["cp_pvt_rc"]["TT_27C_1p80V"]["idn_8_uA"]) * 1e-6
-L_WHITE_1M = 10.0 ** (tr["vco_trnoise"]["L_white_1M_dbc_hz"] / 10.0)  # -92.07 dBc/Hz
+L_WHITE_1M = 10.0 ** (tr["vco_trnoise"]["L_white_1M_dbc_hz"] / 10.0)
 FC_VCO = 600e3
-
 C1, C2, C3, R1, R3 = 37.63e-12, 1.45e-12, 1.45e-12, 39.45e3, 15.78e3
+
 N_BURN = 4096
 N_FFT  = 65536
 N_TOT  = N_BURN + N_FFT
-DF     = FREF / N_FFT       # 381.47 Hz
-ENBW   = 1.5 * DF           # 572.20 Hz
+DF     = FREF / N_FFT
+ENBW   = 1.5 * DF
+K_LO   = max(1, int(math.ceil(10e3 / DF)))
+K_IN   = int(math.floor(422e3 / DF))
+K_HI   = N_FFT // 2
+KC_806 = int(round((FREF / 31.0) / DF))
 
-# Pick the genuine ~95th-percentile static-mismatch chip from the 200-run BSIM4 MC @ 0.744 V!
-chips_raw = mc["raw_branch_uA"]
-scored = []
-for idx, ch in enumerate(chips_raw):
-    u1, d1 = ch["ups"][1], ch["dns"][1]
-    mis_abs = abs(100.0 * (u1 - d1) / (0.5 * (u1 + d1)))
-    scored.append((mis_abs, idx, ch))
-scored.sort(key=lambda x: x[0])
-p95_rank = int(round(0.95 * (len(scored) - 1)))  # 190th out of 200
-p95_mis, p95_idx, p95_chip = scored[p95_rank]
-iup_chip = [u * 1e-6 for u in p95_chip["ups"]]
-idn_chip = [d * 1e-6 for d in p95_chip["dns"]]
-# Also compute slice-1 signed mismatch and 8-slice LFSR-weighted effective mismatch
-w_lfsr = mc["lfsr_weights"]
-u1_s, d1_s = p95_chip["ups"][1], p95_chip["dns"][1]
-chip_stat_mis_pct = 100.0 * (u1_s - d1_s) / (0.5 * (u1_s + d1_s))
-u_dem = sum(w * u for w, u in zip(w_lfsr, p95_chip["ups"]))
-d_dem = sum(w * d for w, d in zip(w_lfsr, p95_chip["dns"]))
-chip_dem_mis_pct = 100.0 * (u_dem - d_dem) / (0.5 * (u_dem + d_dem))
-print(f"Selected genuine BSIM4 p95 chip (trial #{p95_idx}, rank {p95_rank+1}/200 @ Vctrl=0.744V):")
-print(f"  Static slice-1 UP/DN mismatch = {chip_stat_mis_pct:+.2f}%, 5-bit LFSR avg mismatch = {chip_dem_mis_pct:+.2f}%")
+win = [0.5 * (1.0 - math.cos(2.0 * math.pi * n / N_FFT)) for n in range(N_FFT)]
+w_sum = sum(win)
+w_sq  = sum(w * w for w in win)
+c_win = c_arr_d(win)
 
 def gen_mash_spice_ephi(K_num, n_len):
-    """Bit-exact laid-out dsm_mash111_8b.spice cumulative divider phase error [VCO cycles]."""
     q1, q2, q3, c2d1, c3d1, c3d2 = 1, 0, 0, 0, 0, 0
     acc = 0.0
     ep = []
@@ -269,7 +334,6 @@ def gen_lfsr5(n_len):
     return out
 
 def synth_colored_noise(n_pow2, psd_one_sided_fn, fs, seed):
-    """Synthesize real time-domain Gaussian sequence with exact 1-sided PSD S_1(f) [unit^2/Hz]."""
     rng = random.Random(seed)
     re = (ctypes.c_double * n_pow2)()
     im = (ctypes.c_double * n_pow2)()
@@ -277,236 +341,240 @@ def synth_colored_noise(n_pow2, psd_one_sided_fn, fs, seed):
     re[0] = 0.0; im[0] = 0.0
     for k in range(1, n_pow2 // 2):
         f = k * df_s
-        # For real inverse DFT x[n] = (1/N) sum X[k] e^{j2pi kn/N}:
-        # Var(x) = (1/N^2) * 2 * sum_{k=1}^{N/2-1} E[|X[k]|^2] = sum S_1(f) df
-        # => E[|X[k]|^2] = 0.5 * N^2 * S_1(f) * df = 0.5 * N * fs * S_1(f)
-        # With Re, Im ~ N(0, sigma^2), E[|X|^2] = 2 * sigma^2 => sigma = sqrt(0.25 * N * fs * S_1(f))
         s1 = psd_one_sided_fn(f)
         sig = math.sqrt(max(0.0, 0.25 * n_pow2 * fs * s1))
         a = rng.gauss(0.0, sig)
         b = rng.gauss(0.0, sig)
         re[k] = a; im[k] = b
         re[n_pow2 - k] = a; im[n_pow2 - k] = -b
-    # Nyquist bin
     s_nyq = psd_one_sided_fn(0.5 * fs)
     re[n_pow2 // 2] = rng.gauss(0.0, math.sqrt(max(0.0, 0.5 * n_pow2 * fs * s_nyq)))
     im[n_pow2 // 2] = 0.0
     lib.fft_radix2_c(re, im, n_pow2, 1)
     return [re[i] for i in range(n_pow2)]
 
-# Synthesize paired time-domain noise waveforms (length N_NOISE = 131072 > N_TOT = 69632)
-N_NOISE = 131072
-# 1) Open-loop VCO phase increment noise per T_ref:
-#    If theta_vco has 1-sided PSD S_phi_1(f) = 2 * L_vco(f) = 2 * L_white(1M) * (1M/f)^2 * (1 + fc/f),
-#    then increment dphi[n] = theta[n] - theta[n-1] has PSD S_dphi_1(f) = |1 - e^{-j2pi f/fs}|^2 * S_phi_1(f)
-#    = 4*sin^2(pi*f/fs) * 2 * L_vco(f)! (Exact & stationary!)
 def psd_dphi_vco(f):
     L_vco = L_WHITE_1M * ((1e6 / f) ** 2) * (1.0 + FC_VCO / f)
     return 4.0 * (math.sin(math.pi * f / FREF) ** 2) * (2.0 * L_vco)
 
-# 2) LPF thermal voltage noise at vctrl (1-sided Sv(f) from analyze_rev3_dem_noise.py)
 def psd_v_lpf(f):
     _, Sv = mod_pn.lpf_tf(f, order=3, gear_hi=False)
     return Sv
 
-# 3) CP charge-packet noise per cycle: q_n = i_n * sqrt(duty) * T_ref -> 1-sided PSD S_q(f) = Si_cp(f) * T_ref^2
 def psd_q_cp(f):
-    in_cp = mod_pn.interp_log(mod_pn.cp_lo_raw, f)
-    Si_cp = (in_cp ** 2) * 0.048  # 1 active branch, frac-N duty = 0.048
-    return Si_cp * ((1.0 / FREF) ** 2)
+    in_cp = mod_pn.interp_log(mod_pn.cp_lo_raw, f)  # directly from cp_dem_array_rc @ 0.744 V!
+    return (in_cp ** 2) * 0.048 * ((1.0 / FREF) ** 2)
 
-print("Synthesizing paired time-domain VCO, LPF, and CP noise waveforms...", flush=True)
-dphi_vco_arr = synth_colored_noise(N_NOISE, psd_dphi_vco, FREF, 1001)[:N_TOT]
-v_lpf_arr    = synth_colored_noise(N_NOISE, psd_v_lpf,    FREF, 1002)[:N_TOT]
-q_cp_arr     = synth_colored_noise(N_NOISE, psd_q_cp,     FREF, 1003)[:N_TOT]
-zeros_tot    = [0.0] * N_TOT
+print("Synthesizing 2 independent paired noise realizations (cp_dem_array_rc @ 0.744 V)...", flush=True)
+N_NOISE = 131072
+NOISE_SEEDS = [
+    ("seed1", 1001, 1002, 1003),
+    ("seed2", 2001, 2002, 2003),
+]
+noise_bank = {}
+for sname, s_v, s_l, s_c in NOISE_SEEDS:
+    noise_bank[sname] = (
+        c_arr_d(synth_colored_noise(N_NOISE, psd_dphi_vco, FREF, s_v)[:N_TOT]),
+        c_arr_d(synth_colored_noise(N_NOISE, psd_v_lpf,    FREF, s_l)[:N_TOT]),
+        c_arr_d(synth_colored_noise(N_NOISE, psd_q_cp,     FREF, s_c)[:N_TOT]),
+    )
+c_zeros = c_arr_d([0.0] * N_TOT)
 
-c_dphi_vco = c_arr_d(dphi_vco_arr)
-c_v_lpf    = c_arr_d(v_lpf_arr)
-c_q_cp     = c_arr_d(q_cp_arr)
-c_zeros    = c_arr_d(zeros_tot)
-c_iup      = c_arr_d(iup_chip)
-c_idn      = c_arr_d(idn_chip)
-c_seq_stat = c_arr_i([1] * N_TOT)      # Static slice 1 (matching reset seed 00001)
-c_seq_lfsr = c_arr_i(gen_lfsr5(N_TOT)) # Active 5-bit LFSR-DEM
+chips_raw = mc["raw_branch_uA"]
+N_CHIPS = len(chips_raw)
+c_chips = [(c_arr_d([u * 1e-6 for u in ch["ups"]]), c_arr_d([d * 1e-6 for d in ch["dns"]])) for ch in chips_raw]
+c_i_ideal = c_arr_d([I8_TT] * 8)
 
-win = [0.5 * (1.0 - math.cos(2.0 * math.pi * n / N_FFT)) for n in range(N_FFT)]
-w_sum = sum(win)
-w_sq  = sum(w * w for w in win)
+c_seq_stat = c_arr_i([1] * N_TOT)        # Hardware reset slice 1 (00001 -> en1)
+c_seq_lfsr = c_arr_i(gen_lfsr5(N_TOT))
+c_seq_stat_iso = c_arr_i([1] * N_FFT)
+c_seq_lfsr_iso = c_arr_i(gen_lfsr5(N_TOT)[N_BURN:])
 
-def analyze_output_phase(theta_arr, f0):
-    mu = sum(theta_arr) / N_FFT
-    re = (ctypes.c_double * N_FFT)(*[(theta_arr[n] - mu) * win[n] for n in range(N_FFT)])
-    im = (ctypes.c_double * N_FFT)()
-    lib.fft_radix2_c(re, im, N_FFT, 0)
+re_buf = (ctypes.c_double * N_FFT)()
+im_buf = (ctypes.c_double * N_FFT)()
+out_buf = (ctypes.c_double * 6)()
 
-    k_lo = max(1, int(math.ceil(10e3 / DF)))
-    k_in = int(math.floor(422e3 / DF))
-    k_hi = N_FFT // 2
+CHANNELS = [
+    ("K=1/256",   1),
+    ("K=3/256",   3),
+    ("K=7/256",   7),
+    ("K=32/256",  32),
+    ("K=85/256",  85),
+    ("K=127/256", 127),
+]
 
-    # Discrete SSB spur per bin: 20*log10(|X[k]| / w_sum)
-    # SSB phase noise PSD per bin: L[k] = |X[k]|^2 / (FREF * w_sq)
-    mags = [math.hypot(re[k], im[k]) for k in range(k_hi + 1)]
-    spurs = [20.0 * math.log10(max(mags[k] / w_sum, 1e-15)) for k in range(k_hi + 1)]
-    L_lin = [(mags[k] ** 2) / (FREF * w_sq) for k in range(k_hi + 1)]
-
-    # Peaks in in-band (10..422 kHz) and full sub-reference (10 kHz..12.5 MHz)
-    k_pk_in = max(range(k_lo, k_in + 1), key=lambda k: spurs[k])
-    k_pk_sub = max(range(k_lo, k_hi + 1), key=lambda k: spurs[k])
-
-    # Local noise floor around a peak (median of +/-40 bins excluding +/-3 bins around peak)
-    def local_floor_dbc(kp):
-        nbr = [spurs[k] for k in range(max(k_lo, kp - 40), min(k_hi, kp + 40) + 1) if abs(k - kp) > 3]
-        nbr.sort()
-        return nbr[len(nbr) // 2]
-
-    # Integrated RMS jitter 10 kHz..12.5 MHz
-    jit_int = sum(L_lin[k] * DF for k in range(k_lo, k_hi + 1))
-    jit_ps = math.sqrt(2.0 * jit_int) / (2.0 * math.pi * f0) * 1e12
-
-    # Also measure specific key tones (f_frac, 195.3 kHz, 806.5 kHz)
-    def peak_near(f_hz, half_bins=4):
-        kc = int(round(f_hz / DF))
-        kbest = max(range(max(k_lo, kc - half_bins), min(k_hi, kc + half_bins) + 1), key=lambda k: spurs[k])
-        return round(spurs[kbest], 2), round(kbest * DF / 1e3, 2), round(local_floor_dbc(kbest), 2)
-
-    return {
-        "inband_pk_dbc": round(spurs[k_pk_in], 2),
-        "inband_pk_khz": round(k_pk_in * DF / 1e3, 2),
-        "inband_local_floor_dbc": round(local_floor_dbc(k_pk_in), 2),
-        "inband_snr_db": round(spurs[k_pk_in] - local_floor_dbc(k_pk_in), 2),
-        "subref_pk_dbc": round(spurs[k_pk_sub], 2),
-        "subref_pk_khz": round(k_pk_sub * DF / 1e3, 2),
-        "subref_local_floor_dbc": round(local_floor_dbc(k_pk_sub), 2),
-        "subref_snr_db": round(spurs[k_pk_sub] - local_floor_dbc(k_pk_sub), 2),
-        "tone_97p7k": peak_near(FREF / 256.0),
-        "tone_195p3k": peak_near(FREF / 128.0),
-        "tone_806p5k": peak_near(FREF / 31.0),
-        "jit_10k_12p5M_ps": round(jit_ps, 2),
-    }
-
-# Isolated mismatch model prediction on the EXACT same chip & channel (for direct comparison!)
-def eval_isolated_mismatch(K_num, f0, seq_py, e_dsm):
-    n_div = f0 / FREF
-    t_vco = 1.0 / f0
-    dt_seq = [x * t_vco for x in e_dsm[N_BURN:]]
-    idx_s = seq_py[N_BURN:]
-    seq_ph = []
-    q_scale = 2.0 * math.pi / (I8_TT / FREF)
-    for n in range(N_FFT):
-        k = idx_s[n]
-        dt = dt_seq[n]
-        iu, idn = iup_chip[k], idn_chip[k]
-        q_act = iu * (T_RST + max(dt, 0.0)) - idn * (T_RST + max(-dt, 0.0))
-        q_id  = I8_TT * dt
-        seq_ph.append(q_scale * (q_act - q_id))
-    mu = sum(seq_ph) / N_FFT
-    re = (ctypes.c_double * N_FFT)(*[(seq_ph[n] - mu) * win[n] for n in range(N_FFT)])
-    im = (ctypes.c_double * N_FFT)()
-    lib.fft_radix2_c(re, im, N_FFT, 0)
-
-    k_lo = max(1, int(math.ceil(10e3 / DF)))
-    k_in = int(math.floor(422e3 / DF))
-    k_hi = N_FFT // 2
-    spurs = [-300.0] * (k_hi + 1)
-    for k in range(k_lo, k_hi + 1):
-        f = k * DF
-        Z, _ = mod_pn.lpf_tf(f, order=3, gear_hi=False)
-        G = (I8_TT * Z * KV_TT) / (1j * 2.0 * math.pi * f * n_div)
-        h = abs((n_div * G) / (1.0 + G))
-        amp = (math.hypot(re[k], im[k]) / w_sum) * h
-        spurs[k] = 20.0 * math.log10(max(amp, 1e-15))
-    k_pk_in = max(range(k_lo, k_in + 1), key=lambda k: spurs[k])
-    k_pk_sub = max(range(k_lo, k_hi + 1), key=lambda k: spurs[k])
-    kc806 = int(round((FREF / 31.0) / DF))
-    k806 = max(range(kc806 - 4, kc806 + 5), key=lambda k: spurs[k])
-    return {
-        "inband_pk_dbc": round(spurs[k_pk_in], 2),
-        "inband_pk_khz": round(k_pk_in * DF / 1e3, 2),
-        "subref_pk_dbc": round(spurs[k_pk_sub], 2),
-        "subref_pk_khz": round(k_pk_sub * DF / 1e3, 2),
-        "tone_806p5k_dbc": round(spurs[k806], 2),
-    }
-
-results = {
+out_json = {
     "meta": {
+        "n_chips": N_CHIPS,
+        "n_channels": len(CHANNELS),
+        "n_seeds": len(NOISE_SEEDS),
+        "total_paired_ab": N_CHIPS * len(CHANNELS) * len(NOISE_SEEDS),
+        "static_slice": 1,
+        "mc_bias_V": 0.744,
+        "cp_noise_source": "cp_dem_array_rc @ 0.744 V",
         "n_fft": N_FFT,
         "df_hz": round(DF, 2),
         "enbw_hz": round(ENBW, 2),
-        "chip_trial_idx": p95_idx,
-        "chip_rank": f"{p95_rank+1}/200 (p95 @ Vctrl=0.744V)",
-        "chip_static_mis_pct": round(chip_stat_mis_pct, 2),
-        "chip_lfsr5_avg_mis_pct": round(chip_dem_mis_pct, 2),
     },
     "channels": {},
+    "pooled_6ch": {},
 }
 
-seq_stat_py = [1] * N_TOT
-seq_lfsr_py = gen_lfsr5(N_TOT)
-theta_buf = (ctypes.c_double * N_FFT)()
+pooled_iso = {m: {"in": [], "sub": []} for m in ("static", "lfsr_5b")}
+pooled_full = {s: {m: {"in": [], "sub": [], "jit": []} for m in ("static", "lfsr_5b")} for s, _, _, _ in NOISE_SEEDS}
 
-for ch_name, K_num in [("K=1/256", 1), ("K=32/256", 32)]:
-    f0 = (16.0 + K_num / 256.0) * FREF
+for ch_name, K_num in CHANNELS:
+    n_div = 16.0 + K_num / 256.0
+    f0 = n_div * FREF
     e_dsm = gen_mash_spice_ephi(K_num, N_TOT)
     c_edsm = c_arr_d(e_dsm)
+    c_dt_iso = c_arr_d([x / f0 for x in e_dsm[N_BURN:]])
 
-    ch_res = {}
-    for mode_nm, c_seq, py_seq in [("static", c_seq_stat, seq_stat_py), ("lfsr_5b", c_seq_lfsr, seq_lfsr_py)]:
-        # 1) Full closed-loop PLL with ALL noise sources (DSM + VCO + LPF + CP noise + CP mismatch)
-        lib.run_closed_loop_pll(
-            N_TOT, N_BURN, c_seq, c_edsm, c_iup, c_idn,
-            c_q_cp, c_v_lpf, c_dphi_vco,
-            KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3, theta_buf
+    H_mag = [0.0] * (K_HI + 1)
+    for k in range(K_LO, K_HI + 1):
+        f = k * DF
+        Z, _ = mod_pn.lpf_tf(f, order=3, gear_hi=False)
+        G = (I8_TT * Z * KV_TT) / (1j * 2.0 * math.pi * f * n_div)
+        H_mag[k] = abs((n_div * G) / (1.0 + G))
+    c_H = c_arr_d(H_mag)
+
+    # 1) Isolated mismatch on all 200 genuine BSIM4 chips
+    iso_res = {m: {"in": [], "sub": [], "t806": []} for m in ("static", "lfsr_5b")}
+    for ci in range(N_CHIPS):
+        c_iu, c_id = c_chips[ci]
+        for m, cseq in (("static", c_seq_stat_iso), ("lfsr_5b", c_seq_lfsr_iso)):
+            lib.eval_isolated_mismatch_c(
+                N_FFT, cseq, c_dt_iso, c_iu, c_id, c_win, w_sum, c_H,
+                I8_TT, FREF, T_RST, K_LO, K_IN, K_HI, KC_806, re_buf, im_buf, out_buf
+            )
+            iso_res[m]["in"].append(out_buf[0])
+            iso_res[m]["sub"].append(out_buf[2])
+            iso_res[m]["t806"].append(out_buf[4])
+            pooled_iso[m]["in"].append(out_buf[0])
+            pooled_iso[m]["sub"].append(out_buf[2])
+
+    # 2) Full closed-loop PLL across all 200 chips x 2 noise seeds
+    seed_summaries = {}
+    for sname, _, _, _ in NOISE_SEEDS:
+        c_dv, c_vl, c_qc = noise_bank[sname]
+        # Ideal zero-mismatch baseline for this channel & seed
+        lib.eval_closed_loop_pll(
+            N_TOT, N_BURN, N_FFT, c_seq_stat, c_edsm, c_i_ideal, c_i_ideal,
+            c_qc, c_vl, c_dv, c_win, w_sum, w_sq,
+            KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3,
+            K_LO, K_IN, K_HI, KC_806, re_buf, im_buf, out_buf
         )
-        full_all = analyze_output_phase(list(theta_buf), f0)
+        ideal_in, ideal_sub, ideal_jit = out_buf[0], out_buf[2], out_buf[5]
 
-        # 2) Full closed-loop PLL noiseless (DSM + CP mismatch only, no VCO/LPF/CP random noise)
-        lib.run_closed_loop_pll(
-            N_TOT, N_BURN, c_seq, c_edsm, c_iup, c_idn,
-            c_zeros, c_zeros, c_zeros,
-            KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3, theta_buf
-        )
-        full_nonoise = analyze_output_phase(list(theta_buf), f0)
+        f_res = {m: {"in": [], "sub": [], "t806": [], "jit": []} for m in ("static", "lfsr_5b")}
+        for ci in range(N_CHIPS):
+            c_iu, c_id = c_chips[ci]
+            for m, cseq in (("static", c_seq_stat), ("lfsr_5b", c_seq_lfsr)):
+                lib.eval_closed_loop_pll(
+                    N_TOT, N_BURN, N_FFT, cseq, c_edsm, c_iu, c_id,
+                    c_qc, c_vl, c_dv, c_win, w_sum, w_sq,
+                    KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3,
+                    K_LO, K_IN, K_HI, KC_806, re_buf, im_buf, out_buf
+                )
+                f_res[m]["in"].append(out_buf[0])
+                f_res[m]["sub"].append(out_buf[2])
+                f_res[m]["t806"].append(out_buf[4])
+                f_res[m]["jit"].append(out_buf[5])
+                pooled_full[sname][m]["in"].append(out_buf[0])
+                pooled_full[sname][m]["sub"].append(out_buf[2])
+                pooled_full[sname][m]["jit"].append(out_buf[5])
 
-        # 3) Isolated linear mismatch-model prediction (Q_actual - Q_ideal through H_cl)
-        iso = eval_isolated_mismatch(K_num, f0, py_seq, e_dsm)
+        st_in_med, st_in_p95 = pctile(f_res["static"]["in"], 50), pctile(f_res["static"]["in"], 95)
+        l5_in_med, l5_in_p95 = pctile(f_res["lfsr_5b"]["in"], 50), pctile(f_res["lfsr_5b"]["in"], 95)
+        st_sb_med, st_sb_p95 = pctile(f_res["static"]["sub"], 50), pctile(f_res["static"]["sub"], 95)
+        l5_sb_med, l5_sb_p95 = pctile(f_res["lfsr_5b"]["sub"], 50), pctile(f_res["lfsr_5b"]["sub"], 95)
+        win_in = 100.0 * sum(1 for a, b in zip(f_res["lfsr_5b"]["in"], f_res["static"]["in"]) if a < b) / N_CHIPS
+        win_sb = 100.0 * sum(1 for a, b in zip(f_res["lfsr_5b"]["sub"], f_res["static"]["sub"]) if a < b) / N_CHIPS
 
-        ch_res[mode_nm] = {
-            "full_pll_all_noise": full_all,
-            "full_pll_dsm_mis_only": full_nonoise,
-            "isolated_mismatch_model": iso,
+        seed_summaries[sname] = {
+            "ideal_inband_dbc": round(ideal_in, 2),
+            "ideal_subref_dbc": round(ideal_sub, 2),
+            "ideal_jit_ps": round(ideal_jit, 2),
+            "static": {
+                "inband_med_dbc": round(st_in_med, 2), "inband_p95_dbc": round(st_in_p95, 2),
+                "subref_med_dbc": round(st_sb_med, 2), "subref_p95_dbc": round(st_sb_p95, 2),
+                "jit_med_ps": round(pctile(f_res["static"]["jit"], 50), 2),
+                "jit_p95_ps": round(pctile(f_res["static"]["jit"], 95), 2),
+            },
+            "lfsr_5b": {
+                "inband_med_dbc": round(l5_in_med, 2), "inband_p95_dbc": round(l5_in_p95, 2),
+                "subref_med_dbc": round(l5_sb_med, 2), "subref_p95_dbc": round(l5_sb_p95, 2),
+                "tone806_med_dbc": round(pctile(f_res["lfsr_5b"]["t806"], 50), 2),
+                "tone806_p95_dbc": round(pctile(f_res["lfsr_5b"]["t806"], 95), 2),
+                "jit_med_ps": round(pctile(f_res["lfsr_5b"]["jit"], 50), 2),
+                "jit_p95_ps": round(pctile(f_res["lfsr_5b"]["jit"], 95), 2),
+            },
+            "gain_inband_p95_db": round(st_in_p95 - l5_in_p95, 2),
+            "gain_subref_p95_db": round(st_sb_p95 - l5_sb_p95, 2),
+            "win_inband_pct": round(win_in, 1),
+            "win_subref_pct": round(win_sb, 1),
+            "chip49": {
+                "static_in_dbc": round(f_res["static"]["in"][49], 2),
+                "lfsr5_in_dbc": round(f_res["lfsr_5b"]["in"][49], 2),
+                "static_jit_ps": round(f_res["static"]["jit"][49], 2),
+                "lfsr5_jit_ps": round(f_res["lfsr_5b"]["jit"][49], 2),
+            },
         }
 
-    # Also run ideal matched-CP full-PLL control (zero mismatch, all noise + DSM, and noiseless DSM-only)
-    c_i_id = c_arr_d([I8_TT] * 8)
-    lib.run_closed_loop_pll(
-        N_TOT, N_BURN, c_seq_stat, c_edsm, c_i_id, c_i_id,
-        c_q_cp, c_v_lpf, c_dphi_vco,
-        KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3, theta_buf
-    )
-    ch_res["ideal_zero_mismatch_all_noise"] = analyze_output_phase(list(theta_buf), f0)
-    lib.run_closed_loop_pll(
-        N_TOT, N_BURN, c_seq_stat, c_edsm, c_i_id, c_i_id,
-        c_zeros, c_zeros, c_zeros,
-        KV_TT, FREF, f0, T_RST, C1, C2, C3, R1, R3, theta_buf
-    )
-    ch_res["ideal_zero_mismatch_noiseless"] = analyze_output_phase(list(theta_buf), f0)
-    results["channels"][ch_name] = ch_res
+    iso_st_p95 = pctile(iso_res["static"]["in"], 95)
+    iso_l5_p95 = pctile(iso_res["lfsr_5b"]["in"], 95)
+    iso_st_sb95 = pctile(iso_res["static"]["sub"], 95)
+    iso_l5_sb95 = pctile(iso_res["lfsr_5b"]["sub"], 95)
+    out_json["channels"][ch_name] = {
+        "isolated_bsim4_200": {
+            "static": {
+                "inband_med_dbc": round(pctile(iso_res["static"]["in"], 50), 2),
+                "inband_p95_dbc": round(iso_st_p95, 2),
+                "subref_med_dbc": round(pctile(iso_res["static"]["sub"], 50), 2),
+                "subref_p95_dbc": round(iso_st_sb95, 2),
+            },
+            "lfsr_5b": {
+                "inband_med_dbc": round(pctile(iso_res["lfsr_5b"]["in"], 50), 2),
+                "inband_p95_dbc": round(iso_l5_p95, 2),
+                "subref_med_dbc": round(pctile(iso_res["lfsr_5b"]["sub"], 50), 2),
+                "subref_p95_dbc": round(iso_l5_sb95, 2),
+            },
+            "gain_inband_p95_db": round(iso_st_p95 - iso_l5_p95, 2),
+            "gain_subref_p95_db": round(iso_st_sb95 - iso_l5_sb95, 2),
+        },
+        "full_pll_seeds": seed_summaries,
+    }
+    s1, s2 = seed_summaries["seed1"], seed_summaries["seed2"]
+    print(f"{ch_name:<9s} | ISO in p95 gain: {iso_st_p95 - iso_l5_p95:+5.2f} dB "
+          f"| FULL in p95 gain: {s1['gain_inband_p95_db']:+5.2f} / {s2['gain_inband_p95_db']:+5.2f} dB "
+          f"({s1['static']['inband_p95_dbc']:.1f}->{s1['lfsr_5b']['inband_p95_dbc']:.1f}) "
+          f"| FULL sub p95 gain: {s1['gain_subref_p95_db']:+5.2f} / {s2['gain_subref_p95_db']:+5.2f} dB "
+          f"| jit p95: {s1['static']['jit_p95_ps']:.1f}->{s1['lfsr_5b']['jit_p95_ps']:.1f} ps", flush=True)
 
-    print(f"\n================ {ch_name} (f0 = {f0/1e6:.3f} MHz, df = {DF:.1f} Hz, ENBW = {ENBW:.1f} Hz) ================")
-    for mode_nm in ("static", "lfsr_5b"):
-        fa = ch_res[mode_nm]["full_pll_all_noise"]
-        fn = ch_res[mode_nm]["full_pll_dsm_mis_only"]
-        is_ = ch_res[mode_nm]["isolated_mismatch_model"]
-        print(f"  [{mode_nm:<7s}]")
-        print(f"    Isolated mismatch model : in-band {is_['inband_pk_dbc']:6.2f} dBc @{is_['inband_pk_khz']:5.1f}k | sub-ref {is_['subref_pk_dbc']:6.2f} dBc @{is_['subref_pk_khz']:5.1f}k | 806.5k={is_['tone_806p5k_dbc']:6.2f} dBc")
-        print(f"    Closed-loop (DSM+mis)   : in-band {fn['inband_pk_dbc']:6.2f} dBc @{fn['inband_pk_khz']:5.1f}k | sub-ref {fn['subref_pk_dbc']:6.2f} dBc @{fn['subref_pk_khz']:5.1f}k | 806.5k={fn['tone_806p5k'][0]:6.2f} dBc")
-        print(f"    Full PLL (ALL noise)    : in-band {fa['inband_pk_dbc']:6.2f} dBc @{fa['inband_pk_khz']:5.1f}k (floor {fa['inband_local_floor_dbc']:.1f}, +{fa['inband_snr_db']:.1f} dB above floor)")
-        print(f"                              sub-ref {fa['subref_pk_dbc']:6.2f} dBc @{fa['subref_pk_khz']:5.1f}k (floor {fa['subref_local_floor_dbc']:.1f}, +{fa['subref_snr_db']:.1f} dB) | 806.5k={fa['tone_806p5k'][0]:6.2f} (floor {fa['tone_806p5k'][2]:.1f}) | jit={fa['jit_10k_12p5M_ps']:.2f} ps")
-    id0 = ch_res["ideal_zero_mismatch_all_noise"]
-    print(f"  [ideal 0-mis ALL noise]   : in-band pk {id0['inband_pk_dbc']:.2f} dBc (floor {id0['inband_local_floor_dbc']:.1f}) | jit={id0['jit_10k_12p5M_ps']:.2f} ps")
+# Pooled 6-channel summaries
+p_iso_in = pctile(pooled_iso["static"]["in"], 95) - pctile(pooled_iso["lfsr_5b"]["in"], 95)
+p_iso_sb = pctile(pooled_iso["static"]["sub"], 95) - pctile(pooled_iso["lfsr_5b"]["sub"], 95)
+out_json["pooled_6ch"]["isolated_bsim4_1200"] = {
+    "static_inband_med_p95": [round(pctile(pooled_iso["static"]["in"], 50), 2), round(pctile(pooled_iso["static"]["in"], 95), 2)],
+    "lfsr5_inband_med_p95":  [round(pctile(pooled_iso["lfsr_5b"]["in"], 50), 2), round(pctile(pooled_iso["lfsr_5b"]["in"], 95), 2)],
+    "gain_inband_p95_db": round(p_iso_in, 2),
+    "gain_subref_p95_db": round(p_iso_sb, 2),
+}
+out_json["pooled_6ch"]["full_pll_seeds"] = {}
+for sname, _, _, _ in NOISE_SEEDS:
+    pf = pooled_full[sname]
+    st_in95, l5_in95 = pctile(pf["static"]["in"], 95), pctile(pf["lfsr_5b"]["in"], 95)
+    st_sb95, l5_sb95 = pctile(pf["static"]["sub"], 95), pctile(pf["lfsr_5b"]["sub"], 95)
+    out_json["pooled_6ch"]["full_pll_seeds"][sname] = {
+        "static_inband_med_p95": [round(pctile(pf["static"]["in"], 50), 2), round(st_in95, 2)],
+        "lfsr5_inband_med_p95":  [round(pctile(pf["lfsr_5b"]["in"], 50), 2), round(l5_in95, 2)],
+        "static_subref_med_p95": [round(pctile(pf["static"]["sub"], 50), 2), round(st_sb95, 2)],
+        "lfsr5_subref_med_p95":  [round(pctile(pf["lfsr_5b"]["sub"], 50), 2), round(l5_sb95, 2)],
+        "gain_inband_p95_db": round(st_in95 - l5_in95, 2),
+        "gain_subref_p95_db": round(st_sb95 - l5_sb95, 2),
+    }
+    print(f"POOLED ({sname}) | ISO in p95 gain: {p_iso_in:+5.2f} dB | FULL in p95 gain: {st_in95-l5_in95:+5.2f} dB | FULL sub p95 gain: {st_sb95-l5_sb95:+5.2f} dB")
 
-out_path = f"{OUT_DIR}/full_pll_ab_validation.json"
-with open(out_path, "w") as f:
-    json.dump(results, f, indent=2)
-print(f"\nSaved {out_path}")
+with open(f"{OUT_DIR}/full_pll_ab_validation.json", "w") as f:
+    json.dump(out_json, f, indent=2)
+print(f"\nSaved {OUT_DIR}/full_pll_ab_validation.json")

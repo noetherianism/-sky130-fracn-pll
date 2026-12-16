@@ -119,13 +119,13 @@ rng = random.Random(20261215)
 sig_one = SIG_SLICE / math.sqrt(2.0)
 iup_b = [I8_TT * (1.0 + 0.5 * SYS_TT + rng.gauss(0.0, sig_one)) for _ in range(8)]
 idn_b = [I8_TT * (1.0 - 0.5 * SYS_TT + rng.gauss(0.0, sig_one)) for _ in range(8)]
-s0 = (iup_b[0] - idn_b[0]) / I8_TT
-sc = SIG_SLICE / abs(s0)
-iup_b[0] = I8_TT * (1.0 + 0.5 * s0 * sc)
-idn_b[0] = I8_TT * (1.0 - 0.5 * s0 * sc)
+s1 = (iup_b[1] - idn_b[1]) / I8_TT
+sc = SIG_SLICE / abs(s1)
+iup_b[1] = I8_TT * (1.0 + 0.5 * s1 * sc)
+idn_b[1] = I8_TT * (1.0 - 0.5 * s1 * sc)
 
 schemes = {
-    "static":     ([0] * N_FFT, 0),
+    "static":     ([1] * N_FFT, 0),
     "barrel":     ([n % 8 for n in range(N_FFT)], 3),
     "ns_tree":    (gen_ns_tree(N_FFT), 7),
     "lfsr_5b":    (gen_lfsr(5,  [4, 1], N_FFT), 5),       # x^5 + x^2 + 1 (period 31)

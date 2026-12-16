@@ -67,11 +67,14 @@ def analyze_run(name, path, vdd=1.80, has_en8=False, settled_t0_us=2.80):
             t_lock_first = ts[i-1] + (vth - lkd[i-1]) / (lkd[i] - lkd[i-1]) * (ts[i] - ts[i-1])
             break
 
-    # Continuous Gear-LO start (last falling edge of gear_hi)
+    # Continuous Gear-LO start: ONLY valid if gear_hi stays low (< vth) through t_end!
+    ended_gear_lo = (ghi[-1] < vth)
+    ended_locked  = (lkd[-1] >= vth)
     t_gear_lo_cont = None
-    for i in range(1, len(ts)):
-        if ts[i] > 0.15e-6 and ghi[i-1] >= vth > ghi[i]:
-            t_gear_lo_cont = ts[i-1] + (vth - ghi[i-1]) / (ghi[i] - ghi[i-1]) * (ts[i] - ts[i-1])
+    if ended_gear_lo:
+        for i in range(1, len(ts)):
+            if ts[i] > 0.15e-6 and ghi[i-1] >= vth > ghi[i]:
+                t_gear_lo_cont = ts[i-1] + (vth - ghi[i-1]) / (ghi[i] - ghi[i-1]) * (ts[i] - ts[i-1])
 
     # Count Gear-HI re-triggers after first lock
     retriggers = 0
@@ -126,11 +129,16 @@ def analyze_run(name, path, vdd=1.80, has_en8=False, settled_t0_us=2.80):
     out = {
         "name": name,
         "t_end_us": round(t_end_us, 3),
+        "ended_locked": ended_locked,
+        "ended_gear_lo": ended_gear_lo,
         "t_lock_first_us": round(t_lock_first * 1e6, 4) if t_lock_first else None,
         "t_gear_lo_cont_us": round(t_gear_lo_cont * 1e6, 4) if t_gear_lo_cont else None,
+        "sustained_gear_lo_us": round(t_end_us - t_gear_lo_cont * 1e6, 4) if t_gear_lo_cont else 0.0,
         "retriggers_after_lock": retriggers,
         "t_settle_64cyc_0p5pct_us": round(t_set_64_0p5, 4) if t_set_64_0p5 else None,
+        "sustained_settle_0p5pct_us": round(t_end_us - t_set_64_0p5, 4) if t_set_64_0p5 else 0.0,
         "t_settle_64cyc_1p0pct_us": round(t_set_64_1p0, 4) if t_set_64_1p0 else None,
+        "sustained_settle_1p0pct_us": round(t_end_us - t_set_64_1p0, 4) if t_set_64_1p0 else 0.0,
         "t_settle_32cyc_1p0pct_us": round(t_set_32_1p0, 4) if t_set_32_1p0 else None,
         "settled_window_us": [settled_t0_us, round(t_end_us - 0.02, 2)],
         "n_cycles_settled": len(Ts),
@@ -182,7 +190,9 @@ if __name__ == "__main__":
         ("tt_gear4_4p5u","sim/pll_fracn/results/rev3_pex_gear4_dem_4p5u.txt",  1.80, True,  2.50),
         ("tt_gear8_4p5u","sim/pll_fracn/results/rev3_pex_gear8_dem_4p5u.txt",  1.80, True,  2.90),
         ("ff_gear8_3u",  "sim/pll_fracn/results/rev3_pex_ff_dem.txt",          1.98, False, 2.50),
+        ("ff_gear8_5p5u","sim/pll_fracn/results/rev3_pex_ff_dem_5p5u.txt",     1.98, True,  3.80),
         ("ss_gear8_4p5u","sim/pll_fracn/results/rev3_pex_ss_dem.txt",          1.62, False, 4.00),
+        ("ss_gear8_6p0u","sim/pll_fracn/results/rev3_pex_ss_dem_6p0u.txt",     1.62, True,  4.40),
     ]
     for nm, path, vdd, has_en8, t0 in targets:
         if os.path.exists(path):

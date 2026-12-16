@@ -28,8 +28,9 @@ def load_noise_file(path):
             pts.append((float(p[0]), float(p[1])))
     return pts
 
-cp_hi_raw = load_noise_file("sim/journal/results/noise_cp_hi.txt")
-cp_lo_raw = load_noise_file("sim/journal/results/noise_cp_lo.txt")
+cp_hi_raw = load_noise_file("sim/journal/results/noise_cp_dem_hi_0744.txt")
+cp_4_raw  = load_noise_file("sim/journal/results/noise_cp_dem_4to1_0744.txt")
+cp_lo_raw = load_noise_file("sim/journal/results/noise_cp_dem_8to1_0744.txt")
 
 def interp_log(pts, f):
     if f <= pts[0][0]: return pts[0][1]
@@ -104,12 +105,26 @@ def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=600e3,
         Hhp = 1.0 / (1.0 + G)
 
         Lvco = L_white_lin * ((1e6 / f)**2) * (1.0 + fc_vco / f) * (abs(Hhp)**2)
-        in_cp = interp_log(cp_hi_raw if gear_hi else cp_lo_raw, f)
-        if not gear_hi:
-            # cp_lo_raw was measured for 1 branch (2.5 uA); scale variance by number of active branches
-            n_br = max(1.0, round(icp / 2.30e-6))
-            Si_cp = (in_cp**2) * n_br * duty
+        if gear_hi:
+            in_cp = interp_log(cp_hi_raw, f)
+            Si_cp = (in_cp**2) * duty
+        elif abs(icp - 4.61e-6) < 0.6e-6:
+            in_cp = interp_log(cp_4_raw, f)
+            Si_cp = (in_cp**2) * duty
+        elif abs(icp - 2.30e-6) < 0.4e-6:
+            in_cp = interp_log(cp_lo_raw, f)
+            Si_cp = (in_cp**2) * duty
         else:
+            # Continuous f_BW sweep: interpolate log-noise variance between 8:1, 4:1, and Gear-HI
+            in8 = interp_log(cp_lo_raw, f)
+            in4 = interp_log(cp_4_raw, f)
+            in_hi = interp_log(cp_hi_raw, f)
+            if icp <= 4.61e-6:
+                a = max(0.0, (icp - 2.30e-6) / (4.61e-6 - 2.30e-6))
+                in_cp = in8 * (1.0 - a) + in4 * a
+            else:
+                a = min(1.0, (icp - 4.61e-6) / (18.42e-6 - 4.61e-6))
+                in_cp = in4 * (1.0 - a) + in_hi * a
             Si_cp = (in_cp**2) * duty
         Lcp = 0.5 * Si_cp * ((2.0 * math.pi / icp)**2) * (abs(Hcl)**2)
         Llpf = 0.5 * Sv * ((kvco / f)**2) * (abs(Hhp)**2)
@@ -231,15 +246,15 @@ def sim_mash_and_dem():
     sig_one = sig_slice / math.sqrt(2.0)
     iup_b = [i_nom * (1.0 + 0.5*sys_mis_tt + rng.gauss(0.0, sig_one)) for _ in range(8)]
     idn_b = [i_nom * (1.0 - 0.5*sys_mis_tt + rng.gauss(0.0, sig_one)) for _ in range(8)]
-    # Rescale slice 0 mismatch to exact 1-sigma (3.89%) so static vs barrel vs LFSR is strictly apples-to-apples!
-    s0_mis = (iup_b[0] - idn_b[0]) / i_nom
-    if abs(s0_mis) > 1e-6:
-        scale_fix = sig_slice / abs(s0_mis)
-        iup_b[0] = i_nom * (1.0 + 0.5 * s0_mis * scale_fix)
-        idn_b[0] = i_nom * (1.0 - 0.5 * s0_mis * scale_fix)
+    # Rescale reset slice 1 (matching LFSR reset seed 00001 -> en1) to exact 1-sigma (3.89%)
+    s1_mis = (iup_b[1] - idn_b[1]) / i_nom
+    if abs(s1_mis) > 1e-6:
+        scale_fix = sig_slice / abs(s1_mis)
+        iup_b[1] = i_nom * (1.0 + 0.5 * s1_mis * scale_fix)
+        idn_b[1] = i_nom * (1.0 - 0.5 * s1_mis * scale_fix)
 
     # Compute charge error sequence dq[n] / (i_nom * T_ref) -> equivalent PFD phase error [rad]
-    # For static, barrel, and LFSR-DEM (8:1 mode, 1 slice active, reset pulse t_rst = 260 ps)
+    # For static (reset slice 1), barrel, and LFSR-DEM (8:1 mode, 1 slice active, reset pulse t_rst = 260 ps)
     t_rst = 260e-12
     def charge_err_seq(mode, sys_mis=None):
         seq = []
@@ -251,7 +266,7 @@ def sim_mash_and_dem():
                 idn = i_nom * (1.0 - 0.5*sys_mis)
             else:
                 if mode == "static":
-                    k = 0
+                    k = 1
                 elif mode == "barrel":
                     k = n % 8
                 elif mode == "lfsr":

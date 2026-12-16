@@ -297,10 +297,10 @@ rng_rep = random.Random(20261215)
 sig_one = SIG_SLICE / math.sqrt(2.0)
 iup_rep = [I8_TT * (1.0 + 0.5 * SYS_TT_400 + rng_rep.gauss(0.0, sig_one)) for _ in range(8)]
 idn_rep = [I8_TT * (1.0 - 0.5 * SYS_TT_400 + rng_rep.gauss(0.0, sig_one)) for _ in range(8)]
-s0 = (iup_rep[0] - idn_rep[0]) / I8_TT
-sc = SIG_SLICE / abs(s0)
-iup_rep[0] = I8_TT * (1.0 + 0.5 * s0 * sc)
-idn_rep[0] = I8_TT * (1.0 - 0.5 * s0 * sc)
+s1 = (iup_rep[1] - idn_rep[1]) / I8_TT
+sc = SIG_SLICE / abs(s1)
+iup_rep[1] = I8_TT * (1.0 + 0.5 * s1 * sc)
+idn_rep[1] = I8_TT * (1.0 - 0.5 * s1 * sc)
 c_iup_rep = make_c_arr_d(iup_rep)
 c_idn_rep = make_c_arr_d(idn_rep)
 
@@ -320,7 +320,7 @@ for N_fft in [32768, 65536, 131072, 262144]:
     c_dt_zero = make_c_arr_d([0.0] * N_fft)
 
     seqs = {
-        "static":   make_c_arr_i([0] * N_fft),
+        "static":   make_c_arr_i([1] * N_fft),
         "barrel":   make_c_arr_i([n % 8 for n in range(N_fft)]),
         "lfsr_5b":  make_c_arr_i(gen_lfsr(5,  [4, 1],   N_fft, 0)),
         "lfsr_15b": make_c_arr_i(gen_lfsr(15, [14, 13], N_fft, 0)),
@@ -371,7 +371,7 @@ for sc_name in SCHEMES_CONV:
     shifts = [0, 1, 2, 3, 4, 5, 6, 7, 11, 15, 19, 23, 27, 30, 100, 500]
     for sh in shifts:
         if sc_name == "static":
-            seq = [0] * N_PH
+            seq = [1] * N_PH
         elif sc_name == "barrel":
             seq = [(n + sh) % 8 for n in range(N_PH)]
         elif sc_name == "lfsr_5b":
@@ -417,7 +417,7 @@ chips_dd = [[rng_mc.gauss(0.0, sig_one) for _ in range(8)] for _ in range(N_CHIP
 
 # Pre-build rotation sequences (N_FFT = 65536)
 seq_c = {
-    "static":   make_c_arr_i([0] * N_SWEEP_FFT),
+    "static":   make_c_arr_i([1] * N_SWEEP_FFT),
     "barrel":   make_c_arr_i([n % 8 for n in range(N_SWEEP_FFT)]),
     "lfsr_5b":  make_c_arr_i(gen_lfsr(5,  [4, 1],   N_SWEEP_FFT, 0)),
     "lfsr_15b": make_c_arr_i(gen_lfsr(15, [14, 13], N_SWEEP_FFT, 0)),
