@@ -28,15 +28,21 @@ TEMP    = 300.15
 KVCO_TT = 314.5e6   # TT cb=2 @ 403.125 MHz (Vctrl=0.913V)
 KVCO_FF = 401.9e6   # FF cb=2 @ 403.125 MHz (Vctrl=0.923V)
 KVCO_SS =  89.6e6   # SS cb=5 @ 403.125 MHz (Vctrl=0.806V)
-L_WHITE_1M_DBC = -105.21  # Mean of 2 BSIM4-calibrated TRNOISE seeds @ cb=2, 0.913V (-105.23 / -105.19 dBc/Hz)
-FC_VCO_NOM = 300e3        # Conservative nominal flicker corner (sensitivity swept 150k..600k)
+L_WHITE_1M_DBC = -105.21  # Mean of 2 BSIM4-calibrated TRNOISE seeds @ cb=2, 0.913V (ISF LTV confirms -105.18 dBc/Hz, +0.03 dB!)
+FC_VCO_NOM = 743.6e3      # Physical 16-phase LTV ISF flicker up-conversion corner: f_1/f*(Gamma_dc/Gamma_rms)^2 = 15.22M * 0.2210^2 = 743.6 kHz!
 TRST = 260e-12
 
-# Verified Rev-4 CP currents at TT Vctrl=0.913V (true R+C cp_dem_array_rc)
-ICP_HI_TT = 18.94e-6  # avg(19.28, 18.60) uA
+# Verified Rev-4 CP currents at locked R+C operating points (cp_dc_compliance_rc.json)
+ICP_HI_TT = 18.95e-6  # TT cb=2 @ 0.913V: avg(19.28, 18.61) uA
 ICP_4_TT  =  4.72e-6
-ICP_8_TT  =  2.361e-6 # avg(2.397, 2.325) uA
-SYS_MIS_TT = 0.0305   # +3.05% systematic UP/DN mismatch @ 0.913V TT
+ICP_8_TT  =  2.361e-6 # TT cb=2 @ 0.913V: avg(2.397, 2.326) uA
+ICP_HI_FF = 20.83e-6  # FF cb=2 @ 0.923V: avg(20.88, 20.77) uA
+ICP_4_FF  =  5.188e-6 # 2 * 2.594 uA
+ICP_8_FF  =  2.594e-6
+ICP_HI_SS = 16.33e-6  # SS cb=5 @ 0.806V: avg(16.83, 15.82) uA
+ICP_4_SS  =  4.072e-6 # 2 * 2.036 uA
+ICP_8_SS  =  2.036e-6
+SYS_MIS_TT = 0.03035  # +3.035% systematic UP/DN mismatch @ 0.913V TT (used in sys-offset sensitivity check)
 
 # Exact measured Rev-4 full-chip PEX steady-state powers (TT cb=3, FF cb=3, SS cb=6):
 # Note: in dsm_mash111_8b.spice, dsm_en gates only the output MUX (clock/accumulators stay active),
@@ -155,20 +161,23 @@ pn_tt_4   = eval_pn(ICP_4_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=True,  p_
 pn_tt_8   = eval_pn(ICP_8_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=True,  p_mw=P_TT_8_MW)
 pn_tt_int = eval_pn(ICP_4_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=False, p_mw=P_TT_INT_MW, n_div=16.0, f0_hz=400.0e6)
 
-# PVT corners (FF: I_CP ~ 1.09x, R ~ 0.90x; SS: I_CP ~ 0.87x, R ~ 1.12x)
-pn_ff_4   = eval_pn(ICP_4_TT*1.09, KVCO_FF, order=3, gear_hi=False, dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)
-pn_ff_8   = eval_pn(ICP_8_TT*1.09, KVCO_FF, order=3, gear_hi=False, dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)
-pn_ss_4   = eval_pn(ICP_4_TT*0.87, KVCO_SS, order=3, gear_hi=False, dsm_en=True, r_scale=1.12, p_mw=P_SS_8_MW)
-pn_ss_8   = eval_pn(ICP_8_TT*0.87, KVCO_SS, order=3, gear_hi=False, dsm_en=True, r_scale=1.12, p_mw=P_SS_8_MW)
+# PVT corners using exact corner R+C CP currents (FF: R ~ 0.90x; SS: R ~ 1.12x)
+pn_ff_hi  = eval_pn(ICP_HI_FF, KVCO_FF, order=2, gear_hi=True,  dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)
+pn_ff_4   = eval_pn(ICP_4_FF,  KVCO_FF, order=3, gear_hi=False, dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)
+pn_ff_8   = eval_pn(ICP_8_FF,  KVCO_FF, order=3, gear_hi=False, dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)
+pn_ss_hi  = eval_pn(ICP_HI_SS, KVCO_SS, order=2, gear_hi=True,  dsm_en=True, r_scale=1.12, p_mw=P_SS_8_MW)
+pn_ss_4   = eval_pn(ICP_4_SS,  KVCO_SS, order=3, gear_hi=False, dsm_en=True, r_scale=1.12, p_mw=P_SS_8_MW)
+pn_ss_8   = eval_pn(ICP_8_SS,  KVCO_SS, order=3, gear_hi=False, dsm_en=True, r_scale=1.12, p_mw=P_SS_8_MW)
 
 fc_sens = {}
-for fc_k in [150, 300, 450, 600]:
-    r4 = eval_pn(ICP_4_TT, KVCO_TT, order=3, gear_hi=False, dsm_en=True, fc_vco=fc_k*1e3)
-    r8 = eval_pn(ICP_8_TT, KVCO_TT, order=3, gear_hi=False, dsm_en=True, fc_vco=fc_k*1e3)
+for fc_k in [300, 600, 743.6]:
+    r4 = eval_pn(ICP_4_TT, KVCO_TT, order=3, gear_hi=False, dsm_en=True, fc_vco=fc_k*1e3, p_mw=P_TT_4_MW)
+    r8 = eval_pn(ICP_8_TT, KVCO_TT, order=3, gear_hi=False, dsm_en=True, fc_vco=fc_k*1e3, p_mw=P_TT_8_MW)
     fc_sens[str(fc_k)] = {"j4_ps": r4["tot_ps"], "j8_ps": r8["tot_ps"], "fom4": r4["fom_j_db"], "fom8": r8["fom_j_db"]}
 
 for lbl, r in [("TT HI", pn_tt_hi), ("TT 4:1", pn_tt_4), ("TT 8:1", pn_tt_8), ("TT IntN", pn_tt_int),
-               ("FF 4:1", pn_ff_4), ("FF 8:1", pn_ff_8), ("SS 4:1", pn_ss_4), ("SS 8:1", pn_ss_8)]:
+               ("FF HI", pn_ff_hi), ("FF 4:1", pn_ff_4), ("FF 8:1", pn_ff_8),
+               ("SS HI", pn_ss_hi), ("SS 4:1", pn_ss_4), ("SS 8:1", pn_ss_8)]:
     print(f"  {lbl:7s}: fBW={r['fbw_khz']:6.1f} kHz, PM={r['pm_deg']:4.1f} deg | tot={r['tot_ps']:5.2f} ps (VCO={r['vco_ps']:4.1f}, DSM={r['dsm_ps']:4.1f}, LPF={r['lpf_ps']:4.1f}, CP={r['cp_ps']:4.1f}) | FoM_J={r['fom_j_db']:.2f} dB", flush=True)
 print("  fc sensitivity (150..600 kHz):", fc_sens, flush=True)
 
@@ -433,7 +442,7 @@ DF = FREF / N_FFT
 F_IN_HI = pn_tt_8["fbw_khz"] * 1e3  # Primary K=32/256 8:1 loop bandwidth
 print(f"\n=== 2. Precomputing Per-Channel Rev-4 8:1 Closed-Loop Transfer & Noise PSD (N={N_FFT}, df={DF:.2f} Hz) ===", flush=True)
 
-CHANNELS = [1, 3, 17, 32, 85, 127]
+CHANNELS = [1, 3, 7, 32, 85, 127]
 L_lin = 10.0 ** (L_WHITE_1M_DBC / 10.0)
 ch_tf = {}
 for K in CHANNELS:
@@ -581,6 +590,48 @@ for k in [str(c) for c in CHANNELS] + ["pooled"]:
     s1 = ab_res["seed_1"][k]; s2 = ab_res["seed_2"][k]
     print(f"  K={k:6s} | FULL-PLL IN-BAND p95: {s1['in_p95_static']}->{s1['in_p95_dem15']} ({s1['in_p95_gain_db']:+.2f} / {s2['in_p95_gain_db']:+.2f} dB, win={s1['win_in_pct']}%) | FULL-BAND p95: {s1['sub_p95_static']}->{s1['sub_p95_dem15']} ({s1['sub_p95_gain_db']:+.2f} / {s2['sub_p95_gain_db']:+.2f} dB, win={s1['win_sub_pct']}%)", flush=True)
 
+# 2B-sys. Systematic-Offset Sensitivity Check (+3.035% TT R+C common-mode UP/DN offset applied to all 8 slices, seed 1)
+print(f"\n=== 2B-sys. Full-PLL A/B Sensitivity WITH +{SYS_MIS_TT*100:.2f}% Common-Mode Systematic UP/DN Offset (Seed 1) ===", flush=True)
+ab_sys_res = {}
+rng_sys = random.Random(20261)
+u_re_s = [rng_sys.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
+u_im_s = [rng_sys.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
+ps_in_s, pd_in_s, ps_sub_s, pd_sub_s = [], [], [], []
+for K in CHANNELS:
+    tf = ch_tf[K]
+    n_re = (ctypes.c_double * (N_FFT // 2))()
+    n_im = (ctypes.c_double * (N_FFT // 2))()
+    for b in range(1, N_FFT // 2):
+        sig = math.sqrt(0.25 * tf["sphi_bg"][b] * FREF * w2sum)
+        n_re[b] = u_re_s[b] * sig; n_im[b] = u_im_s[b] * sig
+    si, di, ss, ds, js, jd = [], [], [], [], [], []
+    for ch in chips:
+        iu_c = (ctypes.c_double * 8)(*[x * (1.0 + 0.5*SYS_MIS_TT) * 1e-6 for x in ch["iup_uA"]])
+        id_c = (ctypes.c_double * 8)(*[x * (1.0 - 0.5*SYS_MIS_TT) * 1e-6 for x in ch["idn_uA"]])
+        st_arr = (ctypes.c_double * 8)()
+        lib.eval_full_pll_ab(K, N_FFT, tf["f0_k"], FREF, TRST, i_nom_uA*1e-6, tf["n_k"],
+                             iu_c, id_c, tf["hcl_re"], tf["hcl_im"], n_re, n_im, tf["fbw_k"], st_arr)
+        si.append(st_arr[0]); ss.append(st_arr[1]); js.append(st_arr[2])
+        di.append(st_arr[3]); ds.append(st_arr[4]); jd.append(st_arr[5])
+        ps_in_s.append(st_arr[0]); pd_in_s.append(st_arr[3])
+        ps_sub_s.append(st_arr[1]); pd_sub_s.append(st_arr[4])
+    ab_sys_res[str(K)] = {
+        "in_p95_static": round(pct(si, 95), 2), "in_p95_dem15": round(pct(di, 95), 2),
+        "in_p95_gain_db": round(pct(si, 95) - pct(di, 95), 2),
+        "sub_p95_static": round(pct(ss, 95), 2), "sub_p95_dem15": round(pct(ds, 95), 2),
+        "sub_p95_gain_db": round(pct(ss, 95) - pct(ds, 95), 2),
+        "jit_p95_static_ps": round(pct(js, 95), 2), "jit_p95_dem15_ps": round(pct(jd, 95), 2),
+    }
+ab_sys_res["pooled"] = {
+    "in_p95_static": round(pct(ps_in_s, 95), 2), "in_p95_dem15": round(pct(pd_in_s, 95), 2),
+    "in_p95_gain_db": round(pct(ps_in_s, 95) - pct(pd_in_s, 95), 2),
+    "sub_p95_static": round(pct(ps_sub_s, 95), 2), "sub_p95_dem15": round(pct(pd_sub_s, 95), 2),
+    "sub_p95_gain_db": round(pct(ps_sub_s, 95) - pct(pd_sub_s, 95), 2),
+}
+for k in [str(c) for c in CHANNELS] + ["pooled"]:
+    d = ab_sys_res[k]
+    print(f"  K={k:6s} (+3.04% sys) | IN-BAND p95: {d['in_p95_static']}->{d['in_p95_dem15']} ({d['in_p95_gain_db']:+.2f} dB) | FULL-BAND p95: {d['sub_p95_static']}->{d['sub_p95_dem15']} ({d['sub_p95_gain_db']:+.2f} dB)", flush=True)
+
 # 2C. FFT Length Convergence (32k, 65k, 131k, 262k) on chip #0 at K=32/256
 print("\n=== 2C. FFT Length Convergence (32k..262k) on Chip #0 (K=32/256) ===", flush=True)
 conv_res = {}
@@ -613,11 +664,13 @@ final = {
     },
     "phase_noise": {
         "tt_hi": pn_tt_hi, "tt_4to1": pn_tt_4, "tt_8to1": pn_tt_8, "tt_intn": pn_tt_int,
-        "ff_4to1": pn_ff_4, "ff_8to1": pn_ff_8, "ss_4to1": pn_ss_4, "ss_8to1": pn_ss_8,
+        "ff_hi": pn_ff_hi, "ff_4to1": pn_ff_4, "ff_8to1": pn_ff_8,
+        "ss_hi": pn_ss_hi, "ss_4to1": pn_ss_4, "ss_8to1": pn_ss_8,
         "fc_sensitivity": fc_sens,
     },
     "isolated_200x6": iso_summary,
     "full_pll_ab_2400": ab_res,
+    "full_pll_ab_with_sys_offset_seed1": ab_sys_res,
     "fft_convergence": conv_res,
 }
 json.dump(final, open(OUT_JSON, "w"), indent=2)

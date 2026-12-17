@@ -399,32 +399,111 @@
   },
   "ss_gear8_6p0u": {
     "name": "ss_gear8_6p0u",
-    "t_end_us": 5.5,
+    "t_end_us": 7.0,
     "ended_locked": true,
     "ended_gear_lo": true,
     "t_lock_first_us": 3.2917,
     "t_gear_lo_cont_us": 5.0539,
-    "sustained_gear_lo_us": 0.4461,
+    "sustained_gear_lo_us": 1.9461,
     "t_settle_1p0pct_us": 5.2132,
-    "sustained_1p0pct_us": 0.2868,
+    "sustained_1p0pct_us": 1.7868,
     "t_settle_0p5pct_us": 5.3278,
-    "sustained_0p5pct_us": 0.1722,
-    "f_mean_mhz": 401.039,
-    "f_err_pct": -0.5175,
-    "vc_avg_V": 0.8669,
-    "vc_ripple_mVpp": 42.71,
+    "sustained_0p5pct_us": 1.6722,
+    "f_mean_mhz": 402.347,
+    "f_err_pct": -0.193,
+    "vc_avg_V": 0.879,
+    "vc_ripple_mVpp": 14.28,
     "fft_25m_total_spur": {
       "window_us": [
-        5.094,
-        5.48
+        5.34,
+        6.98
       ],
-      "n_ref_cycles": 9,
-      "steady_state_valid": false,
-      "vctrl_25m_pk_mv": null,
-      "spur_25m_from_vctrl_dbc": null,
-      "spur_25m_from_clk_phase_dbc": null
+      "n_ref_cycles": 41,
+      "vctrl_25m_pk_mv": 0.5188,
+      "spur_25m_from_vctrl_dbc": -59.38,
+      "spur_25m_from_clk_phase_dbc": -55.14,
+      "steady_state_valid": true,
+      "criterion": "post_0p5pct_settling",
+      "gear_lo_full_window_us": [
+        5.1,
+        6.98
+      ],
+      "gear_lo_full_vctrl_dbc": -58.87,
+      "gear_lo_full_clk_dbc": -55.4
     },
-    "lfsr_activity": null
+    "lfsr_activity": {
+      "n_ref_cycles": 46,
+      "counts": [
+        5,
+        4,
+        8,
+        4,
+        5,
+        6,
+        7,
+        7
+      ],
+      "slices_visited": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first16": [
+        [
+          6
+        ],
+        [
+          2
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          6
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          7
+        ],
+        [
+          4
+        ]
+      ]
+    }
   },
   "tt_hop_6p0u": {
     "375M": {

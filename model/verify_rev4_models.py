@@ -113,10 +113,12 @@ for key, icp, kv, order, ghi, rs in [
     ("tt_hi",   I_HI,     KV_TT, 2, True,  1.0),
     ("tt_4to1", I_4,      KV_TT, 3, False, 1.0),
     ("tt_8to1", I_8,      KV_TT, 3, False, 1.0),
-    ("ff_4to1", I_4*1.09, KV_FF, 3, False, 0.90),
-    ("ff_8to1", I_8*1.09, KV_FF, 3, False, 0.90),
-    ("ss_4to1", I_4*0.87, KV_SS, 3, False, 1.12),
-    ("ss_8to1", I_8*0.87, KV_SS, 3, False, 1.12),
+    ("ff_hi",   20.83e-6, KV_FF, 2, True,  0.90),
+    ("ff_4to1", 5.188e-6, KV_FF, 3, False, 0.90),
+    ("ff_8to1", 2.594e-6, KV_FF, 3, False, 0.90),
+    ("ss_hi",   16.33e-6, KV_SS, 2, True,  1.12),
+    ("ss_4to1", 4.072e-6, KV_SS, 3, False, 1.12),
+    ("ss_8to1", 2.036e-6, KV_SS, 3, False, 1.12),
 ]:
     fbw = pn[key]["fbw_khz"] * 1e3
     Z = lpf_tf(fbw, order=order, gear_hi=ghi, r_scale=rs)

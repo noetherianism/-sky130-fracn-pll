@@ -1,6 +1,6 @@
 {
-  "passed": 20,
-  "total": 20,
+  "passed": 22,
+  "total": 22,
   "results": [
     {
       "id": "1a",
@@ -40,11 +40,11 @@
     },
     {
       "id": "2a-tt_hi",
-      "name": "|L(f_BW)| at 877.0 kHz (tt_hi)",
+      "name": "|L(f_BW)| at 879.0 kHz (tt_hi)",
       "status": "PASS",
-      "measured": "|L|=1.0000",
+      "measured": "|L|=0.9974",
       "expected": "1.00 +/- 0.01",
-      "residual": "-0.0000",
+      "residual": "-0.0026",
       "note": ""
     },
     {
@@ -66,17 +66,17 @@
       "note": ""
     },
     {
-      "id": "2a-ff_4to1",
-      "name": "|L(f_BW)| at 631.0 kHz (ff_4to1)",
+      "id": "2a-ff_hi",
+      "name": "|L(f_BW)| at 1094.0 kHz (ff_hi)",
       "status": "PASS",
-      "measured": "|L|=0.9994",
+      "measured": "|L|=0.9983",
       "expected": "1.00 +/- 0.01",
-      "residual": "-0.0006",
+      "residual": "-0.0017",
       "note": ""
     },
     {
-      "id": "2a-ff_8to1",
-      "name": "|L(f_BW)| at 346.7 kHz (ff_8to1)",
+      "id": "2a-ff_4to1",
+      "name": "|L(f_BW)| at 635.3 kHz (ff_4to1)",
       "status": "PASS",
       "measured": "|L|=0.9996",
       "expected": "1.00 +/- 0.01",
@@ -84,21 +84,39 @@
       "note": ""
     },
     {
-      "id": "2a-ss_4to1",
-      "name": "|L(f_BW)| at 169.4 kHz (ss_4to1)",
+      "id": "2a-ff_8to1",
+      "name": "|L(f_BW)| at 349.1 kHz (ff_8to1)",
       "status": "PASS",
-      "measured": "|L|=1.0000",
+      "measured": "|L|=0.9995",
       "expected": "1.00 +/- 0.01",
-      "residual": "-0.0000",
+      "residual": "-0.0005",
+      "note": ""
+    },
+    {
+      "id": "2a-ss_hi",
+      "name": "|L(f_BW)| at 302.0 kHz (ss_hi)",
+      "status": "PASS",
+      "measured": "|L|=0.9971",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0029",
+      "note": ""
+    },
+    {
+      "id": "2a-ss_4to1",
+      "name": "|L(f_BW)| at 168.7 kHz (ss_4to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9973",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0027",
       "note": ""
     },
     {
       "id": "2a-ss_8to1",
-      "name": "|L(f_BW)| at 102.1 kHz (ss_8to1)",
+      "name": "|L(f_BW)| at 101.4 kHz (ss_8to1)",
       "status": "PASS",
-      "measured": "|L|=0.9970",
+      "measured": "|L|=0.9983",
       "expected": "1.00 +/- 0.01",
-      "residual": "-0.0030",
+      "residual": "-0.0017",
       "note": ""
     },
     {

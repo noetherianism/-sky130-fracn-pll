@@ -1,6 +1,6 @@
 * ============================================================================
 * Rev-4 Full-Chip PEX Closed-Loop: SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM
-* Corner=SS (85C, 1.62V), cb=6 (V_lock=0.767V on top-level C+CC), t_stop=5.5 us
+* Corner=SS (85C, 1.62V), cb=6 (V_lock=0.767V on top-level C+CC), t_stop=7.0 us
 * ============================================================================
 .lib "/home/raihan/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice" ss
 .include "layout/pll_fracn/pll_fracn_top_pex_sim.spice"
@@ -58,9 +58,9 @@ Cload clk_out 0 20f
   set num_threads=2
   set filetype=ascii
   set wr_singlescale
-  tran 150p 5.5u uic
-  meas tran iav avg i(Vavdd) from=4.20u to=5.48u
-  meas tran idv avg i(Vdvdd) from=4.20u to=5.48u
+  tran 150p 7.0u uic
+  meas tran iav avg i(Vavdd) from=5.50u to=6.98u
+  meas tran idv avg i(Vdvdd) from=5.50u to=6.98u
   let p_ana = -iav * 1.62 * 1e3
   let p_dig = -idv * 1.62 * 1e3
   let p_tot = p_ana + p_dig

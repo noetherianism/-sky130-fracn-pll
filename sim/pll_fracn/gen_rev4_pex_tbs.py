@@ -8,7 +8,7 @@ Generate all Rev-4 Full-Chip PEX Closed-Loop Transient Testbenches
   4. tb_rev4_tt_fixed8.spice : TT contention-free fixed-narrow 8:1 (cb=3, 4.5 us; generated via gen_fixedlo_pex.py)
   5. tb_rev4_tt_hop.spice    : TT 3-channel hop 375->403.125->450 MHz (cb=3, 6.0 us)
   6. tb_rev4_ff_gear8.spice  : FF (-40C, 1.98V) auto 8:1 + 15-bit LFSR-DEM (cb=3, 5.0 us)
-  7. tb_rev4_ss_gear8.spice  : SS (+85C, 1.62V) auto 8:1 + 15-bit LFSR-DEM (cb=6, 5.5 us)
+  7. tb_rev4_ss_gear8.spice  : SS (+85C, 1.62V) auto 8:1 + 15-bit LFSR-DEM (cb=6, 7.0 us)
 Note: Top-level C+CC PEX omits rail resistance vs. block extresist R+C, shifting optimal
 coarse code by +1 step (cb=3 in TT/FF, cb=6 in SS) to lock 403.125 MHz near Vctrl=0.87-0.92V.
 """
@@ -129,4 +129,4 @@ make_tb("tb_rev4_tt_gear4.spice", "TT Auto 4:1 + 15-bit LFSR-DEM", "tt", 27, 1.8
 make_tb("tb_rev4_tt_gear8.spice", "TT Auto 8:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=3, t_stop_us=5.0, v_ic=0.70, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_gear8_5p0u.txt")
 make_tb("tb_rev4_tt_hop.spice",   "TT 3-Channel Hop (375->403.125->450 MHz)", "tt", 27, 1.80, cb=3, t_stop_us=6.0, v_ic=0.80, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_hop_6p0u.txt", hop=True)
 make_tb("tb_rev4_ff_gear8.spice", "FF (-40C, 1.98V) Auto 8:1 + 15-bit LFSR-DEM", "ff", -40, 1.98, cb=3, t_stop_us=5.0, v_ic=0.78, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ff_gear8_5p5u.txt")
-make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=6, t_stop_us=5.5, v_ic=0.62, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt", t_meas_start=4.20)
+make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=6, t_stop_us=7.0, v_ic=0.62, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt", t_meas_start=5.50)

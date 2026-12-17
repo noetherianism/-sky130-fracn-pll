@@ -56,40 +56,7 @@
     }
   },
   "handover_rc": {
-    "8to1": {
-      "n_steps": 30,
-      "slices_visited": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "max_vcp_glitch_uv": 22881.39,
-      "max_vctrl_glitch_uv": 27983.07,
-      "max_vctrl_residual_uv": 27983.07,
-      "median_vctrl_residual_uv": 358.94
-    },
-    "4to1": {
-      "n_steps": 30,
-      "slices_visited": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "max_vcp_glitch_uv": 23004.26,
-      "max_vctrl_glitch_uv": 27980.52,
-      "max_vctrl_residual_uv": 27980.52,
-      "median_vctrl_residual_uv": 345.28
-    }
+    "note": "Superseded by pre-charged 32-step R+C handover in sim/journal/results/rev4_handover_rc.json"
   },
   "lock_det_rc": {
     "TT": {

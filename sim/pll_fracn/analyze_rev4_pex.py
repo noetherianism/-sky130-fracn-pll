@@ -151,9 +151,12 @@ def analyze_run(name, path, vdd=1.80, f_tgt=403.125, kvco_hz_v=314.5e6, has_en=T
 
     # Strict steady-state validation:
     # MUST end locked AND achieve sustained frequency settling (+/-1% and +/-0.5%),
-    # AND for gear-shifted modes stay strictly inside continuous Gear-LO (>= 1.24 us)
-    # with at least 20 reference cycles AFTER +/-0.5% frequency settling!
-    # Unsettled runs (e.g., fixed-narrow 8:1 at 331 MHz, or wideband still slewing at 412 MHz)
+    # AND for gear-shifted modes stay strictly inside continuous Gear-LO with at least
+    # 25 reference cycles (1.00 us) AFTER +/-0.5% frequency settling for clean 25-MHz FFT resolution.
+    # (Note: a full 15-bit LFSR period is 32,767 cycles = 1.31 ms, so multi-us full-chip PEX verifies
+    # dynamic handover and 25-MHz reference spur, while long-period 15-bit averaging is verified via
+    # the bit-exact behavioral model.)
+    # Unsettled runs (e.g., fixed-narrow 8:1 at 332 MHz, or wideband still slewing at 412 MHz)
     # MUST be marked steady_state_valid=False with spur=None!
     is_wideband = ("base" in name)
     ended_locked = bool(lk[-1] >= vth)
@@ -169,10 +172,10 @@ def analyze_run(name, path, vdd=1.80, f_tgt=403.125, kvco_hz_v=314.5e6, has_en=T
             steady_state_valid = False
     elif ended_locked and t_lo_cont is not None and sust_lo >= 0.20e-6:
         t_w0 = t_lo_cont + 0.04e-6
-        # Require continuous Gear-LO >= 1.24 us AND both +/-1% and +/-0.5% frequency settling
-        if sust_lo >= 1.24e-6 and ts1 is not None and ts05 is not None:
+        # Require continuous Gear-LO >= 1.00 us AND >= 1.00 us (25 ref cycles) AFTER +/-0.5% settling
+        if sust_lo >= 1.00e-6 and ts1 is not None and ts05 is not None:
             t_settle_win0 = max(t_w0, ts05)
-            steady_state_valid = ((t_w1 - t_settle_win0) >= 0.80e-6)
+            steady_state_valid = ((t_w1 - t_settle_win0) >= 0.96e-6)
         else:
             steady_state_valid = False
     else:

@@ -4,7 +4,7 @@
 
 ## Directory layout
 
-- `layout/` — Parametric Magic Tcl generators, `.mag` views, GDSII (`.gds`), LVS/PEX netlists, and KLayout MR-DRC databases for the eight sub-macros (`vco_diff4`, `pfd_tristate`, `cp_dem_array`, `cp_dem_ctrl`, `lpf_gear_3rd`, `lock_det_vco`, `mmd_8to31`, `dsm_mash111_8b`) and top-level chip (`pll_fracn_top`, `726 × 766 µm = 0.5561 mm²`, 3,844 FETs, 34 pins including `cb0..cb2`).
+- `layout/` — Parametric Magic Tcl generators, `.mag` views, GDSII (`.gds`), LVS/PEX netlists, and KLayout MR-DRC databases for the eight sub-macros (`vco_diff4`, `pfd_tristate`, `cp_dem_array`, `cp_dem_ctrl`, `lpf_gear_3rd`, `lock_det_vco`, `mmd_8to31`, `dsm_mash111_8b`) and top-level chip (`pll_fracn_top`, `723.5 × 760.3 µm = 0.5501 mm²`, 3,844 FETs, 34 pins including `cb0..cb2`).
 - `sim/` — Transistor-level SPICE netlists, Rev-4 34-pin full-chip closed-loop PEX testbenches (`sim/pll_fracn/tb_rev4_*.spice`), and block-level three-corner true `extresist` R+C PEX, BSIM4-calibrated TRNOISE, PSRR, 32-step handover, and 200-run Pelgrom Monte Carlo scripts/results (`sim/journal/`). *(Note: archived `tb_rev3_*.spice` decks use the legacy 31-pin Rev-3 interface without `cb0..cb2`.)*
 - `model/` — Bit-exact behavioral fractional-N model (`fracn_model.py`), Rev-4 hybrid phase-noise + 200×6 isolated/full-PLL A/B sweep (`run_rev4_complete_models.py`), and quantitative self-audit (`verify_rev4_models.py`).
 
