@@ -1,0 +1,420 @@
+{
+  "tt_base_3u": {
+    "name": "tt_base_3u",
+    "t_end_us": 3.0,
+    "ended_locked": true,
+    "ended_gear_lo": false,
+    "t_lock_first_us": 2.731,
+    "t_gear_lo_cont_us": null,
+    "sustained_gear_lo_us": 0.0,
+    "t_settle_1p0pct_us": 2.8997,
+    "sustained_1p0pct_us": 0.1003,
+    "t_settle_0p5pct_us": null,
+    "sustained_0p5pct_us": 0.0,
+    "f_mean_mhz": 411.988,
+    "f_err_pct": 2.1986,
+    "vc_avg_V": 0.9232,
+    "vc_ripple_mVpp": 81.62,
+    "fft_25m_total_spur": {
+      "window_us": [
+        2.02,
+        2.98
+      ],
+      "n_ref_cycles": 24,
+      "vctrl_25m_pk_mv": 11.6767,
+      "spur_25m_from_vctrl_dbc": -24.23,
+      "spur_25m_from_clk_phase_dbc": -22.59
+    },
+    "lfsr_activity": null
+  },
+  "tt_gear4_4p5u": {
+    "name": "tt_gear4_4p5u",
+    "t_end_us": 4.5,
+    "ended_locked": true,
+    "ended_gear_lo": true,
+    "t_lock_first_us": 2.931,
+    "t_gear_lo_cont_us": 2.9323,
+    "sustained_gear_lo_us": 1.5677,
+    "t_settle_1p0pct_us": 3.0129,
+    "sustained_1p0pct_us": 1.4871,
+    "t_settle_0p5pct_us": 3.0896,
+    "sustained_0p5pct_us": 1.4104,
+    "f_mean_mhz": 403.643,
+    "f_err_pct": 0.1284,
+    "vc_avg_V": 0.8983,
+    "vc_ripple_mVpp": 18.32,
+    "fft_25m_total_spur": {
+      "window_us": [
+        3.0,
+        4.48
+      ],
+      "n_ref_cycles": 37,
+      "vctrl_25m_pk_mv": 0.7208,
+      "spur_25m_from_vctrl_dbc": -48.42,
+      "spur_25m_from_clk_phase_dbc": -40.6
+    },
+    "lfsr_activity": {
+      "n_ref_cycles": 37,
+      "counts": [
+        10,
+        10,
+        7,
+        10,
+        10,
+        10,
+        7,
+        10
+      ],
+      "slices_visited": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first16": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    }
+  },
+  "tt_gear8_5p0u": {
+    "name": "tt_gear8_5p0u",
+    "t_end_us": 5.0,
+    "ended_locked": true,
+    "ended_gear_lo": true,
+    "t_lock_first_us": 2.731,
+    "t_gear_lo_cont_us": 3.4922,
+    "sustained_gear_lo_us": 1.5078,
+    "t_settle_1p0pct_us": 3.5207,
+    "sustained_1p0pct_us": 1.4793,
+    "t_settle_0p5pct_us": 3.6417,
+    "sustained_0p5pct_us": 1.3583,
+    "f_mean_mhz": 403.135,
+    "f_err_pct": 0.0024,
+    "vc_avg_V": 0.8966,
+    "vc_ripple_mVpp": 12.07,
+    "fft_25m_total_spur": {
+      "window_us": [
+        3.54,
+        4.98
+      ],
+      "n_ref_cycles": 36,
+      "vctrl_25m_pk_mv": 0.0436,
+      "spur_25m_from_vctrl_dbc": -72.78,
+      "spur_25m_from_clk_phase_dbc": -66.3
+    },
+    "lfsr_activity": {
+      "n_ref_cycles": 35,
+      "counts": [
+        5,
+        5,
+        3,
+        5,
+        4,
+        3,
+        3,
+        7
+      ],
+      "slices_visited": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first16": [
+        [
+          0
+        ],
+        [
+          3
+        ],
+        [
+          7
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          7
+        ],
+        [
+          6
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  },
+  "tt_fixed8_4p5u": {
+    "name": "tt_fixed8_4p5u",
+    "t_end_us": 4.5,
+    "ended_locked": false,
+    "ended_gear_lo": true,
+    "t_lock_first_us": null,
+    "t_gear_lo_cont_us": 0.0,
+    "sustained_gear_lo_us": 4.5,
+    "t_settle_1p0pct_us": null,
+    "sustained_1p0pct_us": 0.0,
+    "t_settle_0p5pct_us": null,
+    "sustained_0p5pct_us": 0.0,
+    "f_mean_mhz": 331.42,
+    "f_err_pct": -17.7873,
+    "vc_avg_V": 0.4514,
+    "vc_ripple_mVpp": 163.53,
+    "fft_25m_total_spur": {
+      "window_us": [
+        2.56,
+        4.48
+      ],
+      "n_ref_cycles": 48,
+      "vctrl_25m_pk_mv": 0.6266,
+      "spur_25m_from_vctrl_dbc": -49.64,
+      "spur_25m_from_clk_phase_dbc": -58.68
+    },
+    "lfsr_activity": null
+  },
+  "ff_gear8_5p5u": {
+    "name": "ff_gear8_5p5u",
+    "t_end_us": 5.0,
+    "ended_locked": true,
+    "ended_gear_lo": true,
+    "t_lock_first_us": 2.6906,
+    "t_gear_lo_cont_us": 3.4915,
+    "sustained_gear_lo_us": 1.5085,
+    "t_settle_1p0pct_us": 3.5058,
+    "sustained_1p0pct_us": 1.4942,
+    "t_settle_0p5pct_us": 3.9759,
+    "sustained_0p5pct_us": 1.0241,
+    "f_mean_mhz": 403.005,
+    "f_err_pct": -0.0297,
+    "vc_avg_V": 0.9225,
+    "vc_ripple_mVpp": 10.5,
+    "fft_25m_total_spur": {
+      "window_us": [
+        3.54,
+        4.98
+      ],
+      "n_ref_cycles": 36,
+      "vctrl_25m_pk_mv": 0.0955,
+      "spur_25m_from_vctrl_dbc": -64.39,
+      "spur_25m_from_clk_phase_dbc": -41.16
+    },
+    "lfsr_activity": {
+      "n_ref_cycles": 35,
+      "counts": [
+        4,
+        5,
+        3,
+        5,
+        4,
+        3,
+        3,
+        8
+      ],
+      "slices_visited": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first16": [
+        [
+          3
+        ],
+        [
+          7
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          7
+        ],
+        [
+          6
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          6
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ]
+    }
+  },
+  "ss_gear8_6p0u": {
+    "name": "ss_gear8_6p0u",
+    "t_end_us": 5.5,
+    "ended_locked": true,
+    "ended_gear_lo": true,
+    "t_lock_first_us": 3.2917,
+    "t_gear_lo_cont_us": 5.0539,
+    "sustained_gear_lo_us": 0.4461,
+    "t_settle_1p0pct_us": 5.2132,
+    "sustained_1p0pct_us": 0.2868,
+    "t_settle_0p5pct_us": 5.3278,
+    "sustained_0p5pct_us": 0.1722,
+    "f_mean_mhz": 401.039,
+    "f_err_pct": -0.5175,
+    "vc_avg_V": 0.8669,
+    "vc_ripple_mVpp": 42.71,
+    "fft_25m_total_spur": {
+      "window_us": [
+        5.094,
+        5.48
+      ],
+      "n_ref_cycles": 9,
+      "steady_state_valid": false,
+      "vctrl_25m_pk_mv": null,
+      "spur_25m_from_vctrl_dbc": null,
+      "spur_25m_from_clk_phase_dbc": null
+    },
+    "lfsr_activity": null
+  },
+  "tt_hop_6p0u": {
+    "375M": {
+      "f_mhz": 374.503,
+      "err_pct": -0.133,
+      "vc_V": 0.7806
+    },
+    "403M": {
+      "f_mhz": 401.541,
+      "err_pct": -0.393,
+      "vc_V": 0.8915
+    },
+    "450M": {
+      "f_mhz": 452.065,
+      "err_pct": 0.459,
+      "vc_V": 1.1083
+    }
+  }
+}

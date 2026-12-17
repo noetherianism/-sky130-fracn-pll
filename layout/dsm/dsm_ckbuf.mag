@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1797328963
+timestamp 1797434761
 << nwell >>
 rect -50 1630 690 2320
 << nmos >>

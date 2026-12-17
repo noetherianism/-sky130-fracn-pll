@@ -1,6 +1,6 @@
 magic
 tech sky130A
-timestamp 1797318469
+timestamp 1797434786
 << nwell >>
 rect -25 815 3585 1160
 << metal2 >>
@@ -124,23 +124,23 @@ rect 652 562 1428 563
 rect 652 552 708 562
 rect 1372 552 1428 562
 use cpg_inv  xie
-timestamp 1797318469
+timestamp 1797434786
 transform 1 0 3100 0 1 0
 box -25 0 345 1160
 use cpg_inv  xis
-timestamp 1797318469
+timestamp 1797434786
 transform 1 0 900 0 1 0
 box -25 0 345 1160
 use cpg_nand2  xnm
-timestamp 1797318469
+timestamp 1797434786
 transform 1 0 60 0 1 0
 box -25 0 585 1160
 use cpg_nor2  xnor
-timestamp 1797318469
+timestamp 1797434786
 transform 1 0 2380 0 1 0
 box -25 0 585 1160
 use cpg_nand2  xns
-timestamp 1797318469
+timestamp 1797434786
 transform 1 0 1480 0 1 0
 box -25 0 585 1160
 << labels >>

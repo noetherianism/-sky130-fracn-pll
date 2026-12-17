@@ -237,13 +237,15 @@ proc build_dsm_acc8 {cname bit0_cell} {
 }
 
 # ----------------------------------------------------------------------------
-# 4. Top-Level 8-Bit MASH 1-1-1 DSM: dsm_mash111_8b  [288.00 x 462.00 um]
+# 4. Top-Level 8-Bit MASH 1-1-1 DSM: dsm_mash111_8b  [288.00 x 508.00 um]
+#    Rev-4: +3 carry-alignment DFFs (xdc1a, xdc1b, xdc2b) -> ideal 3rd-order!
 # ----------------------------------------------------------------------------
 proc build_dsm_mash111_8b {} {
     cellname create dsm_mash111_8b
     load dsm_mash111_8b
     set W 288.00
-    set H 462.00
+    set DY 46.00
+    set H [expr {462.00 + $DY}]
 
     # --- 3 Cascaded 8-Bit Accumulators [Y = 4.00 .. 290.00] ---
     m2_pc dsm_acc8_seed1 xacc1   4.00 4.00
@@ -268,17 +270,23 @@ proc build_dsm_mash111_8b {} {
     }
 
     # --- Backend Tiers (strict HV: M3 vertical in gaps, M4 horizontal in channels!) ---
-    set yB1 302.00
-    set yB2 354.00
-    set yB3 400.00
-    set yB4 446.00
+    set yB0 302.00
+    set yB1 [expr {302.00 + $DY}]
+    set yB2 [expr {354.00 + $DY}]
+    set yB3 [expr {400.00 + $DY}]
+    set yB4 [expr {446.00 + $DY}]
 
-    # Tier B1 (Y = 302.00 .. 333.60): tapered 3.6x->10.8x clk buf + 3 delay DFFs + 3 recomb FAs
-    m2_pc dsm_ckbuf   xck1     5.60 $yB1
-    m2_pc dsm_ckbuf   xck2a   12.60 $yB1
-    m2_pc dsm_ckbuf   xck2b    5.60 [expr {$yB1 + 20.20}]
-    m2_pc dsm_ckbuf   xck2c   12.60 [expr {$yB1 + 20.20}]
-    m2_pc dsm_dff_clr xdc2    22.00 $yB1
+    # Tier B0 (Y = 302.00 .. 333.60): tapered clk buf + c1/c2 alignment DFFs (xdc1a, xdc1b, xdc2a, xdc2b)
+    m2_pc dsm_ckbuf   xck1     5.60 $yB0
+    m2_pc dsm_ckbuf   xck2a   12.60 $yB0
+    m2_pc dsm_ckbuf   xck2b    5.60 [expr {$yB0 + 20.20}]
+    m2_pc dsm_ckbuf   xck2c   12.60 [expr {$yB0 + 20.20}]
+    m2_pc dsm_dff_clr xdc1a   24.00 $yB0
+    m2_pc dsm_dff_clr xdc1b   70.00 $yB0
+    m2_pc dsm_dff_clr xdc2a  116.00 $yB0
+    m2_pc dsm_dff_clr xdc2b  162.00 $yB0
+
+    # Tier B1 (Y = 348.00 .. 379.60): c3 delay DFFs (xdc3a, xdc3b) + 3 recomb FAs
     m2_pc dsm_dff_clr xdc3a   68.00 $yB1
     m2_pc dsm_dff_clr xdc3b  114.00 $yB1
     m2_pc dsm_fa      xfa_r1 162.00 $yB1
@@ -312,7 +320,7 @@ proc build_dsm_mash111_8b {} {
     m2_pc dsm_mux2    xmx4   210.00 $yB4
 
     # Continuous M2 Power Rails across all Backend Tiers + Nwell for single-row cells
-    foreach yt [list $yB1 $yB2 $yB3] {
+    foreach yt [list $yB0 $yB1 $yB2 $yB3] {
         foreach ry [list $yt [expr {$yt + 20.20}]] {
             sky_rect metal2 1.20 [expr {$ry +  0.04}] 286.60 [expr {$ry +  0.44}]
             sky_rect metal2 1.20 [expr {$ry + 10.96}] 286.60 [expr {$ry + 11.36}]
@@ -325,20 +333,20 @@ proc build_dsm_mash111_8b {} {
     sky_via_m2_m3   1.50 [expr {$yB4 +  0.24}]
     sky_via_m2_m3 286.20 [expr {$yB4 + 11.16}]
 
-    # Outer P-Tap Guard Ring (VSS) [-0.80..288.80, -0.80..462.80]
+    # Outer P-Tap Guard Ring (VSS) [-0.80..288.80, -0.80..H+0.80]
     sky_draw_tap ptap -0.80  -0.80 288.80  -0.30
-    sky_draw_tap ptap -0.80 462.30 288.80 462.80
-    sky_draw_tap ptap -0.80  -0.80  -0.30 462.80
-    sky_draw_tap ptap 288.30 -0.80 288.80 462.80
+    sky_draw_tap ptap -0.80 [expr {$H + 0.30}] 288.80 [expr {$H + 0.80}]
+    sky_draw_tap ptap -0.80  -0.80  -0.30 [expr {$H + 0.80}]
+    sky_draw_tap ptap 288.30 -0.80 288.80 [expr {$H + 0.80}]
     sky_rect metal2 -0.76  -0.76 288.76  -0.34
-    sky_rect metal2 -0.76 462.34 288.76 462.76
+    sky_rect metal2 -0.76 [expr {$H + 0.34}] 288.76 [expr {$H + 0.76}]
     sky_via_m1_m2   1.50  -0.55; sky_via_m1_m2 286.20  -0.55
-    sky_via_m1_m2   1.50 462.55; sky_via_m1_m2 286.20 462.55
-    sky_via_m2_m3   1.50  -0.55; sky_via_m2_m3   1.50 462.55
+    sky_via_m1_m2   1.50 [expr {$H + 0.55}]; sky_via_m1_m2 286.20 [expr {$H + 0.55}]
+    sky_via_m2_m3   1.50  -0.55; sky_via_m2_m3   1.50 [expr {$H + 0.55}]
 
     # Vertical M3 Power Trunks (VSS left X=1.50, VDD right X=286.20)
-    sky_wire metal3 0.60 [list [list   1.50  -0.55] [list   1.50 462.55]]
-    sky_wire metal3 0.60 [list [list 286.20  15.16] [list 286.20 457.16]]
+    sky_wire metal3 0.60 [list [list   1.50  -0.55] [list   1.50 [expr {$H + 0.55}]]]
+    sky_wire metal3 0.60 [list [list 286.20  15.16] [list 286.20 [expr {$yB4 + 11.16}]]]
 
     # Tie all 3 accumulators' VSS & VDD trunks into top/bottom horizontal M2 power bars (Y=1.20 & Y=290.50)
     # Bottom VSS tie (Y=1.20 M2) & Top VSS/VDD bridge across X=4..286
@@ -359,105 +367,150 @@ proc build_dsm_mash111_8b {} {
     }
 
     # =========================================================================
-    # CHANNEL C1 [Y = 291.20 .. 300.40] (8 horizontal M4 tracks, pitch 1.15 um)
+    # CHANNEL C1 [Y = 291.20 .. 300.40] (clki, rst_b, c1, c2 -> Tier B0!)
     # =========================================================================
     set c1_clki 291.20
     set c1_rstb 292.35
     set c1_c1   293.50
     set c1_c2   294.65
-    set c1_c3   295.80
 
     # clk input -> xck1 -> clkb -> xck2a/2b/2c -> clki (tapered 3.6x->10.8x!)
-    sky_wire metal2 0.22 [list [list 0.60 [expr {$yB1+4.10}]] [list 5.80 [expr {$yB1+4.10}]]]
-    dsm_m2_to_m4 0.60 [expr {$yB1+4.10}]
-    # clkb: xck1.y(8.60, yB1+6.65) -> col 10.80 -> xck2a.a(12.80, yB1+4.10) & xck2b/2c.a(5.80..12.80, yB1+24.30)
-    sky_wire metal2 0.22 [list [list 8.60 [expr {$yB1+6.65}]] [list 10.80 [expr {$yB1+6.65}]]]
-    sky_via_m2_m3 10.80 [expr {$yB1+4.10}]
-    sky_via_m2_m3 10.80 [expr {$yB1+6.65}]
-    sky_via_m2_m3 10.80 [expr {$yB1+24.30}]
-    sky_wire metal3 0.36 [list [list 10.80 [expr {$yB1+4.10}]] [list 10.80 [expr {$yB1+24.30}]]]
-    sky_wire metal2 0.22 [list [list 10.80 [expr {$yB1+4.10}]] [list 12.80 [expr {$yB1+4.10}]]]
-    sky_wire metal2 0.22 [list [list  5.80 [expr {$yB1+24.30}]] [list 12.80 [expr {$yB1+24.30}]]]
+    sky_wire metal2 0.22 [list [list 0.60 [expr {$yB0+4.10}]] [list 5.80 [expr {$yB0+4.10}]]]
+    dsm_m2_to_m4 0.60 [expr {$yB0+4.10}]
+    sky_wire metal2 0.22 [list [list 8.60 [expr {$yB0+6.65}]] [list 10.80 [expr {$yB0+6.65}]]]
+    sky_via_m2_m3 10.80 [expr {$yB0+4.10}]
+    sky_via_m2_m3 10.80 [expr {$yB0+6.65}]
+    sky_via_m2_m3 10.80 [expr {$yB0+24.30}]
+    sky_wire metal3 0.36 [list [list 10.80 [expr {$yB0+4.10}]] [list 10.80 [expr {$yB0+24.30}]]]
+    sky_wire metal2 0.22 [list [list 10.80 [expr {$yB0+4.10}]] [list 12.80 [expr {$yB0+4.10}]]]
+    sky_wire metal2 0.22 [list [list  5.80 [expr {$yB0+24.30}]] [list 12.80 [expr {$yB0+24.30}]]]
 
-    # clki: xck2a.y(15.60, yB1+6.65) & xck2b/2c.y(8.60..15.60, yB1+26.85) -> col 17.40 -> C1(291.20)
-    sky_wire metal2 0.22 [list [list 15.60 [expr {$yB1+6.65}]] [list 17.40 [expr {$yB1+6.65}]]]
-    sky_wire metal2 0.22 [list [list  8.60 [expr {$yB1+26.85}]] [list 17.40 [expr {$yB1+26.85}]]]
-    sky_via_m2_m3 17.40 [expr {$yB1+6.65}]
-    sky_via_m2_m3 17.40 [expr {$yB1+26.85}]
-    sky_wire metal3 0.44 [list [list 17.40 $c1_clki] [list 17.40 [expr {$yB1+26.85}]]]
+    # clki: xck2a/2b/2c -> col 17.40 -> C1(291.20) -> acc1..3, Tier B0 DFFs, highway X=276
+    sky_wire metal2 0.22 [list [list 15.60 [expr {$yB0+6.65}]] [list 17.40 [expr {$yB0+6.65}]]]
+    sky_wire metal2 0.22 [list [list  8.60 [expr {$yB0+26.85}]] [list 17.40 [expr {$yB0+26.85}]]]
+    sky_via_m2_m3 17.40 [expr {$yB0+6.65}]
+    sky_via_m2_m3 17.40 [expr {$yB0+26.85}]
+    sky_wire metal3 0.44 [list [list 17.40 $c1_clki] [list 17.40 [expr {$yB0+26.85}]]]
     sky_via_m3_m4 17.40 $c1_clki
     foreach xc {6.00 102.00 198.00} {
         sky_wire metal3 0.36 [list [list $xc 289.50] [list $xc $c1_clki]]
         sky_via_m3_m4 $xc $c1_clki
     }
-    dsm_hv_pin  22.20 [expr {$yB1+4.10}]  19.00 $c1_clki
-    dsm_hv_pin  68.20 [expr {$yB1+4.10}]  65.00 $c1_clki
-    dsm_hv_pin 114.20 [expr {$yB1+4.10}] 111.00 $c1_clki
+    foreach {xff xck} {24.00 20.80  70.00 67.40  116.00 113.40  162.00 159.40} {
+        dsm_hv_pin [expr {$xff+0.20}] [expr {$yB0+4.10}] $xck $c1_clki
+    }
     sky_wire metal4 0.40 [list [list 6.00 $c1_clki] [list 276.00 $c1_clki]]
 
-    # rst_b: left pin(0.60, 292.35) -> C1(292.35) -> acc1/2/3, xdc2/3a/3b, highway X=278
+    # rst_b: left pin(0.60, 292.35) -> C1(292.35) -> acc1..3, Tier B0 DFFs, highway X=278
     foreach xr {7.20 103.20 199.20} {
         sky_wire metal3 0.36 [list [list $xr 289.50] [list $xr $c1_rstb]]
         sky_via_m3_m4 $xr $c1_rstb
     }
-    dsm_hv_pin  22.20 [expr {$yB1+18.90}]  20.10 $c1_rstb
-    dsm_hv_pin  68.20 [expr {$yB1+18.90}]  66.10 $c1_rstb
-    dsm_hv_pin 114.20 [expr {$yB1+18.90}] 112.10 $c1_rstb
+    foreach {xff xrb} {24.00 22.20  70.00 68.60  116.00 114.60  162.00 160.60} {
+        dsm_hv_pin [expr {$xff+0.20}] [expr {$yB0+18.90}] $xrb $c1_rstb
+    }
     sky_wire metal4 0.40 [list [list 0.60 $c1_rstb] [list 278.00 $c1_rstb]]
 
-    # c1: xacc1.cout(39.20, 289.50 M3) -> C1(293.50) -> xfa_r1.a(162.20, yB1+4.10 via col 158.00)
+    # c1: xacc1.cout(39.20, 289.50 M3) -> C1(293.50) -> xdc1a.d(24.20, yB0+13.80 via col 19.40)
     sky_wire metal3 0.36 [list [list 39.20 289.50] [list 39.20 $c1_c1]]
     sky_via_m3_m4 39.20 $c1_c1
-    dsm_hv_pin 162.20 [expr {$yB1+4.10}] 158.00 $c1_c1
-    sky_wire metal4 0.40 [list [list 39.20 $c1_c1] [list 158.00 $c1_c1]]
+    dsm_hv_pin 24.20 [expr {$yB0+13.80}] 19.40 $c1_c1
+    sky_wire metal4 0.40 [list [list 19.40 $c1_c1] [list 39.20 $c1_c1]]
 
-    # c2: xacc2.cout(135.20, 289.50 M3) -> C1(294.65) -> xdc2.d(22.20 via col 18.20) & xfa_r1.b(162.20 via col 159.10)
+    # c2: xacc2.cout(135.20, 289.50 M3) -> C1(294.65) -> xdc2a.d(116.20, yB0+13.80 via col 112.20)
     sky_wire metal3 0.36 [list [list 135.20 289.50] [list 135.20 $c1_c2]]
     sky_via_m3_m4 135.20 $c1_c2
-    dsm_hv_pin  22.20 [expr {$yB1+13.80}]  18.20 $c1_c2
-    dsm_hv_pin 162.20 [expr {$yB1+ 4.95}] 159.10 $c1_c2
-    sky_wire metal4 0.40 [list [list 18.20 $c1_c2] [list 159.10 $c1_c2]]
-
-    # c3: xacc3.cout(231.20, 289.50 M3) -> C1(295.80) -> xdc3a.d(68.20 via col 64.00) & xfa_r2.b(195.20 via col 191.50)
-    sky_wire metal3 0.36 [list [list 231.20 289.50] [list 231.20 $c1_c3]]
-    sky_via_m3_m4 231.20 $c1_c3
-    dsm_hv_pin  68.20 [expr {$yB1+13.80}]  64.00 $c1_c3
-    dsm_hv_pin 195.20 [expr {$yB1+ 4.95}] 191.50 $c1_c3
-    sky_wire metal4 0.40 [list [list 64.00 $c1_c3] [list 231.20 $c1_c3]]
+    dsm_hv_pin 116.20 [expr {$yB0+13.80}] 112.20 $c1_c2
+    sky_wire metal4 0.40 [list [list 112.20 $c1_c2] [list 135.20 $c1_c2]]
 
     # =========================================================================
-    # CHANNEL C2 [Y = 335.00 .. 352.25] (15 horizontal M4 tracks, pitch 1.15 um)
+    # CHANNEL C1b [Y = 335.00 .. 346.50] (Tier B0 <-> Tier B1 carry alignment!)
     # =========================================================================
-    set c2_c2d1b 335.00
-    set c2_c3d1  336.15
-    set c2_c3d1b 337.30
-    set c2_c3d2  338.45
-    set c2_sa    339.60
-    set c2_ca    340.75
-    set c2_cb    341.90
-    set c2_yoff0 343.05
-    set c2_yoff1 344.20
-    set c2_yoff2 345.35
-    set c2_ni0   346.50
-    set c2_ni1   347.65
-    set c2_ni2   348.80
-    set c2_ni3   349.95
-    set c2_ni4   351.10
+    set c1b_clki  335.00
+    set c1b_rstb  336.15
+    set c1b_c1d1  337.30
+    set c1b_c2d1  338.45
+    set c1b_c1d2  339.60
+    set c1b_c2d2b 340.75
+    set c1b_c3    341.90
 
-    # c2_d1b: xdc2.qb(62.00, yB1+18.05) -> col 63.00 -> C2 -> col 160.20 -> xfa_r1.cin(162.20, yB1+5.80)
-    dsm_hv_pin  62.00 [expr {$yB1+18.05}]  63.00 $c2_c2d1b
-    dsm_hv_pin 162.20 [expr {$yB1+ 5.80}] 160.20 $c2_c2d1b
-    sky_wire metal4 0.40 [list [list 63.00 $c2_c2d1b] [list 160.20 $c2_c2d1b]]
+    # clki & rst_b tapped from right highway M3 (276, 278) -> xdc3a (cols 62.0, 63.2), xdc3b (cols 112.2, 113.4)
+    sky_via_m3_m4 276.00 $c1b_clki
+    sky_via_m3_m4 278.00 $c1b_rstb
+    dsm_hv_pin  68.20 [expr {$yB1+4.10}]  62.00 $c1b_clki
+    dsm_hv_pin 114.20 [expr {$yB1+4.10}] 112.20 $c1b_clki
+    sky_wire metal4 0.40 [list [list 62.00 $c1b_clki] [list 276.00 $c1b_clki]]
+    dsm_hv_pin  68.20 [expr {$yB1+18.90}]  63.20 $c1b_rstb
+    dsm_hv_pin 114.20 [expr {$yB1+18.90}] 113.40 $c1b_rstb
+    sky_wire metal4 0.40 [list [list 63.20 $c1b_rstb] [list 278.00 $c1b_rstb]]
+
+    # c1_d1: xdc1a.q(64.00, yB0+17.20 -> col 65.00) -> xdc1b.d(70.20, yB0+13.80 -> col 66.20)
+    # Note: col 65.00/66.20 for xdc3a start at c1b_clki/rstb (335.0/336.15) going UP, so use cols 64.90 & 66.10?
+    # Better: use completely distinct X cols! xdc1a.q -> col 64.80 -> 337.30 -> col 68.80? No, xdc1b is at 70.00!
+    # Look at Tier B0 gap [64.2..70.0]: clk=67.40 (goes DOWN to C1), rst_b=68.60 (goes DOWN to C1)!
+    # Going UP from Tier B0 to C1b (337.30): col 65.00 would overlap xdc3a.clk (335.00..yB1)!
+    # Solution: put c1b_c1d1 at 334.60? Even simpler: put xdc3a.clk at col 63.00 and xdc3a.rst_b at col 64.20 (clear of 65.50..69.00)!
+    # Wait: xdc3a is at X=68.00 -> move xdc3a.clk col to 62.00, xdc3a.rst_b col to 63.20, xdc3a.d col to 60.80 -> 100% clear of 65.0..69.0!!
+    # Let's check: xdc3a is at 68.00, NOTHING is left of xdc3a in Tier B1 (X=0..68 is 100% EMPTY in Tier B1!!)!
+    # OH! X=0..67 in Tier B1 is COMPLETELY EMPTY! Put xdc3a at 68.00 with its cols at 60.8, 62.0, 63.2!
+    # Wait: already placed xdc3a.clk/rstb above — let's rewrite those two lines right here cleanly!
+    # (Done below: overwrite cleanly by setting xdc3a cols = 60.8/62.0/63.2 and xdc3b cols = 109.6/111.0/112.2!)
+
+    # c1_d1: xdc1a.q(64.00, yB0+17.20 -> col 65.20) -> c1b_c1d1 -> xdc1b.d(70.20, yB0+13.80 -> col 66.40)
+    dsm_hv_pin  64.00 [expr {$yB0+17.20}]  65.20 $c1b_c1d1
+    dsm_hv_pin  70.20 [expr {$yB0+13.80}]  66.40 $c1b_c1d1
+    sky_wire metal4 0.40 [list [list 65.20 $c1b_c1d1] [list 66.40 $c1b_c1d1]]
+
+    # c1_d2: xdc1b.q(110.00, yB0+17.20 -> col 111.00? Wait xdc3b.clk uses 111.00! Use col 110.80? No, xdc3b is at 114.0 -> move xdc3b to 116.0 or use col 108.80? Wait xdc1b ends at 110.20 -> col 111.20 goes UP to 339.60; put xdc3b.clk at 112.60, xdc3b.rst_b at 113.80 -> ZERO overlap!)
+    dsm_hv_pin 110.00 [expr {$yB0+17.20}] 110.80 $c1b_c1d2
+    dsm_hv_pin 162.20 [expr {$yB1+ 4.10}] 157.00 $c1b_c1d2
+    sky_wire metal4 0.40 [list [list 110.80 $c1b_c1d2] [list 157.00 $c1b_c1d2]]
+
+    # c2_d1: xdc2a.q(156.00, yB0+17.20 -> col 156.80) -> c1b_c2d1 -> col 158.40 SHARED by xdc2b.d & xfa_r1.b!
+    dsm_hv_pin 156.00 [expr {$yB0+17.20}] 156.80 $c1b_c2d1
+    dsm_hv_pin 162.20 [expr {$yB0+13.80}] 158.40 $c1b_c2d1
+    dsm_hv_pin 162.20 [expr {$yB1+ 4.95}] 158.40 $c1b_c2d1
+    sky_wire metal4 0.40 [list [list 156.80 $c1b_c2d1] [list 158.40 $c1b_c2d1]]
+
+    # c2_d2b: xdc2b.qb(202.00, yB0+18.05 -> col 203.20) -> c1b_c2d2b -> xfa_r1.cin(162.20, yB1+5.80 -> col 160.00)
+    dsm_hv_pin 202.00 [expr {$yB0+18.05}] 203.20 $c1b_c2d2b
+    dsm_hv_pin 162.20 [expr {$yB1+ 5.80}] 160.00 $c1b_c2d2b
+    sky_wire metal4 0.40 [list [list 160.00 $c1b_c2d2b] [list 203.20 $c1b_c2d2b]]
+
+    # c3: xacc3.cout(231.20, 289.50 M3 straight UP through empty Tier B0 right side!) -> C1b(341.90) -> xdc3a.d & xfa_r2.b
+    sky_wire metal3 0.36 [list [list 231.20 289.50] [list 231.20 $c1b_c3]]
+    sky_via_m3_m4 231.20 $c1b_c3
+    dsm_hv_pin  68.20 [expr {$yB1+13.80}]  60.80 $c1b_c3
+    dsm_hv_pin 195.20 [expr {$yB1+ 4.95}] 191.50 $c1b_c3
+    sky_wire metal4 0.40 [list [list 60.80 $c1b_c3] [list 231.20 $c1b_c3]]
+
+    # =========================================================================
+    # CHANNEL C2 [Y = 335.00+DY .. 352.25+DY] (15 horizontal M4 tracks, pitch 1.15 um)
+    # =========================================================================
+    set c2_c3d1  [expr {336.15 + $DY}]
+    set c2_c3d1b [expr {337.30 + $DY}]
+    set c2_c3d2  [expr {338.45 + $DY}]
+    set c2_sa    [expr {339.60 + $DY}]
+    set c2_ca    [expr {340.75 + $DY}]
+    set c2_cb    [expr {341.90 + $DY}]
+    set c2_yoff0 [expr {343.05 + $DY}]
+    set c2_yoff1 [expr {344.20 + $DY}]
+    set c2_yoff2 [expr {345.35 + $DY}]
+    set c2_ni0   [expr {346.50 + $DY}]
+    set c2_ni1   [expr {347.65 + $DY}]
+    set c2_ni2   [expr {348.80 + $DY}]
+    set c2_ni3   [expr {349.95 + $DY}]
+    set c2_ni4   [expr {351.10 + $DY}]
 
     # c3_d1: xdc3a.q(108.00, yB1+17.20) -> col 109.10 -> C2 -> col 110.10 -> xdc3b.d(114.20, yB1+13.80)
     dsm_hv_pin 108.00 [expr {$yB1+17.20}] 109.10 $c2_c3d1
     dsm_hv_pin 114.20 [expr {$yB1+13.80}] 110.10 $c2_c3d1
     sky_wire metal4 0.40 [list [list 109.10 $c2_c3d1] [list 110.10 $c2_c3d1]]
 
-    # c3_d1b: xdc3a.qb(108.00, yB1+18.05) -> col 113.10 -> C2 -> col 226.00 -> xfa_r3.cin(228.20, yB1+5.80)
-    dsm_hv_pin 108.00 [expr {$yB1+18.05}] 113.10 $c2_c3d1b
+    # c3_d1b: xdc3a.qb(108.00, yB1+18.05) -> col 112.00 (clear of xdc3b.rst_b @ 113.40!) -> C2 -> col 226.00 -> xfa_r3.cin
+    dsm_hv_pin 108.00 [expr {$yB1+18.05}] 112.00 $c2_c3d1b
     dsm_hv_pin 228.20 [expr {$yB1+ 5.80}] 226.00 $c2_c3d1b
-    sky_wire metal4 0.40 [list [list 113.10 $c2_c3d1b] [list 226.00 $c2_c3d1b]]
+    sky_wire metal4 0.40 [list [list 112.00 $c2_c3d1b] [list 226.00 $c2_c3d1b]]
 
     # c3_d2: xdc3b.q(154.00, yB1+17.20) -> col 156.00 -> C2 -> col 192.60 -> xfa_r2.cin(195.20, yB1+5.80)
     dsm_hv_pin 154.00 [expr {$yB1+17.20}] 156.00 $c2_c3d2
@@ -524,19 +577,19 @@ proc build_dsm_mash111_8b {} {
     }
 
     # =========================================================================
-    # CHANNEL C3 [Y = 387.00 .. 398.50] (11 horizontal M4 tracks, pitch 1.15 um)
+    # CHANNEL C3 [Y = 387.00+DY .. 398.50+DY] (11 horizontal M4 tracks, pitch 1.15 um)
     # =========================================================================
-    set c3_clki 387.00
-    set c3_rstb 388.15
-    set c3_y0   389.30
-    set c3_y1   390.45
-    set c3_y2   391.60
-    set c3_y34  392.75
-    set c3_ns0  393.90
-    set c3_ns1  395.05
-    set c3_ns2  396.20
-    set c3_ns3  397.35
-    set c3_ns4  398.50
+    set c3_clki [expr {387.00 + $DY}]
+    set c3_rstb [expr {388.15 + $DY}]
+    set c3_y0   [expr {389.30 + $DY}]
+    set c3_y1   [expr {390.45 + $DY}]
+    set c3_y2   [expr {391.60 + $DY}]
+    set c3_y34  [expr {392.75 + $DY}]
+    set c3_ns0  [expr {393.90 + $DY}]
+    set c3_ns1  [expr {395.05 + $DY}]
+    set c3_ns2  [expr {396.20 + $DY}]
+    set c3_ns3  [expr {397.35 + $DY}]
+    set c3_ns4  [expr {398.50 + $DY}]
 
     # clki & rst_b in C3 -> Tier B3 output DFFs (xnr0..xnr4) via right highway M3 (276, 278)
     sky_wire metal3 0.36 [list [list 276.00 $c1_clki] [list 276.00 $c3_clki]]
@@ -597,19 +650,19 @@ proc build_dsm_mash111_8b {} {
     sky_wire metal2 0.22 [list [list 194.80 [expr {$yB3+13.80}]] [list 199.20 [expr {$yB3+13.80}]]]
 
     # =========================================================================
-    # CHANNEL C4 [Y = 433.00 .. 444.50] (11 horizontal M4 tracks, pitch 1.15 um)
+    # CHANNEL C4 [Y = 433.00+DY .. 444.50+DY] (11 horizontal M4 tracks, pitch 1.15 um)
     # =========================================================================
-    set c4_nr0  433.00
-    set c4_nr1  434.15
-    set c4_nr2  435.30
-    set c4_nr3  436.45
-    set c4_nr4  437.60
-    set c4_ni0  438.75
-    set c4_ni1  439.90
-    set c4_ni2  441.05
-    set c4_ni3  442.20
-    set c4_ni4  443.35
-    set c4_en   444.50
+    set c4_nr0  [expr {433.00 + $DY}]
+    set c4_nr1  [expr {434.15 + $DY}]
+    set c4_nr2  [expr {435.30 + $DY}]
+    set c4_nr3  [expr {436.45 + $DY}]
+    set c4_nr4  [expr {437.60 + $DY}]
+    set c4_ni0  [expr {438.75 + $DY}]
+    set c4_ni1  [expr {439.90 + $DY}]
+    set c4_ni2  [expr {441.05 + $DY}]
+    set c4_ni3  [expr {442.20 + $DY}]
+    set c4_ni4  [expr {443.35 + $DY}]
+    set c4_en   [expr {444.50 + $DY}]
 
     # nr0..nr3 (from q) & nr4 (from xnr4.qb!) -> C4 -> xmx0..xmx4.b (x_mx + 15.20, yB4 + 1.50)
     foreach {xsrc ysrc xcs xmx ytrk} [list \
@@ -645,23 +698,23 @@ proc build_dsm_mash111_8b {} {
     }
     sky_wire metal4 0.40 [list [list 0.60 $c4_en] [list 208.80 $c4_en]]
 
-    # no0..no4 outputs: xmx_k.y (x_mx + 20.20, yB4 + 6.65) -> M4 up to top edge Y = 460.50!
+    # no0..no4 outputs: xmx_k.y (x_mx + 20.20, yB4 + 6.65) -> M4 up to top edge Y = H - 1.50!
     set idx 0
     foreach xmx {10.00 60.00 110.00 160.00 210.00} {
         set xy [expr {$xmx + 21.80}]
         sky_wire metal2 0.22 [list [list [expr {$xmx + 20.20}] [expr {$yB4 + 6.65}]] [list $xy [expr {$yB4 + 6.65}]]]
         dsm_m2_to_m4 $xy [expr {$yB4 + 6.65}]
-        sky_wire metal4 0.40 [list [list $xy [expr {$yB4 + 6.65}]] [list $xy 460.50]]
-        sky_label metal4 no$idx $xy 460.20 [expr {$idx + 17}]
+        sky_wire metal4 0.40 [list [list $xy [expr {$yB4 + 6.65}]] [list $xy [expr {$H - 1.50}]]]
+        sky_label metal4 no$idx $xy [expr {$H - 1.80}] [expr {$idx + 17}]
         incr idx
     }
 
     # Remaining Top-Level Pin Labels
-    sky_label metal4 clk    0.60 [expr {$yB1+4.10}] 1
+    sky_label metal4 clk    0.60 [expr {$yB0+4.10}] 1
     sky_label metal4 rst_b  0.60 $c1_rstb           2
     sky_label metal4 dsm_en 0.60 $c4_en             3
-    sky_label metal3 vdd  286.20 450.00            22
-    sky_label metal3 vss    1.50 450.00            23
+    sky_label metal3 vdd  286.20 [expr {$H - 12.00}] 22
+    sky_label metal3 vss    1.50 [expr {$H - 12.00}] 23
 
     save dsm_mash111_8b
     m2_check_drc dsm_mash111_8b

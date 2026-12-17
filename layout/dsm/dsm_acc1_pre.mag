@@ -1,6 +1,6 @@
 magic
 tech sky130A
-timestamp 1797328963
+timestamp 1797434761
 << nwell >>
 rect -25 2835 7825 3180
 rect -25 815 7825 1160
@@ -197,15 +197,15 @@ rect 3052 1700 7608 1703
 rect 3052 1692 3108 1700
 rect 7552 1692 7608 1700
 use dsm_fa  xfa
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 200 0 1 0
 box -25 -2 2525 3180
 use dsm_dff_clr  xff
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 3440 0 1 0
 box -25 -2 4045 3180
 use dsm_inv  xis
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 2880 0 1 2020
 box -25 0 345 1160
 << labels >>

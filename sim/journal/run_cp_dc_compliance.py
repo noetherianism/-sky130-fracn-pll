@@ -167,13 +167,16 @@ sp_ss_vco = """
 .options reltol=3e-3 vntol=2e-5 abstol=1e-11
 Vdd vdd 0 DC 1.62
 Vss vss 0 DC 0
-Vvc vc 0 DC 1.20
-Xvco vc clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Vvc vc 0 DC 1.05
+Vcb0 cb0 0 DC 1.62
+Vcb1 cb1 0 DC 1.62
+Vcb2 cb2 0 DC 1.62
+Xvco vc cb0 cb1 cb2 clk_out i_p i_n q_p q_n vdd vss vco_diff4
 Cload clk_out 0 20f
 .ic v(i_p)=1.54 v(i_n)=0.08 v(q_p)=0.81 v(q_n)=0.81
 .control
   set num_threads=3
-  foreach vval 1.15 1.20 1.25 1.30
+  foreach vval 0.90 0.98 1.05 1.25 1.35
     alter Vvc = $vval
     tran 30p 130n uic
     meas tran t1 when v(clk_out)=0.81 rise=5 td=25n
@@ -190,26 +193,27 @@ for line in run_ng("ss_vco_450", sp_ss_vco).splitlines():
     if line.startswith("SS_VCO"):
         p = line.split()
         ss_vco_pts[float(p[1])] = float(p[2])
-print("\nSS VCO RC near 450 MHz:", ss_vco_pts)
+print("\nSS VCO RC (cb=7) near 450 MHz:", ss_vco_pts)
 
-# Interpolate exact SS Vctrl for 450 MHz
+# Interpolate exact SS Vctrl for 450 MHz (abort cleanly if sweep fails — zero silent fallback!)
+if not ss_vco_pts or max(ss_vco_pts.values()) < 450.0:
+    raise RuntimeError(f"SS VCO sweep failed to bracket 450 MHz: {ss_vco_pts}")
 ss_vs = sorted(ss_vco_pts.keys())
 ss_fs = [ss_vco_pts[v] for v in ss_vs]
-vc_ss_450 = interp(ss_fs, ss_vs, 450.0) if ss_fs else 1.27
-print(f"Interpolated SS Vctrl @ 450 MHz: {vc_ss_450:.4f} V")
+vc_ss_450 = interp(ss_fs, ss_vs, 450.0)
+print(f"Interpolated SS Vctrl @ 450 MHz (cb=7): {vc_ss_450:.4f} V (f_max @ 1.35V = {max(ss_fs):.3f} MHz)")
 
 markers = [
-    ("TT_375M_hop",   "TT", 0.707),
-    ("TT_400M_blk",   "TT", 0.744),
-    ("TT_403M_pex",   "TT", 0.761),
-    ("TT_450M_hop",   "TT", 0.839),
-    ("FF_400M_blk",   "FF", 0.807),
-    ("FF_403M_pex",   "FF", 0.814),
-    ("FF_450M_blk",   "FF", 0.872),
-    ("SS_375M_blk",   "SS", 0.858),
-    ("SS_400M_blk",   "SS", 0.953),
-    ("SS_403M_pex",   "SS", 0.995),
-    ("SS_450M_blk",   "SS", round(vc_ss_450, 3)),
+    ("TT_375M_cb2",   "TT", 0.820),
+    ("TT_403M_cb2",   "TT", 0.913),
+    ("TT_450M_cb2",   "TT", 1.060),
+    ("FF_375M_cb2",   "FF", 0.850),
+    ("FF_403M_cb2",   "FF", 0.923),
+    ("FF_450M_cb2",   "FF", 1.040),
+    ("SS_380M_cb5",   "SS", 0.550),
+    ("SS_403M_cb5",   "SS", 0.806),
+    ("SS_425M_cb5",   "SS", 1.050),
+    ("SS_450M_cb7",   "SS", round(vc_ss_450, 4)),
 ]
 
 print("\n=== Locked Operating Points Summary ===")

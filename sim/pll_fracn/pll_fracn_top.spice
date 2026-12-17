@@ -1,20 +1,22 @@
 * ============================================================================
-* Sky130 Journal-Grade 400 MHz Gear-Shifting Fractional-N DS-PLL (Rev-3)
+* Sky130 Journal-Grade 400 MHz Gear-Shifting Fractional-N DS-PLL (Rev-4)
 * Top-Level Transistor Netlist (pll_fracn_top)
 * ============================================================================
-* Architecture (100% full-custom Sky130 transistor-level + layout):
+* Rev-4 Full-Custom Architecture (SkyWater 130-nm CMOS, sky130A):
 *   Analog Quiet Domain (AVDD / AVSS):
-*     - Xvco      : 4-stage Maneatis differential ring VCO (375-450 MHz across TT/FF/SS)
+*     - Xvco      : 4-stage low-noise differential ring VCO with 3-bit coarse
+*                   tuning bank (cb0..cb2, 375-450 MHz with >90 MHz SS margin!)
 *     - Xcp_arr   : 8-slice pre-biased idle-branch-recycling DEM charge pump array
-*                   (20 uA Gear-HI <-> 5.0 uA 4:1 or 2.5 uA 8:1 Gear-LO, <0.5% TT mis.)
-*     - Xlpf      : Reconfigurable 2nd/3rd-order passive LPF reusing shared 37.63 pF C1
+*                   (20 uA Gear-HI <-> 5.0 uA 4:1 or 2.5 uA 8:1 Gear-LO)
+*     - Xlpf      : Reconfigurable 2nd/3rd-order passive LPF reusing 40.53 pF MIM
 *   Digital Switching Domain (DVDD / DVSS, isolated L-shaped Deep N-Well pocket):
 *     - Xpfd      : Tri-state dead-zone-free PFD (t_reset ~ 260 ps)
 *     - Xld       : VCO-clocked PVT-tracking lock detector ([3,4] T_VCO window, 8-cyc)
-*     - Xcp_ctrl  : 5-bit maximal-length LFSR (x^5+x^2+1) dual-mode DEM controller
-*                   clocked on ~ref (20 ns from PFD pulse, clock-gated when idle)
+*     - Xcp_ctrl  : 15-bit maximal-length LFSR (x^15+x^14+1, period 32,767, seed 0x2209,
+*                   spaced taps q12,q6,q0) dual-mode DEM controller on ~ref
 *     - Xmmd      : Registered-modulus 4-stage Vaucher MMD (N = 8..31, 550 MHz SS clean)
-*     - Xdsm      : 8-bit MASH 1-1-1 delta-sigma modulator (odd seed, 97.66 kHz step)
+*     - Xdsm      : Carry-aligned 8-bit MASH 1-1-1 DSM (+3 alignment DFFs -> true 3rd-order
+*                   +60 dB/dec shaping, odd seed, 97.66 kHz step)
 * ============================================================================
 
 .include "../vco/vco_diff4.spice"
@@ -25,7 +27,7 @@
 .include "../mmd/mmd_8to31.spice"
 .include "../dsm/dsm_mash111_8b.spice"
 
-.subckt pll_fracn_top ref rst_b dsm_en gear_auto gear_mode dem_en
+.subckt pll_fracn_top ref rst_b dsm_en gear_auto gear_mode dem_en cb0 cb1 cb2
 + k0 k1 k2 k3 k4 k5 k6 k7
 + ni0 ni1 ni2 ni3 ni4
 + clk_out i_p i_n q_p q_n vctrl fb locked
@@ -37,7 +39,7 @@ Xpfd ref fb up upb_nc dn dnb_nc dvdd dvss pfd_tristate
 * 2. VCO-Clocked PVT-Tracking Lock Detector & Auto Gear Controller (DVDD / DVSS)
 Xld up dn clk_out ref rst_b gear_auto gear_hi gear_hib locked dvdd dvss lock_det_vco
 
-* 3. 5-Bit LFSR Dual-Mode (4:1 / 8:1) DEM Controller (DVDD / DVSS)
+* 3. 15-Bit LFSR Dual-Mode (4:1 / 8:1) DEM Controller (DVDD / DVSS)
 Xcp_ctrl ref rst_b gear_hi gear_mode dem_en
 + en0 en1 en2 en3 en4 en5 en6 en7 dvdd dvss cp_dem_ctrl
 
@@ -47,13 +49,13 @@ Xcp_arr up dn en0 en1 en2 en3 en4 en5 en6 en7 vcp avdd avss cp_dem_array
 * 5. Reconfigurable 2nd/3rd-Order Passive Loop Filter (AVDD / AVSS)
 Xlpf vcp vctrl gear_hi gear_hib avdd avss lpf_gear_3rd
 
-* 6. 4-Stage Differential Maneatis Ring VCO + Quadrature Buffers (AVDD / AVSS)
-Xvco vctrl clk_out i_p i_n q_p q_n avdd avss vco_diff4
+* 6. 4-Stage Low-Noise Differential Ring VCO with 3-Bit Coarse Bank (AVDD / AVSS)
+Xvco vctrl cb0 cb1 cb2 clk_out i_p i_n q_p q_n avdd avss vco_diff4
 
 * 7. Registered-Modulus Multi-Modulus Divider N=8..31 (DVDD / DVSS)
 Xmmd clk_out p0 p1 p2 p3 p4 fb dvdd dvss mmd_8to31
 
-* 8. 8-Bit MASH 1-1-1 Delta-Sigma Modulator clocked by MMD fb (DVDD / DVSS)
+* 8. Carry-Aligned Ideal 3rd-Order 8-Bit MASH 1-1-1 DSM clocked by MMD fb (DVDD / DVSS)
 Xdsm fb rst_b dsm_en
 + k0 k1 k2 k3 k4 k5 k6 k7
 + ni0 ni1 ni2 ni3 ni4

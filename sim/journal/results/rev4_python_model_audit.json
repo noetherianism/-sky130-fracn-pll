@@ -1,0 +1,186 @@
+{
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "id": "1a",
+      "name": "Hann FFT on-bin synthetic FM tone (beta=0.02)",
+      "status": "PASS",
+      "measured": "-40.0000 dBc",
+      "expected": "-40.0000 dBc",
+      "residual": "+0.00000 dB",
+      "note": ""
+    },
+    {
+      "id": "1b",
+      "name": "Hann FFT half-bin scalloping check",
+      "status": "PASS",
+      "measured": "-1.424 dB",
+      "expected": "-1.424 dB",
+      "residual": "+0.0000 dB",
+      "note": ""
+    },
+    {
+      "id": "1c",
+      "name": "Hann window ENBW ratio",
+      "status": "PASS",
+      "measured": "1.500000",
+      "expected": "1.500000",
+      "residual": "+0.00e+00",
+      "note": ""
+    },
+    {
+      "id": "1d",
+      "name": "White-noise SSB PSD & Parseval RMS",
+      "status": "PASS",
+      "measured": "L=-99.98 dBc/Hz, vr=1.0047",
+      "expected": "L=-100.00 dBc/Hz, vr=1.0000",
+      "residual": "dL=+0.021 dB",
+      "note": ""
+    },
+    {
+      "id": "2a-tt_hi",
+      "name": "|L(f_BW)| at 877.0 kHz (tt_hi)",
+      "status": "PASS",
+      "measured": "|L|=1.0000",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0000",
+      "note": ""
+    },
+    {
+      "id": "2a-tt_4to1",
+      "name": "|L(f_BW)| at 512.9 kHz (tt_4to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9987",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0013",
+      "note": ""
+    },
+    {
+      "id": "2a-tt_8to1",
+      "name": "|L(f_BW)| at 281.8 kHz (tt_8to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9973",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0027",
+      "note": ""
+    },
+    {
+      "id": "2a-ff_4to1",
+      "name": "|L(f_BW)| at 631.0 kHz (ff_4to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9994",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0006",
+      "note": ""
+    },
+    {
+      "id": "2a-ff_8to1",
+      "name": "|L(f_BW)| at 346.7 kHz (ff_8to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9996",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0004",
+      "note": ""
+    },
+    {
+      "id": "2a-ss_4to1",
+      "name": "|L(f_BW)| at 169.4 kHz (ss_4to1)",
+      "status": "PASS",
+      "measured": "|L|=1.0000",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0000",
+      "note": ""
+    },
+    {
+      "id": "2a-ss_8to1",
+      "name": "|L(f_BW)| at 102.1 kHz (ss_8to1)",
+      "status": "PASS",
+      "measured": "|L|=0.9970",
+      "expected": "1.00 +/- 0.01",
+      "residual": "-0.0030",
+      "note": ""
+    },
+    {
+      "id": "2b",
+      "name": "DC mismatch FFT at f_ref vs closed-form Eq.(6)",
+      "status": "PASS",
+      "measured": "-99.9847 dBc",
+      "expected": "-99.9862 dBc",
+      "residual": "+0.00150 dB",
+      "note": ""
+    },
+    {
+      "id": "2c",
+      "name": "Zero-mismatch Q_err floor (15-bit LFSR + ideal MASH)",
+      "status": "PASS",
+      "measured": "max|Q_err|=1.58e-30 C",
+      "expected": "< 1e-28 C (<-200 dBc)",
+      "residual": "1.58e-30",
+      "note": ""
+    },
+    {
+      "id": "3a",
+      "name": "CP nonlinear pulse charge rectification |dt|",
+      "status": "PASS",
+      "measured": "0.4722 fC",
+      "expected": "0.4722 fC",
+      "residual": "9.86e-32",
+      "note": ""
+    },
+    {
+      "id": "3b",
+      "name": "I_CP -> phi_out TF identity",
+      "status": "PASS",
+      "measured": "2.83e-16",
+      "expected": "< 1e-12",
+      "residual": "2.83e-16",
+      "note": ""
+    },
+    {
+      "id": "3c",
+      "name": "Analytical Z(25M) vs true extresist R+C lpf_gear_rc",
+      "status": "PASS",
+      "measured": "Mod 2171.1->1037.6 (-6.41 dB)",
+      "expected": "R+C 2031.7->921.0 (-6.87 dB)",
+      "residual": "dAtt=+0.46 dB",
+      "note": ""
+    },
+    {
+      "id": "4a",
+      "name": "Rev-4 ideal +3-DFF MASH vs dsm_mash111_8b_rc (TT & SS true R+C)",
+      "status": "PASS",
+      "measured": "TT 20/20, SS 20/20, rng=[-3,4], per=512, mean=0.125000, z_err=0.0e+00",
+      "expected": "20/20 exact, in [-3,+4], per=512, z_err=0",
+      "residual": "z_err=0.0e+00 (zero E1 leakage)",
+      "note": ""
+    },
+    {
+      "id": "4b",
+      "name": "Rev-4 15-bit LFSR (0x2209->sl1) vs ACTUAL R+C handover hw (8:1 & 4:1)",
+      "status": "PASS",
+      "measured": "per=32767, rst=[1]/[1, 5], hw8=32/32, hw4=32/32, w0=4095/32767, lag1=64/64",
+      "expected": "per=32767, rst=[1]/[1,5], 32/32 both",
+      "residual": "hw8=32/32, hw4=32/32 (direct R+C check)",
+      "note": ""
+    },
+    {
+      "id": "5a",
+      "name": "FFT convergence: static & 5-bit flat; 15-bit scales with RBW",
+      "status": "PASS",
+      "measured": "stat d=0.00 dB, 5b d=0.37 dB, 15b drop=4.68 dB (32k->262k)",
+      "expected": "stat<0.05, 5b<0.5, 15b>3.5 dB",
+      "residual": "15b: -55.48->-60.16 dBc",
+      "note": ""
+    },
+    {
+      "id": "6a",
+      "name": "Rev-4 SPICE true-R+C JSON provenance sync (VCO/MC/LPF/Handover)",
+      "status": "PASS",
+      "measured": "KV=314.5/401.9/89.5, Vmc=0.913V, ho8=21.53uV",
+      "expected": "exact match across all JSONs",
+      "residual": "0 drift",
+      "note": ""
+    }
+  ]
+}

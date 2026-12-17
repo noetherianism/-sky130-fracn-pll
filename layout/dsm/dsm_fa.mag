@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1797328963
+timestamp 1797434761
 << nwell >>
 rect -50 5670 5050 6360
 rect -50 1630 5050 2320
@@ -2697,11 +2697,11 @@ rect -2 18 20 78
 rect 80 18 102 78
 rect -2 -4 102 18
 use dsm_inv  xi_co
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 4080 0 1 0
 box -50 0 690 2320
 use dsm_inv  xi_su
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 4080 0 1 4040
 box -50 0 690 2320
 << labels >>

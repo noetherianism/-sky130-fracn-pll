@@ -1,6 +1,6 @@
 magic
 tech sky130A
-timestamp 1797328963
+timestamp 1797434761
 << nwell >>
 rect -25 815 2065 1160
 << metal2 >>
@@ -192,15 +192,15 @@ rect 1494 135 1505 165
 rect 1535 135 1546 165
 rect 1494 124 1546 135
 use dsm_inv  xis
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 80 0 1 0
 box -25 0 345 1160
 use dsm_tg  xta
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 820 0 1 0
 box -25 0 445 1160
 use dsm_tg  xtb
-timestamp 1797328963
+timestamp 1797434761
 transform 1 0 1600 0 1 0
 box -25 0 445 1160
 << labels >>

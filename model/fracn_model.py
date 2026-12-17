@@ -139,12 +139,13 @@ def verify_mmd_all_ratios() -> None:
 # =============================================================================
 class Mash111_8b:
     """
-    Bit-exact hardware model of 8-bit MASH 1-1-1 DSM:
+    Bit-exact hardware model of Rev-4 carry-aligned 8-bit MASH 1-1-1 DSM (+3 DFFs):
       - 3x 8-bit accumulators (acc1, acc2, acc3)
       - Odd initial seed acc1 = 1 (suppresses short fractional limit cycles!)
-      - Positive-only recombination:
-          y_off = c1 + c2 + (~c2_d1) + c3 + c3_d2 + 2*(~c3_d1)  in [0..7]
+      - Carry-alignment pipeline (c1_d1/c1_d2 on stage-1 carry, c2_d1/c2_d2 on stage-2):
+          y_off = c1_d2 + c2_d1 + (~c2_d2) + c3 + c3_d2 + 2*(~c3_d1)  in [0..7]
           y = y_off - 3  in [-3..+4]
+          Y(z) = z^-2 (K/256) - (1 - z^-1)^3 E3(z)  (ideal 3rd-order, zero E1 leakage)
           n_out = (n_int + y) & 0x1F  (if dsm_en=1 else n_int)
     """
 
@@ -152,7 +153,10 @@ class Mash111_8b:
         self.acc1 = seed_acc1 & 0xFF
         self.acc2 = 0
         self.acc3 = 0
+        self.c1_d1 = 0
+        self.c1_d2 = 0
         self.c2_d1 = 0
+        self.c2_d2 = 0
         self.c3_d1 = 0
         self.c3_d2 = 0
 
@@ -169,21 +173,25 @@ class Mash111_8b:
         c3 = (s3 >> 8) & 1
         next_acc3 = s3 & 0xFF
 
-        # Hardware positive-only recombination (0..7)
-        y_off = c1 + c2 + (1 - self.c2_d1) + c3 + self.c3_d2 + 2 * (1 - self.c3_d1)
+        # Rev-4 hardware positive-only carry-aligned recombination (0..7)
+        y_off = (self.c1_d2 + self.c2_d1 + (1 - self.c2_d2)
+                 + c3 + self.c3_d2 + 2 * (1 - self.c3_d1))
         y_hw = y_off - 3
 
         # Mathematical reference check
-        y_ref = c1 + (c2 - self.c2_d1) + (c3 - 2 * self.c3_d1 + self.c3_d2)
+        y_ref = self.c1_d2 + (self.c2_d1 - self.c2_d2) + (c3 - 2 * self.c3_d1 + self.c3_d2)
         assert y_hw == y_ref, f"Mismatch: y_hw={y_hw} vs y_ref={y_ref}"
 
         # Register updates
         self.acc1 = next_acc1
         self.acc2 = next_acc2
         self.acc3 = next_acc3
+        self.c1_d2 = self.c1_d1
+        self.c1_d1 = c1
+        self.c2_d2 = self.c2_d1
+        self.c2_d1 = c2
         self.c3_d2 = self.c3_d1
         self.c3_d1 = c3
-        self.c2_d1 = c2
 
         n_out = (n_int + y_hw) & 0x1F if dsm_en else (n_int & 0x1F)
         return n_out, y_hw

@@ -82,39 +82,52 @@ Xie  enb             en      vdd vss cpg_inv
 .ends cpg_en_cell
 
 * ============================================================================
-* 1. DIGITAL MACRO (DVDD/DVSS): 5-Bit LFSR Pseudo-Random DEM Controller
+* 1. DIGITAL MACRO (DVDD/DVSS): 15-Bit LFSR Pseudo-Random DEM Controller
 * ============================================================================
-* Maximal-length 5-bit LFSR (polynomial x^5 + x^2 + 1, period = 31 cycles).
+* Maximal-length 15-bit LFSR (polynomial x^15 + x^14 + 1, period = 32,767 cycles,
+* fundamental 763 Hz — completely removes both 3.125 MHz barrel & 806.5 kHz tones!).
+* Spaced taps (q12, q6, q0) provide full 64/64 lag-1..3 transition decorrelation
+* and reset cleanly to slice 1 (001) on rst_b=0.
 * Clocked on FALLING edge of ref when (gear_hi=0 & dem_en=1) -> 20 ns settling!
-* Visits all 8 slices pseudo-randomly (4x each for slices 1..7, 3x for slice 0),
-* breaking the 3.125 MHz barrel tone & up-converting slice 1/f noise!
 .subckt cp_dem_ctrl ref rst_b gear_hi gear_mode dem_en
 + en0 en1 en2 en3 en4 en5 en6 en7 vdd vss
-* Clock gate: clk_dem = (~ref) & (~gear_hi) & dem_en
-Xir  ref     refb    vdd vss cpg_inv
-Xig  gear_hi gear_hb vdd vss cpg_inv
-Xnd1 gear_hb dem_en  act_b   vdd vss cpg_nand2
-Xia  act_b   act     vdd vss cpg_inv
-Xnd2 refb    act     cdem_b  vdd vss cpg_nand2
-Xic  cdem_b  clk_dem vdd vss cpg_inv
+* Clock gate + 2x parallel buffer driving all 15 LFSR DFFs:
+* clk_dem = (~ref) & (~gear_hi) & dem_en
+Xir   ref     refb    vdd vss cpg_inv
+Xig   gear_hi gear_hb vdd vss cpg_inv
+Xnd1  gear_hb dem_en  act_b   vdd vss cpg_nand2
+Xia   act_b   act     vdd vss cpg_inv
+Xnd2  refb    act     cdem_b  vdd vss cpg_nand2
+Xic1  cdem_b  clk_dem vdd vss cpg_inv
+Xic2  cdem_b  clk_dem vdd vss cpg_inv
 
-* 5-bit LFSR: feedback = q4 ^ q1 (non-zero seed q0=1 on rst_b=0)
-Xfb  q4  q1  fb      vdd vss cpg_xor2
-Xq0  fb  clk_dem rst_b q0 q0b vdd vss cpg_dff_pre
-Xq1  q0  clk_dem rst_b q1 q1b vdd vss cpg_dff_clr
-Xq2  q1  clk_dem rst_b q2 q2b vdd vss cpg_dff_clr
-Xq3  q2  clk_dem rst_b q3 q3b vdd vss cpg_dff_clr
-Xq4  q3  clk_dem rst_b q4 q4b vdd vss cpg_dff_clr
+* 15-bit LFSR: feedback = q14 ^ q13 (non-zero seed 0x2209: q0,q3,q9,q13=1 -> reset slice 1, visits all 8 slices in 15 cyc!)
+Xfb   q14 q13 fb      vdd vss cpg_xor2
+Xq0   fb  clk_dem rst_b q0  q0b  vdd vss cpg_dff_pre
+Xq1   q0  clk_dem rst_b q1  q1b  vdd vss cpg_dff_clr
+Xq2   q1  clk_dem rst_b q2  q2b  vdd vss cpg_dff_clr
+Xq3   q2  clk_dem rst_b q3  q3b  vdd vss cpg_dff_pre
+Xq4   q3  clk_dem rst_b q4  q4b  vdd vss cpg_dff_clr
+Xq5   q4  clk_dem rst_b q5  q5b  vdd vss cpg_dff_clr
+Xq6   q5  clk_dem rst_b q6  q6b  vdd vss cpg_dff_clr
+Xq7   q6  clk_dem rst_b q7  q7b  vdd vss cpg_dff_clr
+Xq8   q7  clk_dem rst_b q8  q8b  vdd vss cpg_dff_clr
+Xq9   q8  clk_dem rst_b q9  q9b  vdd vss cpg_dff_pre
+Xq10  q9  clk_dem rst_b q10 q10b vdd vss cpg_dff_clr
+Xq11  q10 clk_dem rst_b q11 q11b vdd vss cpg_dff_clr
+Xq12  q11 clk_dem rst_b q12 q12b vdd vss cpg_dff_clr
+Xq13  q12 clk_dem rst_b q13 q13b vdd vss cpg_dff_pre
+Xq14  q13 clk_dem rst_b q14 q14b vdd vss cpg_dff_clr
 
-* 3-to-8 one-hot decoder from (q2, q1, q0) -> s0..s7
-Xs0  q2b q1b q0b s0 vdd vss cpg_and3
-Xs1  q2b q1b q0  s1 vdd vss cpg_and3
-Xs2  q2b q1  q0b s2 vdd vss cpg_and3
-Xs3  q2b q1  q0  s3 vdd vss cpg_and3
-Xs4  q2  q1b q0b s4 vdd vss cpg_and3
-Xs5  q2  q1b q0  s5 vdd vss cpg_and3
-Xs6  q2  q1  q0b s6 vdd vss cpg_and3
-Xs7  q2  q1  q0  s7 vdd vss cpg_and3
+* 3-to-8 one-hot decoder from spaced taps (q12, q6, q0) -> s0..s7
+Xs0  q12b q6b q0b s0 vdd vss cpg_and3
+Xs1  q12b q6b q0  s1 vdd vss cpg_and3
+Xs2  q12b q6  q0b s2 vdd vss cpg_and3
+Xs3  q12b q6  q0  s3 vdd vss cpg_and3
+Xs4  q12  q6b q0b s4 vdd vss cpg_and3
+Xs5  q12  q6b q0  s5 vdd vss cpg_and3
+Xs6  q12  q6  q0b s6 vdd vss cpg_and3
+Xs7  q12  q6  q0  s7 vdd vss cpg_and3
 
 * Per-slice enable (gear_hi=1 -> all 8; mode=0 -> 1-of-8; mode=1 -> 2-of-8 opp.)
 Xe0  gear_hi gear_mode s0 s4 en0 vdd vss cpg_en_cell

@@ -321,14 +321,14 @@ Subcircuit summary:
 Circuit 1: dsm_mash111_8b                  |Circuit 2: dsm_mash111_8b                  
 -------------------------------------------|-------------------------------------------
 dsm_inv (2)                                |dsm_inv (2)                                
-dsm_dff_clr (8)                            |dsm_dff_clr (8)                            
+dsm_dff_clr (11)                           |dsm_dff_clr (11)                           
 dsm_fa (11)                                |dsm_fa (11)                                
 dsm_ckbuf (4)                              |dsm_ckbuf (4)                              
 dsm_mux2 (5)                               |dsm_mux2 (5)                               
 dsm_acc8_seed1 (1)                         |dsm_acc8_seed1 (1)                         
 dsm_acc8 (2)                               |dsm_acc8 (2)                               
-Number of devices: 33                      |Number of devices: 33                      
-Number of nets: 92                         |Number of nets: 92                         
+Number of devices: 36                      |Number of devices: 36                      
+Number of nets: 98                         |Number of nets: 98                         
 ---------------------------------------------------------------------------------------
 Resolving symmetries by property value.
 Resolving symmetries by pin name.

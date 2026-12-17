@@ -8,8 +8,11 @@
 Vdd   vdd   0 DC {vdd_val}
 Vss   vss   0 DC 0
 Vctrl vctrl 0 DC {vctrl_val}
+Vcb0  cb0   0 DC 0
+Vcb1  cb1   0 DC {vdd_val}
+Vcb2  cb2   0 DC 0
 
-Xdut vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Xdut vctrl cb0 cb1 cb2 clk_out i_p i_n q_p q_n vdd vss vco_diff4
 
 * Realistic load representing divider input (~20 fF)
 Cload clk_out 0 20f
@@ -42,13 +45,11 @@ Cload clk_out 0 20f
   meas tran clk_min min v(clk_out) from=35n to=55n
   meas tran vbp_avg avg v(xdut.vbp) from=35n to=55n
   meas tran vbn_avg avg v(xdut.vbn) from=35n to=55n
-  meas tran vrep_avg avg v(xdut.xbias.vrep) from=35n to=55n
-  meas tran vlow_avg avg v(xdut.xbias.vlow) from=35n to=55n
   meas tran idd_avg avg i(Vdd) from=35n to=55n
   let pwr_mw = -idd_avg * 1.8 * 1e3
 
-  echo "=== VCO SANITY CHECK (TT, 27C, Vctrl=0.9V) ==="
-  print freq_mhz iq_deg ip_max ip_min clk_max clk_min vbp_avg vbn_avg vrep_avg vlow_avg pwr_mw
+  echo "=== VCO SANITY CHECK (TT, 27C, cb=2, Vctrl=0.9V) ==="
+  print freq_mhz iq_deg ip_max ip_min clk_max clk_min vbp_avg vbn_avg pwr_mw
   quit
 .endc
 .end

@@ -1,103 +1,216 @@
 * NGSPICE file created from lpf_gear_3rd.ext - technology: sky130A
 
 .subckt lpf_gear_3rd vcp vctrl_vco gear_hi gear_hib vdd vss
-X0 xr1_3/R1 xr1_4/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X1 xr1_5/R1 xr1_4/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X2 xr1_5/R1 xr1_5/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X3 vcp xr3_2/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X4 vctrl_vco xr3_2/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X5 vcp xr1_2/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X6 xr1_3/R1 xr1_2/R2 vss sky130_fd_pr__res_xhigh_po_1p41 l=5.42
-X7 xr1_5/R2 gear_hib xr1_3/R1 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
-X8 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X9 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X10 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X11 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X12 vctrl_vco gear_hi vcp vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
-X13 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X14 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X15 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X16 vcp gear_hib vctrl_vco vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
-X17 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X18 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X19 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X20 vctrl_vco gear_hib vcp vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
-X21 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X22 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X23 xr1_3/R1 gear_hib xr1_5/R2 vdd sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
-X24 vcp gear_hi vctrl_vco vss sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
-X25 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X26 xr1_5/R2 gear_hi xr1_3/R1 vss sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
-X27 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X28 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X29 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X30 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X31 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X32 vctrl_vco gear_hib vcp vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
-X33 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X34 xr1_3/R1 gear_hib xr1_5/R2 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
-X35 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X36 vcp gear_hib vctrl_vco vdd sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
-X37 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X38 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X39 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X40 vss vcp sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
-X41 vss vctrl_vco sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
-X42 xr1_3/R1 gear_hi xr1_5/R2 vss sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
-X43 vcp vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
-X44 vctrl_vco vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
-X45 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X46 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X47 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X48 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X49 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X50 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X51 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-X52 xr1_5/R2 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
-X53 xr1_5/R2 gear_hib xr1_3/R1 vdd sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
-X54 vss xr1_5/R2 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
-C0 xr1_5/R1 xr1_4/R2 0.01846f
-C1 xr1_5/R1 xr1_5/R2 0.01839f
-C2 xr1_5/R1 vctrl_vco 0.02159f
-C3 xr1_5/R1 vcp 0.02456f
-C4 xr1_5/R1 xr1_3/R1 0.02747f
-C5 xr1_4/R2 xr1_5/R2 0.0275f
-C6 xr1_4/R2 xr1_3/R1 0.01846f
-C7 xr1_4/R2 xr1_2/R2 0.02703f
-C8 xr1_5/R2 xr3_2/R2 0.08229f
-C9 xr1_5/R2 vctrl_vco 0.40957f
-C10 xr1_5/R2 vcp 1.83203f
-C11 xr1_5/R2 xr1_3/R1 1.22862f
-C12 xr1_5/R2 vdd 0.66371f
-C13 xr1_5/R2 gear_hib 0.19405f
-C14 xr1_5/R2 gear_hi 0.20392f
-C15 xr3_2/R2 vctrl_vco 0.019f
-C16 xr3_2/R2 vcp 0.019f
-C17 vctrl_vco vcp 3.40463f
-C18 vctrl_vco xr1_3/R1 0.38138f
-C19 vctrl_vco vdd 0.59803f
-C20 vctrl_vco gear_hib 0.18104f
-C21 vctrl_vco gear_hi 0.11054f
-C22 vcp xr1_3/R1 0.19902f
-C23 vcp xr1_2/R2 0.019f
-C24 vcp vdd 0.70854f
-C25 vcp gear_hib 0.25643f
-C26 vcp gear_hi 0.16579f
-C27 xr1_3/R1 xr1_2/R2 0.01846f
-C28 xr1_3/R1 vdd 0.48988f
-C29 xr1_3/R1 gear_hib 0.25094f
-C30 xr1_3/R1 gear_hi 0.16265f
-C31 vdd gear_hib 0.96781f
-C32 gear_hib gear_hi 0.08712f
-C33 gear_hi vss 1.66185f
-C34 gear_hib vss 1.13526f
-C35 vdd vss 12.8658f
-C36 xr1_2/R2 vss 1.78285f
-C37 xr1_3/R1 vss 3.76181f
-C38 vcp vss 76.64528f
-C39 vctrl_vco vss 77.02406f
-C40 xr3_2/R2 vss 1.72763f
-C41 xr1_5/R2 vss 1.78849p
-C42 xr1_4/R2 vss 1.75522f
-C43 xr1_5/R1 vss 1.68169f
+X0 xr1_5.R2.t5 gear_hib xr1_3.R1.t6 vdd.t2 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X1 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X2 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X3 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X4 vctrl_vco xr3_2.R2 vss.t24 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X5 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X6 vctrl_vco gear_hi vcp vss.t27 sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X7 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X8 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X9 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X10 vcp gear_hib vctrl_vco vdd.t5 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X11 xr1_5.R1 xr1_4.R2 vss.t21 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X12 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X13 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X14 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X15 vctrl_vco gear_hib vcp vdd.t6 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X16 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X17 vcp xr3_2.R2 vss.t23 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X18 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X19 xr1_3.R1.t7 gear_hib xr1_5.R2.t6 vdd.t3 sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X20 vcp gear_hi vctrl_vco vss.t28 sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X21 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X22 xr1_3.R1.t1 xr1_4.R2 vss.t20 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X23 xr1_5.R2.t1 gear_hi xr1_3.R1.t2 vss.t25 sky130_fd_pr__nfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X24 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X25 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X26 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X27 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X28 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X29 vctrl_vco gear_hib vcp vdd.t4 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X30 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X31 xr1_3.R1.t5 gear_hib xr1_5.R2.t4 vdd.t1 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.48 ps=2.48 w=2 l=0.18
+X32 vcp xr1_2.R2 vss.t18 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X33 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X34 vcp gear_hib vctrl_vco vdd.t7 sky130_fd_pr__pfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X35 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X36 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X37 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X38 vss vcp sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
+X39 vss vctrl_vco sky130_fd_pr__cap_mim_m3_2 l=18.9 w=18.9
+X40 xr1_3.R1.t0 xr1_2.R2 vss.t19 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X41 xr1_3.R1.t3 gear_hi xr1_5.R2.t2 vss.t26 sky130_fd_pr__nfet_01v8 ad=0.88 pd=4.88 as=0.48 ps=2.48 w=2 l=0.18
+X42 vcp vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
+X43 vctrl_vco vss sky130_fd_pr__cap_mim_m3_1 l=18.9 w=18.9
+X44 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X45 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X46 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X47 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X48 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X49 xr1_5.R1 xr1_5.R2.t0 vss.t22 sky130_fd_pr__res_xhigh_po_1p41 l=5.42
+X50 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X51 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+X52 xr1_5.R2.t7 vss sky130_fd_pr__cap_mim_m3_1 l=24.1 w=24.1
+X53 xr1_5.R2.t3 gear_hib xr1_3.R1.t4 vdd.t0 sky130_fd_pr__pfet_01v8 ad=0.48 pd=2.48 as=0.88 ps=4.88 w=2 l=0.18
+X54 vss xr1_5.R2.t7 sky130_fd_pr__cap_mim_m3_2 l=24.1 w=24.1
+R0 xr1_5.R2.n1 xr1_5.R2.t0 38.6713
+R1 xr1_5.R2.t4 xr1_5.R2.t3 49.8966
+R2 xr1_5.R2.t4 xr1_5.R2.n0 450.877
+R3 xr1_5.R2.t3 xr1_5.R2.n0 450.877
+R4 xr1_5.R2.t6 xr1_5.R2.t5 49.904
+R5 xr1_5.R2.t6 xr1_5.R2.n0 449.68
+R6 xr1_5.R2.t5 xr1_5.R2.n0 449.68
+R7 xr1_5.R2.t7 xr1_5.R2.n1 12.9069
+R8 xr1_5.R2.t7 xr1_5.R2.n0 19.9268
+R9 xr1_5.R2.n1 xr1_5.R2.n0 26.3637
+R10 xr1_5.R2.t2 xr1_5.R2.t1 30.2915
+R11 xr1_5.R2.t2 xr1_5.R2.n1 292.548
+R12 xr1_5.R2.t1 xr1_5.R2.n1 292.548
+R13 xr1_3.R1.n0 xr1_3.R1.t7 150.587
+R14 xr1_3.R1.n0 xr1_3.R1.t4 149.94
+R15 xr1_3.R1.t5 xr1_3.R1.n0 126.3
+R16 xr1_3.R1.t6 xr1_3.R1.t5 23.6405
+R17 xr1_3.R1.n0 xr1_3.R1.n1 8.85693
+R18 xr1_3.R1.t1 xr1_3.R1.t0 118.802
+R19 xr1_3.R1.t1 xr1_3.R1.n1 63.946
+R20 xr1_3.R1.t0 xr1_3.R1.n1 67.9649
+R21 xr1_3.R1.t3 xr1_3.R1.n1 81.8968
+R22 xr1_3.R1.t3 xr1_3.R1.t2 485.055
+R23 xr1_3.R1.n1 xr1_3.R1.t2 81.0976
+R24 vss.t26 vss.n3 1429.41
+R25 vss.n3 vss.t27 316.325
+R26 vss.t25 vss.t26 156.974
+R27 vss.t27 vss.t28 156.974
+R28 vss.n0 vss.n3 44.7431
+R29 vss.n0 vss.n4 3.78332
+R30 vss.n3 vss.n4 61.8188
+R31 vss.n5 vss.t20 842.654
+R32 vss.t25 vss.t24 1794.33
+R33 vss.n2 vss.n0 125.749
+R34 vss.t21 vss.t22 1443.48
+R35 vss.t21 vss.n1 183.055
+R36 vss.n1 vss.n5 454.661
+R37 vss.t21 vss.n5 183.118
+R38 vss.t22 vss.n1 200.637
+R39 vss.n5 vss.t22 18703.5
+R40 vss.t25 vss.n4 6235.3
+R41 vss.t24 vss.n4 175.857
+R42 vss.t20 vss.n1 203.327
+R43 vss.t18 vss.n2 196.387
+R44 vss.n4 vss.t23 252.248
+R45 vss.t25 vss.t23 170483
+R46 vss.t23 vss.t24 1323.22
+R47 vss.n1 vss.t19 283.43
+R48 vss.n5 vss.t19 71257.1
+R49 vss.t20 vss.t19 1304.08
+R50 vss.t28 vss.n0 1433.76
+R51 vss vss.n4 159.814
+R52 vss vss.n0 18.9176
+R53 vss.n2 vss 35.1446
+R54 vss.t24 vss.n1 972.573
+R55 vss.t24 vss.t22 51439.5
+R56 vss.n1 vss.t23 354.084
+R57 vss.t22 vss.t23 1557.11
+R58 vss.t21 vss.n4 14703
+R59 vss.t25 vss.n1 36581.4
+R60 vss.t22 vss.n4 547.282
+R61 vss.n1 vss.n4 5.67113
+R62 vss vss.n1 484.307
+R63 vss.n0 vss.n1 62.9189
+R64 vss.n4 vss.n2 61.7831
+R65 vss.n2 vss.n1 5.8934
+R66 vss.t20 vss.n2 630.885
+R67 vss.t20 vss.t18 30888.9
+R68 vss.n2 vss.t19 310.348
+R69 vss.t19 vss.t18 1284.75
+R70 vss.t18 vss.n1 516.375
+R71 vss.n5 vss.n2 9070.71
+R72 vss vss.t21 2258.56
+R73 vss vss.n5 12083.3
+R74 vss.n0 vss.t21 5176.07
+R75 vss.n0 vss.n5 27692
+R76 vss.n2 vss.t21 11406.3
+R77 vdd.t6 vdd.t7 119.43
+R78 vdd.t5 vdd.t6 119.43
+R79 vdd.t4 vdd.t5 119.43
+R80 vdd.t3 vdd.t2 119.43
+R81 vdd.t2 vdd.t1 119.43
+R82 vdd.t1 vdd.t0 119.43
+R83 vdd.t4 vdd.t3 17762.4
+R84 vdd.t4 vdd 256.392
+R85 vdd.t3 vdd 904.115
+C0 xr1_5.R2.t7 xr1_3.R1.n1 1.22862f
+C1 xr1_5.R2.t7 xr1_4.R2 0.0275f
+C2 xr1_5.R2.t7 xr1_5.R1 0.01839f
+C3 xr1_5.R2.t7 xr3_2.R2 0.08229f
+C4 xr1_5.R2.t7 vdd 0.66371f
+C5 xr1_5.R2.t7 gear_hib 0.19405f
+C6 xr1_5.R2.t7 vcp 1.83203f
+C7 xr1_5.R2.t7 vctrl_vco 0.40957f
+C8 xr1_5.R2.t7 gear_hi 0.20392f
+C9 xr1_3.R1.n1 xr1_2.R2 0.01846f
+C10 xr1_3.R1.n1 xr1_4.R2 0.01846f
+C11 xr1_3.R1.n1 xr1_5.R1 0.02747f
+C12 xr1_3.R1.n1 vdd 0.48988f
+C13 xr1_3.R1.n1 gear_hib 0.25094f
+C14 xr1_3.R1.n1 vcp 0.19902f
+C15 xr1_3.R1.n1 vctrl_vco 0.38137f
+C16 xr1_3.R1.n1 gear_hi 0.16265f
+C17 xr1_2.R2 xr1_4.R2 0.02703f
+C18 xr1_2.R2 vcp 0.019f
+C19 xr1_4.R2 xr1_5.R1 0.01846f
+C20 xr1_5.R1 vcp 0.02456f
+C21 xr1_5.R1 vctrl_vco 0.02159f
+C22 xr3_2.R2 vcp 0.019f
+C23 xr3_2.R2 vctrl_vco 0.019f
+C24 vdd gear_hib 0.96781f
+C25 vdd vcp 0.70854f
+C26 vdd vctrl_vco 0.59803f
+C27 gear_hib vcp 0.25643f
+C28 gear_hib vctrl_vco 0.18104f
+C29 gear_hib gear_hi 0.08712f
+C30 vcp vctrl_vco 3.40463f
+C31 vcp gear_hi 0.16579f
+C32 vctrl_vco gear_hi 0.11054f
+C33 gear_hi vss 1.65814f
+C34 vctrl_vco vss 78.7956f
+C35 vcp vss 77.08479f
+C36 gear_hib vss 1.1332f
+C37 vdd vss 4.4625f
+C38 xr3_2.R2 vss 1.72762f
+C39 xr1_5.R1 vss 1.68169f
+C40 xr1_4.R2 vss 1.75522f
+C41 xr1_2.R2 vss 1.78285f
+C42 vdd.t7 vss 3.28333f
+C43 vdd.t6 vss 0.37234f
+C44 vdd.t5 vss 0.37234f
+C45 vdd.t4 vss 0.69564f
+C46 vdd.t0 vss 1.3878f
+C47 vdd.t1 vss 0.37234f
+C48 vdd.t2 vss 0.37234f
+C49 vdd.t3 vss 1.54718f
+C50 xr1_3.R1.n0 vss 0.31233f
+C51 xr1_3.R1.t7 vss 0.0969f
+C52 xr1_3.R1.t1 vss 1.09069f
+C53 xr1_3.R1.t0 vss 1.09556f
+C54 xr1_3.R1.t3 vss 0.13265f
+C55 xr1_3.R1.t2 vss 0.13213f
+C56 xr1_3.R1.n1 vss 2.75491f
+C57 xr1_3.R1.t4 vss 0.09652f
+C58 xr1_3.R1.t5 vss 0.09007f
+C59 xr1_3.R1.t6 vss 0.02872f
+C60 xr1_5.R2.t7 vss 1.78579p
+C61 xr1_5.R2.t2 vss 0.05673f
+C62 xr1_5.R2.t4 vss 0.05004f
+C63 xr1_5.R2.t3 vss 0.05004f
+C64 xr1_5.R2.t6 vss 0.04996f
+C65 xr1_5.R2.t5 vss 0.04996f
+C66 xr1_5.R2.n0 vss 0.33964f
+C67 xr1_5.R2.t0 vss 0.57153f
+C68 xr1_5.R2.n1 vss 1.75436f
+C69 xr1_5.R2.t1 vss 0.05673f
 .ends
+

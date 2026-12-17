@@ -37,6 +37,11 @@ Xxim_fb xtg_s1/a xtg_m2/a vdd vss cpg_inv
 Xxtg_m1 d xic2/a xic2/y xtg_m2/b vdd vss cpg_tg
 .ends
 
+.subckt cpg_dff_pre d clk pre_b q qb vdd vss
+Xxdff xid/y clk pre_b qb q vdd vss cpg_dff_clr
+Xxid d xid/y vdd vss cpg_inv
+.ends
+
 .subckt cpg_nor2 a b y vdd vss
 X0 vdd a a_200_1680# vdd sky130_fd_pr__pfet_01v8 ad=0.704 pd=4.08 as=0.704 ps=4.08 w=1.6 l=0.15
 X1 vss a y vss sky130_fd_pr__nfet_01v8 ad=0.264 pd=2.08 as=0.264 ps=2.08 w=0.6 l=0.15
@@ -59,40 +64,46 @@ Xxn3 b xn3/b xn4/b vdd vss cpg_nand2
 Xxn4 xn4/a xn4/b y vdd vss cpg_nand2
 .ends
 
-.subckt cpg_dff_pre d clk pre_b q qb vdd vss
-Xxdff xid/y clk pre_b qb q vdd vss cpg_dff_clr
-Xxid d xid/y vdd vss cpg_inv
-.ends
-
 .subckt cp_dem_ctrl ref rst_b gear_hi gear_mode dem_en en0 en1 en2 en3 en4 en5 en6
 + en7 vdd vss
 Xxs6 xs7/a xs7/b xs6/y xs6/c vdd vss cpg_and3
-Xxq4 xq4/d xic/y rst_b xq4/q xq4/qb vdd vss cpg_dff_clr
+Xxq4 xq4/d xic2/y rst_b xq5/d xq4/qb vdd vss cpg_dff_clr
 Xxs7 xs7/a xs7/b xs7/y xs7/c vdd vss cpg_and3
+Xxq5 xq5/d xic2/y rst_b xq6/d xq5/qb vdd vss cpg_dff_clr
+Xxq7 xs7/b xic2/y rst_b xq8/d xq7/qb vdd vss cpg_dff_clr
+Xxq6 xq6/d xic2/y rst_b xs7/b xs5/b vdd vss cpg_dff_clr
+Xxq8 xq8/d xic2/y rst_b xq9/d xq8/qb vdd vss cpg_dff_clr
+Xxq9 xq9/d xic2/y rst_b xq9/q xq9/qb vdd vss cpg_dff_pre
 Xxe0 gear_hi gear_mode xs0/y xs4/y en0 vss vdd cpg_en_cell
+Xxic1 xnd2/y xic2/y vdd vss cpg_inv
+Xxic2 xnd2/y xic2/y vdd vss cpg_inv
+Xxq10 xq9/q xic2/y rst_b xq11/d xq10/qb vdd vss cpg_dff_clr
 Xxe1 gear_hi gear_mode xs1/y xs5/y en1 vss vdd cpg_en_cell
+Xxq11 xq11/d xic2/y rst_b xq12/d xq11/qb vdd vss cpg_dff_clr
+Xxq12 xq12/d xic2/y rst_b xs7/a xs3/a vdd vss cpg_dff_clr
 Xxe2 gear_hi gear_mode xs2/y xs6/y en2 vss vdd cpg_en_cell
-Xxe3 gear_hi gear_mode xs3/y xs7/y en3 vss vdd cpg_en_cell
+Xxq13 xs7/a xic2/y rst_b xfb/b xq13/qb vdd vss cpg_dff_pre
 Xxe4 gear_hi gear_mode xs4/y xs0/y en4 vss vdd cpg_en_cell
+Xxe3 gear_hi gear_mode xs3/y xs7/y en3 vss vdd cpg_en_cell
+Xxq14 xfb/b xic2/y rst_b xfb/a xq14/qb vdd vss cpg_dff_clr
 Xxe5 gear_hi gear_mode xs5/y xs1/y en5 vss vdd cpg_en_cell
 Xxe6 gear_hi gear_mode xs6/y xs2/y en6 vss vdd cpg_en_cell
 Xxe7 gear_hi gear_mode xs7/y xs3/y en7 vss vdd cpg_en_cell
-Xxia xia/a xia/y vdd vss cpg_inv
 Xxnd1 xig/y dem_en xia/a vdd vss cpg_nand2
-Xxnd2 xir/y xia/y xic/a vdd vss cpg_nand2
-Xxic xic/a xic/y vdd vss cpg_inv
-Xxfb xq4/q xs7/b xq0/d vdd vss cpg_xor2
+Xxia xia/a xia/y vdd vss cpg_inv
+Xxnd2 xir/y xia/y xnd2/y vdd vss cpg_nand2
+Xxfb xfb/a xfb/b xq0/d vdd vss cpg_xor2
 Xxig gear_hi xig/y vdd vss cpg_inv
 Xxs0 xs3/a xs5/b xs0/y xs6/c vdd vss cpg_and3
 Xxs1 xs3/a xs5/b xs1/y xs7/c vdd vss cpg_and3
 Xxs2 xs3/a xs7/b xs2/y xs6/c vdd vss cpg_and3
-Xxq0 xq0/d xic/y rst_b xs7/c xs6/c vdd vss cpg_dff_pre
+Xxq0 xq0/d xic2/y rst_b xs7/c xs6/c vdd vss cpg_dff_pre
 Xxs3 xs3/a xs7/b xs3/y xs7/c vdd vss cpg_and3
-Xxq1 xs7/c xic/y rst_b xs7/b xs5/b vdd vss cpg_dff_clr
+Xxq1 xs7/c xic2/y rst_b xq2/d xq1/qb vdd vss cpg_dff_clr
 Xxs4 xs7/a xs5/b xs4/y xs6/c vdd vss cpg_and3
 Xxir ref xir/y vdd vss cpg_inv
-Xxq2 xs7/b xic/y rst_b xs7/a xs3/a vdd vss cpg_dff_clr
+Xxq2 xq2/d xic2/y rst_b xq3/d xq2/qb vdd vss cpg_dff_clr
 Xxs5 xs7/a xs5/b xs5/y xs7/c vdd vss cpg_and3
-Xxq3 xs7/a xic/y rst_b xq4/d xq3/qb vdd vss cpg_dff_clr
+Xxq3 xq3/d xic2/y rst_b xq4/d xq3/qb vdd vss cpg_dff_pre
 .ends
 
