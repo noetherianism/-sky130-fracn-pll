@@ -289,6 +289,35 @@
     },
     "lfsr_activity": null
   },
+  "tt_fixed8_15u": {
+    "name": "tt_fixed8_15u",
+    "t_end_us": 15.0,
+    "ended_locked": false,
+    "ended_gear_lo": true,
+    "t_lock_first_us": null,
+    "t_gear_lo_cont_us": 0.0,
+    "sustained_gear_lo_us": 15.0,
+    "t_settle_1p0pct_us": null,
+    "sustained_1p0pct_us": 0.0,
+    "t_settle_0p5pct_us": null,
+    "sustained_0p5pct_us": 0.0,
+    "f_mean_mhz": 368.698,
+    "f_err_pct": -8.54,
+    "vc_avg_V": 0.7624,
+    "vc_ripple_mVpp": 30.69,
+    "fft_25m_total_spur": {
+      "window_us": [
+        14.5,
+        14.98
+      ],
+      "n_ref_cycles": 12,
+      "steady_state_valid": false,
+      "vctrl_25m_pk_mv": null,
+      "spur_25m_from_vctrl_dbc": null,
+      "spur_25m_from_clk_phase_dbc": null
+    },
+    "lfsr_activity": null
+  },
   "ff_gear8_5p5u": {
     "name": "ff_gear8_5p5u",
     "t_end_us": 5.0,
