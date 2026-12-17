@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / cp_gear_20u_2p5u; use tb_cp_dem_noise_rev4_rc.spice for Rev-4]
 * ============================================================================
 * Journal Verification 6A-1: Transistor-Level Noise Characterization (.noise)
 * 1) CP Output Current Noise PSD (Gear-HI 20 uA vs Gear-LO 2.5 uA)

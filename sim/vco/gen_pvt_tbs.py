@@ -6,9 +6,9 @@ from __future__ import annotations
 import os
 
 CORNERS = [
-    ("tt_27c", "tt", 27, 1.80, True),
-    ("ss_85c", "ss", 85, 1.62, False),
-    ("ff_m40c", "ff", -40, 1.98, False),
+    ("tt_27c", "tt", 27, 1.80, 2, True),
+    ("ss_85c", "ss", 85, 1.62, 5, False),
+    ("ff_m40c", "ff", -40, 1.98, 2, False),
 ]
 
 TEMPLATE = """* PVT Sweep Testbench: {tag} (corner={corner}, T={temp}C, VDD={vdd}V)
@@ -22,8 +22,11 @@ TEMPLATE = """* PVT Sweep Testbench: {tag} (corner={corner}, T={temp}C, VDD={vdd
 Vdd   vdd   0 DC {{vdd_val}}
 Vss   vss   0 DC 0
 Vctrl vctrl 0 DC {{vctrl_val}}
+Vcb0  cb0   0 DC {cb0}
+Vcb1  cb1   0 DC {cb1}
+Vcb2  cb2   0 DC {cb2}
 
-Xdut vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Xdut vctrl cb0 cb1 cb2 clk_out i_p i_n q_p q_n vdd vss vco_diff4
 Cload clk_out 0 20f
 
 .ic v(i_p)={ic_hi:.2f} v(i_n)={ic_lo:.2f} v(q_p)={ic_mid:.2f} v(q_n)={ic_mid:.2f}
@@ -74,12 +77,15 @@ WAVE_BLOCK = """
 
 def main() -> None:
     os.makedirs("sim/vco", exist_ok=True)
-    for tag, corner, temp, vdd, dump_wave in CORNERS:
+    for tag, corner, temp, vdd, cb, dump_wave in CORNERS:
         txt = TEMPLATE.format(
             tag=tag,
             corner=corner,
             temp=temp,
             vdd=vdd,
+            cb0=vdd if (cb & 1) else 0,
+            cb1=vdd if (cb & 2) else 0,
+            cb2=vdd if (cb & 4) else 0,
             vmid=0.5 * vdd,
             ic_hi=0.95 * vdd,
             ic_lo=0.05 * vdd,

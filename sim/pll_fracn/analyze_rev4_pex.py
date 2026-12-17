@@ -179,9 +179,12 @@ def analyze_run(name, path, vdd=1.80, f_tgt=403.125, kvco_hz_v=314.5e6, has_en=T
         t_w0 = max(0.0, t_end - 0.50e-6)
         steady_state_valid = False
 
-    ed_w = [t for t in edges if t_w0 <= t <= t_w1]
+    # Compute f_mean, vc_avg, and vc_rip on the EXACT same post-+/-0.5%-settling steady-state window
+    # as the FFT whenever steady_state_valid holds!
+    t_stat0 = max(t_w0, ts05) if (steady_state_valid and not is_wideband and ts05 is not None) else t_w0
+    ed_w = [t for t in edges if t_stat0 <= t <= t_w1]
     f_mean = (len(ed_w) - 1) / (ed_w[-1] - ed_w[0]) / 1e6 if len(ed_w) > 10 else 0.0
-    vc_w = [v for t, v in zip(ts, vc) if t_w0 <= t <= t_w1]
+    vc_w = [v for t, v in zip(ts, vc) if t_stat0 <= t <= t_w1]
     vc_avg = sum(vc_w) / len(vc_w) if vc_w else 0.0
     vc_rip = (max(vc_w) - min(vc_w)) * 1e3 if vc_w else 0.0
 

@@ -17,7 +17,7 @@ import os
 os.makedirs("sim/pll_fracn/results", exist_ok=True)
 
 def make_tb(fname, title, corner, temp, vdd, cb, t_stop_us, v_ic,
-            gear_auto=1, gear_mode=0, dem_en=1, dsm_en=1, out_txt="", hop=False):
+            gear_auto=1, gear_mode=0, dem_en=1, dsm_en=1, out_txt="", hop=False, t_meas_start=None):
     b0 = vdd if (cb & 1) else 0.0
     b1 = vdd if (cb & 2) else 0.0
     b2 = vdd if (cb & 4) else 0.0
@@ -26,6 +26,7 @@ def make_tb(fname, title, corner, temp, vdd, cb, t_stop_us, v_ic,
     de = vdd if dem_en else 0.0
     ds = vdd if dsm_en else 0.0
     vth = vdd * 0.5
+    t_m0 = t_meas_start if t_meas_start is not None else (t_stop_us - 1.2)
 
     if not hop:
         k_ni = f"""Vk0 k0 0 DC 0
@@ -109,8 +110,8 @@ Cload clk_out 0 20f
   set filetype=ascii
   set wr_singlescale
   tran 150p {t_stop_us}u uic
-  meas tran iav avg i(Vavdd) from={t_stop_us-1.2:.2f}u to={t_stop_us-0.02:.2f}u
-  meas tran idv avg i(Vdvdd) from={t_stop_us-1.2:.2f}u to={t_stop_us-0.02:.2f}u
+  meas tran iav avg i(Vavdd) from={t_m0:.2f}u to={t_stop_us-0.02:.2f}u
+  meas tran idv avg i(Vdvdd) from={t_m0:.2f}u to={t_stop_us-0.02:.2f}u
   let p_ana = -iav * {vdd} * 1e3
   let p_dig = -idv * {vdd} * 1e3
   let p_tot = p_ana + p_dig
@@ -128,4 +129,4 @@ make_tb("tb_rev4_tt_gear4.spice", "TT Auto 4:1 + 15-bit LFSR-DEM", "tt", 27, 1.8
 make_tb("tb_rev4_tt_gear8.spice", "TT Auto 8:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=3, t_stop_us=5.0, v_ic=0.70, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_gear8_5p0u.txt")
 make_tb("tb_rev4_tt_hop.spice",   "TT 3-Channel Hop (375->403.125->450 MHz)", "tt", 27, 1.80, cb=3, t_stop_us=6.0, v_ic=0.80, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_hop_6p0u.txt", hop=True)
 make_tb("tb_rev4_ff_gear8.spice", "FF (-40C, 1.98V) Auto 8:1 + 15-bit LFSR-DEM", "ff", -40, 1.98, cb=3, t_stop_us=5.0, v_ic=0.78, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ff_gear8_5p5u.txt")
-make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=6, t_stop_us=5.5, v_ic=0.62, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt")
+make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=6, t_stop_us=5.5, v_ic=0.62, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt", t_meas_start=4.20)

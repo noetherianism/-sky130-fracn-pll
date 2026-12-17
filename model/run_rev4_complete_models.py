@@ -88,12 +88,12 @@ def lpf_tf(f, order=3, gear_hi=False, r_scale=1.0):
     Hr1 = (Zrest/(Zc1r1+Zrest))*Hdiv; Hr3 = Zc3/(Zp1+r3+Zc3)
     return Ztr, 4.0*K_BOLTZ*TEMP*(R1*abs(Hr1)**2 + r3*abs(Hr3)**2)
 
-def find_bw_pm(icp, kvco, order=3, gear_hi=False, r_scale=1.0):
+def find_bw_pm(icp, kvco, order=3, gear_hi=False, r_scale=1.0, n_div=N_DIV):
     prev = None
     for i in range(3001):
         f = 10.0 ** (4.0 + 3.0 * i / 3000.0)
         Ztr, _ = lpf_tf(f, order, gear_hi, r_scale)
-        G = (icp * Ztr * kvco) / (1j * 2.0 * math.pi * f * N_DIV)
+        G = (icp * Ztr * kvco) / (1j * 2.0 * math.pi * f * n_div)
         m = abs(G)
         if prev is not None and prev >= 1.0 >= m:
             return f, 180.0 + math.degrees(cmath.phase(G))
@@ -101,7 +101,7 @@ def find_bw_pm(icp, kvco, order=3, gear_hi=False, r_scale=1.0):
     return 0.0, 0.0
 
 def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=FC_VCO_NOM,
-            f_hi=40e6, r_scale=1.0, p_mw=P_PLL_EST_MW):
+            f_hi=40e6, r_scale=1.0, p_mw=P_PLL_EST_MW, n_div=N_DIV, f0_hz=F0):
     npts = 600
     freqs = [10.0**(4.0 + (math.log10(f_hi)-4.0)*i/(npts-1)) for i in range(npts)]
     duty = 0.048 if dsm_en else 0.013
@@ -109,8 +109,8 @@ def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=FC_VCO_NOM,
     Lv, Lc, Ll, Ld, Lt = [], [], [], [], []
     for f in freqs:
         Ztr, Sv = lpf_tf(f, order, gear_hi, r_scale)
-        G = (icp * Ztr * kvco) / (1j * 2.0 * math.pi * f * N_DIV)
-        Hcl = (N_DIV * G) / (1.0 + G); Hhp = 1.0 / (1.0 + G)
+        G = (icp * Ztr * kvco) / (1j * 2.0 * math.pi * f * n_div)
+        Hcl = (n_div * G) / (1.0 + G); Hhp = 1.0 / (1.0 + G)
         # Note: ngspice onoise_spectrum is A/sqrt(Hz) (confirmed!), so S_i = in_cp^2 * duty
         if gear_hi:
             in_cp = interp_log(cp_hi_raw, f)
@@ -125,15 +125,15 @@ def eval_pn(icp, kvco, order=3, gear_hi=False, dsm_en=True, fc_vco=FC_VCO_NOM,
         if dsm_en:
             # Rev-4 EXACT laid-out DSM (+3 carry-alignment DFFs): ideal 3rd-order -(1 - z^-1)^3 E3(z)!
             s2 = (2.0 * abs(math.sin(math.pi * f / FREF))) ** 2
-            Ldsm = ((2.0*math.pi)**2 / (12.0 * FREF)) * (s2 * s2) * (abs(Hcl / N_DIV)**2)
+            Ldsm = ((2.0*math.pi)**2 / (12.0 * FREF)) * (s2 * s2) * (abs(Hcl / n_div)**2)
         else:
             Ldsm = 1e-30
         Lv.append(Lvco); Lc.append(Lcp); Ll.append(Llpf); Ld.append(Ldsm)
         Lt.append(Lvco + Lcp + Llpf + Ldsm)
     def integ(arr):
         s = sum(0.5*(arr[i]+arr[i+1])*(freqs[i+1]-freqs[i]) for i in range(len(freqs)-1))
-        return math.sqrt(2.0 * s) / (2.0 * math.pi * F0) * 1e12
-    fbw, pm = find_bw_pm(icp, kvco, order, gear_hi, r_scale)
+        return math.sqrt(2.0 * s) / (2.0 * math.pi * f0_hz) * 1e12
+    fbw, pm = find_bw_pm(icp, kvco, order, gear_hi, r_scale, n_div=n_div)
     jtot = integ(Lt)
     fom_j = 10.0 * math.log10((jtot * 1e-12)**2 * p_mw)
     return {
@@ -153,7 +153,7 @@ print("=== 1. Rev-4 Hybrid Phase Noise, Stability & Jitter (TT / FF / SS) ===", 
 pn_tt_hi  = eval_pn(ICP_HI_TT, KVCO_TT, order=2, gear_hi=True,  dsm_en=True,  p_mw=P_TT_HI_MW)
 pn_tt_4   = eval_pn(ICP_4_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=True,  p_mw=P_TT_4_MW)
 pn_tt_8   = eval_pn(ICP_8_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=True,  p_mw=P_TT_8_MW)
-pn_tt_int = eval_pn(ICP_4_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=False, p_mw=P_TT_INT_MW)
+pn_tt_int = eval_pn(ICP_4_TT,  KVCO_TT, order=3, gear_hi=False, dsm_en=False, p_mw=P_TT_INT_MW, n_div=16.0, f0_hz=400.0e6)
 
 # PVT corners (FF: I_CP ~ 1.09x, R ~ 0.90x; SS: I_CP ~ 0.87x, R ~ 1.12x)
 pn_ff_4   = eval_pn(ICP_4_TT*1.09, KVCO_FF, order=3, gear_hi=False, dsm_en=True, r_scale=0.90, p_mw=P_FF_8_MW)

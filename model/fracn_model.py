@@ -227,16 +227,17 @@ def verify_mmd_with_mash() -> list[int]:
             n_seq.append(n_cur)
         prev_fb = fb
 
-    # Verify exact periodic 512-cycle average AND cycle-for-cycle match (1-cycle pipeline alignment)
+    # Verify exact periodic 512-cycle average AND cycle-for-cycle match (registered-modulus MMD)
     avg_dsm = sum(n_seq[16 : 16 + 512]) / 512.0
     avg_mmd = sum(meas_periods[16 : 16 + 512]) / 512.0
-    exact_matches = sum(1 for k in range(16, 16 + 512) if meas_periods[k] == n_seq[k + 1])
+    exact_matches = sum(1 for k in range(16, 16 + 512) if meas_periods[k] == n_seq[k])
+    match_pct = 100.0 * exact_matches / 512.0
     f_out_mhz = 25.0 * avg_mmd
     print(f"  MASH 1-1-1 512-cycle mean N    = {avg_dsm:.6f} (exact target = 16.125000)")
     print(f"  Dynamic MMD 512-cycle mean N   = {avg_mmd:.6f} -> Fout = {f_out_mhz:.4f} MHz")
-    print(f"  Cycle-for-cycle exact match    = {exact_matches}/512 cycles (100.0%!)")
+    print(f"  Cycle-for-cycle exact match    = {exact_matches}/512 cycles ({match_pct:.1f}%)")
     print(f"  Dynamic N range observed       = [{min(meas_periods[16:528])} .. {max(meas_periods[16:528])}] (all inside [8..31]!)")
-    print(f"  First 14 N_out[4:0] (shifted)  = {n_seq[1:15]}")
+    print(f"  First 14 N_out[4:0]            = {n_seq[0:14]}")
     print(f"  First 14 MMD measured periods  = {meas_periods[0:14]}")
     assert abs(avg_dsm - 16.125) < 1e-6, "MASH 512-cycle average mismatch!"
     assert abs(avg_mmd - 16.125) < 1e-6, "Dynamic MMD 512-cycle average mismatch!"
