@@ -480,7 +480,7 @@ for K in CHANNELS:
 # Compute exact Hann w2sum
 w2sum = sum((0.5 * (1.0 - math.cos(2.0 * math.pi * n / N_FFT)))**2 for n in range(N_FFT))
 
-# 2A. 200-Chip x 6-Channel Isolated CP-Mismatch Sweep (per-channel exact N_K, f0_K, H_cl,K!)
+# 2A. 200-Chip x 6-Channel Isolated CP-Mismatch Sweep WITH actual +3.035% TT R+C systematic UP/DN offset
 MODES = [(0, "static"), (1, "barrel"), (2, "lfsr5"), (3, "lfsr15")]
 chips = mc_rev4["chips"]
 i_nom_uA = mc_rev4["i_slice_nom_uA"]
@@ -496,8 +496,8 @@ for K in CHANNELS:
     tf = ch_tf[K]
     ch_d = {mname: {"in": [], "sub": []} for _, mname in MODES}
     for ch in chips:
-        iu_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["iup_uA"]])
-        id_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["idn_uA"]])
+        iu_c = (ctypes.c_double * 8)(*[x * (1.0 + 0.5*SYS_MIS_TT) * 1e-6 for x in ch["iup_uA"]])
+        id_c = (ctypes.c_double * 8)(*[x * (1.0 - 0.5*SYS_MIS_TT) * 1e-6 for x in ch["idn_uA"]])
         for mid, mname in MODES:
             p_in = ctypes.c_double(); p_sub = ctypes.c_double(); f_sub = ctypes.c_double()
             lib.eval_iso_chip(K, N_FFT, mid, tf["f0_k"], FREF, TRST, i_nom_uA*1e-6, iu_c, id_c, tf["hcl_mag"], tf["fbw_k"],
@@ -533,16 +533,16 @@ for k in [str(c) for c in CHANNELS] + ["pooled"]:
     d = iso_summary[k]
     print(f"  K={k:6s} | IN-BAND med/p95: stat={d['static']['in_med']}/{d['static']['in_p95']}, bar={d['barrel']['in_med']}/{d['barrel']['in_p95']}, 5b={d['lfsr5']['in_med']}/{d['lfsr5']['in_p95']}, 15b={d['lfsr15']['in_med']}/{d['lfsr15']['in_p95']} (15b win={d['win15_vs_static_in_pct']}%) | FULL-BAND med/p95: stat={d['static']['sub_med']}/{d['static']['sub_p95']}, 5b={d['lfsr5']['sub_med']}/{d['lfsr5']['sub_p95']}, 15b={d['lfsr15']['sub_med']}/{d['lfsr15']['sub_p95']}", flush=True)
 
-# 2B. 2,400 Paired Full-PLL Closed-Loop A/B Runs (200 BSIM4 chips x 6 channels x 2 noise seeds, exact N_K/f0_K)
-print("\n=== 2B. 2,400 Paired Full-PLL Closed-Loop A/B Validation (Static Slice-1 vs Rev-4 15-Bit LFSR) ===", flush=True)
+# 2B. PRIMARY 2,400 Paired Full-PLL Closed-Loop A/B Runs WITH actual +3.035% TT R+C systematic UP/DN offset
+print(f"\n=== 2B. PRIMARY 2,400 Paired Full-PLL A/B (+{SYS_MIS_TT*100:.2f}% TT R+C Systematic Offset, Static Slice-1 vs 15-Bit LFSR) ===", flush=True)
 ab_res = {}
 for seed_idx, nseed in enumerate([20261, 20262]):
     rng = random.Random(nseed)
-    # Unit-normal complex random bins scaled per-channel by exact sqrt(0.25 * sphi_bg_K * FREF * w2sum)
     u_re = [rng.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
     u_im = [rng.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
     seed_d = {}
     pool_s_in, pool_d_in, pool_s_sub, pool_d_sub = [], [], [], []
+    pool_js, pool_jd = [], []
     for K in CHANNELS:
         tf = ch_tf[K]
         n_re = (ctypes.c_double * (N_FFT // 2))()
@@ -553,8 +553,8 @@ for seed_idx, nseed in enumerate([20261, 20262]):
             n_im[b] = u_im[b] * sig
         si, di, ss, ds, js, jd, isi, idi = [], [], [], [], [], [], [], []
         for ch in chips:
-            iu_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["iup_uA"]])
-            id_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["idn_uA"]])
+            iu_c = (ctypes.c_double * 8)(*[x * (1.0 + 0.5*SYS_MIS_TT) * 1e-6 for x in ch["iup_uA"]])
+            id_c = (ctypes.c_double * 8)(*[x * (1.0 - 0.5*SYS_MIS_TT) * 1e-6 for x in ch["idn_uA"]])
             st_arr = (ctypes.c_double * 8)()
             lib.eval_full_pll_ab(K, N_FFT, tf["f0_k"], FREF, TRST, i_nom_uA*1e-6, tf["n_k"],
                                  iu_c, id_c, tf["hcl_re"], tf["hcl_im"], n_re, n_im, tf["fbw_k"], st_arr)
@@ -563,6 +563,7 @@ for seed_idx, nseed in enumerate([20261, 20262]):
             isi.append(st_arr[6]); idi.append(st_arr[7])
             pool_s_in.append(st_arr[0]); pool_d_in.append(st_arr[3])
             pool_s_sub.append(st_arr[1]); pool_d_sub.append(st_arr[4])
+            pool_js.append(st_arr[2]); pool_jd.append(st_arr[5])
         seed_d[str(K)] = {
             "in_p95_static": round(pct(si, 95), 2), "in_p95_dem15": round(pct(di, 95), 2),
             "in_p95_gain_db": round(pct(si, 95) - pct(di, 95), 2),
@@ -571,6 +572,7 @@ for seed_idx, nseed in enumerate([20261, 20262]):
             "sub_p95_gain_db": round(pct(ss, 95) - pct(ds, 95), 2),
             "sub_med_static": round(pct(ss, 50), 2), "sub_med_dem15": round(pct(ds, 50), 2),
             "jit_p95_static_ps": round(pct(js, 95), 2), "jit_p95_dem15_ps": round(pct(jd, 95), 2),
+            "jit_med_static_ps": round(pct(js, 50), 2), "jit_med_dem15_ps": round(pct(jd, 50), 2),
             "win_in_pct": round(sum(a < b for a, b in zip(di, si)) / len(chips) * 100.0, 1),
             "win_sub_pct": round(sum(a < b for a, b in zip(ds, ss)) / len(chips) * 100.0, 1),
         }
@@ -581,6 +583,7 @@ for seed_idx, nseed in enumerate([20261, 20262]):
         "sub_p95_static": round(pct(pool_s_sub, 95), 2), "sub_p95_dem15": round(pct(pool_d_sub, 95), 2),
         "sub_p95_gain_db": round(pct(pool_s_sub, 95) - pct(pool_d_sub, 95), 2),
         "sub_med_static": round(pct(pool_s_sub, 50), 2), "sub_med_dem15": round(pct(pool_d_sub, 50), 2),
+        "jit_p95_static_ps": round(pct(pool_js, 95), 2), "jit_p95_dem15_ps": round(pct(pool_jd, 95), 2),
         "win_in_pct": round(sum(a < b for a, b in zip(pool_d_in, pool_s_in)) / len(pool_s_in) * 100.0, 1),
         "win_sub_pct": round(sum(a < b for a, b in zip(pool_d_sub, pool_s_sub)) / len(pool_s_sub) * 100.0, 1),
     }
@@ -588,14 +591,14 @@ for seed_idx, nseed in enumerate([20261, 20262]):
 
 for k in [str(c) for c in CHANNELS] + ["pooled"]:
     s1 = ab_res["seed_1"][k]; s2 = ab_res["seed_2"][k]
-    print(f"  K={k:6s} | FULL-PLL IN-BAND p95: {s1['in_p95_static']}->{s1['in_p95_dem15']} ({s1['in_p95_gain_db']:+.2f} / {s2['in_p95_gain_db']:+.2f} dB, win={s1['win_in_pct']}%) | FULL-BAND p95: {s1['sub_p95_static']}->{s1['sub_p95_dem15']} ({s1['sub_p95_gain_db']:+.2f} / {s2['sub_p95_gain_db']:+.2f} dB, win={s1['win_sub_pct']}%)", flush=True)
+    print(f"  K={k:6s} | IN med {s1['in_med_static']}->{s1['in_med_dem15']}, p95 {s1['in_p95_static']}->{s1['in_p95_dem15']} ({s1['in_p95_gain_db']:+.2f}/{s2['in_p95_gain_db']:+.2f} dB, w={s1['win_in_pct']}%) | FULL med {s1['sub_med_static']}->{s1['sub_med_dem15']}, p95 {s1['sub_p95_static']}->{s1['sub_p95_dem15']} ({s1['sub_p95_gain_db']:+.2f}/{s2['sub_p95_gain_db']:+.2f} dB, w={s1['win_sub_pct']}%) | jit95 {s1['jit_p95_static_ps']}->{s1['jit_p95_dem15_ps']} ps", flush=True)
 
-# 2B-sys. Systematic-Offset Sensitivity Check (+3.035% TT R+C common-mode UP/DN offset applied to all 8 slices, seed 1)
-print(f"\n=== 2B-sys. Full-PLL A/B Sensitivity WITH +{SYS_MIS_TT*100:.2f}% Common-Mode Systematic UP/DN Offset (Seed 1) ===", flush=True)
-ab_sys_res = {}
-rng_sys = random.Random(20261)
-u_re_s = [rng_sys.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
-u_im_s = [rng_sys.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
+# 2B-zero. Zero-Systematic-Offset Sensitivity Check (pure Pelgrom random mismatch, seed 1)
+print("\n=== 2B-zero. Full-PLL A/B Sensitivity WITHOUT Systematic Offset (Pure Pelgrom Random Mismatch, Seed 1) ===", flush=True)
+ab_zero_res = {}
+rng_z = random.Random(20261)
+u_re_s = [rng_z.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
+u_im_s = [rng_z.gauss(0.0, 1.0) for _ in range(N_FFT // 2)]
 ps_in_s, pd_in_s, ps_sub_s, pd_sub_s = [], [], [], []
 for K in CHANNELS:
     tf = ch_tf[K]
@@ -604,33 +607,25 @@ for K in CHANNELS:
     for b in range(1, N_FFT // 2):
         sig = math.sqrt(0.25 * tf["sphi_bg"][b] * FREF * w2sum)
         n_re[b] = u_re_s[b] * sig; n_im[b] = u_im_s[b] * sig
-    si, di, ss, ds, js, jd = [], [], [], [], [], []
+    si, di, ss, ds = [], [], [], []
     for ch in chips:
-        iu_c = (ctypes.c_double * 8)(*[x * (1.0 + 0.5*SYS_MIS_TT) * 1e-6 for x in ch["iup_uA"]])
-        id_c = (ctypes.c_double * 8)(*[x * (1.0 - 0.5*SYS_MIS_TT) * 1e-6 for x in ch["idn_uA"]])
+        iu_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["iup_uA"]])
+        id_c = (ctypes.c_double * 8)(*[x * 1e-6 for x in ch["idn_uA"]])
         st_arr = (ctypes.c_double * 8)()
         lib.eval_full_pll_ab(K, N_FFT, tf["f0_k"], FREF, TRST, i_nom_uA*1e-6, tf["n_k"],
                              iu_c, id_c, tf["hcl_re"], tf["hcl_im"], n_re, n_im, tf["fbw_k"], st_arr)
-        si.append(st_arr[0]); ss.append(st_arr[1]); js.append(st_arr[2])
-        di.append(st_arr[3]); ds.append(st_arr[4]); jd.append(st_arr[5])
+        si.append(st_arr[0]); ss.append(st_arr[1]); di.append(st_arr[3]); ds.append(st_arr[4])
         ps_in_s.append(st_arr[0]); pd_in_s.append(st_arr[3])
         ps_sub_s.append(st_arr[1]); pd_sub_s.append(st_arr[4])
-    ab_sys_res[str(K)] = {
-        "in_p95_static": round(pct(si, 95), 2), "in_p95_dem15": round(pct(di, 95), 2),
+    ab_zero_res[str(K)] = {
         "in_p95_gain_db": round(pct(si, 95) - pct(di, 95), 2),
-        "sub_p95_static": round(pct(ss, 95), 2), "sub_p95_dem15": round(pct(ds, 95), 2),
         "sub_p95_gain_db": round(pct(ss, 95) - pct(ds, 95), 2),
-        "jit_p95_static_ps": round(pct(js, 95), 2), "jit_p95_dem15_ps": round(pct(jd, 95), 2),
     }
-ab_sys_res["pooled"] = {
-    "in_p95_static": round(pct(ps_in_s, 95), 2), "in_p95_dem15": round(pct(pd_in_s, 95), 2),
+ab_zero_res["pooled"] = {
     "in_p95_gain_db": round(pct(ps_in_s, 95) - pct(pd_in_s, 95), 2),
-    "sub_p95_static": round(pct(ps_sub_s, 95), 2), "sub_p95_dem15": round(pct(pd_sub_s, 95), 2),
     "sub_p95_gain_db": round(pct(ps_sub_s, 95) - pct(pd_sub_s, 95), 2),
 }
-for k in [str(c) for c in CHANNELS] + ["pooled"]:
-    d = ab_sys_res[k]
-    print(f"  K={k:6s} (+3.04% sys) | IN-BAND p95: {d['in_p95_static']}->{d['in_p95_dem15']} ({d['in_p95_gain_db']:+.2f} dB) | FULL-BAND p95: {d['sub_p95_static']}->{d['sub_p95_dem15']} ({d['sub_p95_gain_db']:+.2f} dB)", flush=True)
+print(f"  Zero-sys pooled: IN-BAND p95 gain = {ab_zero_res['pooled']['in_p95_gain_db']:+.2f} dB, FULL-BAND p95 gain = {ab_zero_res['pooled']['sub_p95_gain_db']:+.2f} dB", flush=True)
 
 # 2C. FFT Length Convergence (32k, 65k, 131k, 262k) on chip #0 at K=32/256
 print("\n=== 2C. FFT Length Convergence (32k..262k) on Chip #0 (K=32/256) ===", flush=True)
@@ -670,7 +665,7 @@ final = {
     },
     "isolated_200x6": iso_summary,
     "full_pll_ab_2400": ab_res,
-    "full_pll_ab_with_sys_offset_seed1": ab_sys_res,
+    "full_pll_ab_zero_sys_seed1": ab_zero_res,
     "fft_convergence": conv_res,
 }
 json.dump(final, open(OUT_JSON, "w"), indent=2)
