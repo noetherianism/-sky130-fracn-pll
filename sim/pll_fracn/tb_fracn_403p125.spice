@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Pre-Layout Closed-Loop Fractional-N Testbench: 403.125 MHz (N = 16 + 32/256)
 * Full 100% Transistor-Level Sky130 PLL + MMD + 8-Bit MASH 1-1-1 DSM (~1,900 FETs)

@@ -10,7 +10,10 @@ Vdd   vdd   0 DC {vdd_val}
 Vss   vss   0 DC 0
 Vctrl vctrl 0 DC {vctrl_val}
 
-Xdut vctrl clk_out i_p i_n q_p q_n vdd vss vco_diff4
+Vcb0 cb0 0 DC 0
+Vcb1 cb1 0 DC 1.8
+Vcb2 cb2 0 DC 0
+Xdut vctrl cb0 cb1 cb2 clk_out i_p i_n q_p q_n vdd vss vco_diff4
 Cload clk_out 0 20f
 
 .ic v(i_p)=1.7 v(i_n)=1.0 v(q_p)=1.4 v(q_n)=1.4

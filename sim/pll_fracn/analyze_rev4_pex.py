@@ -149,21 +149,35 @@ def analyze_run(name, path, vdd=1.80, f_tgt=403.125, kvco_hz_v=314.5e6, has_en=T
     ts1, su1 = find_settle(1.0)
     ts05, su05 = find_settle(0.5)
 
-    # Strict steady-state window: MUST stay strictly inside continuous Gear-LO (or final 1.0 us for wideband baseline)
-    # Never contaminate steady-state f_mean, vctrl_ripple, or 25-MHz FFT spur with Gear-HI acquisition transients!
+    # Strict steady-state validation:
+    # MUST end locked AND achieve sustained frequency settling (+/-1% and +/-0.5%),
+    # AND for gear-shifted modes stay strictly inside continuous Gear-LO (>= 1.24 us)
+    # with at least 20 reference cycles AFTER +/-0.5% frequency settling!
+    # Unsettled runs (e.g., fixed-narrow 8:1 at 331 MHz, or wideband still slewing at 412 MHz)
+    # MUST be marked steady_state_valid=False with spur=None!
     is_wideband = ("base" in name)
+    ended_locked = bool(lk[-1] >= vth)
     steady_state_valid = False
+    t_w1 = t_end - 0.02e-6
     if is_wideband:
-        t_w0 = max(t_end - 1.00e-6, 1.80e-6)
-        t_w1 = t_end - 0.02e-6
-        steady_state_valid = (t_w1 - t_w0 >= 0.80e-6)
-    elif t_lo_cont is not None and sust_lo >= 0.20e-6:
+        # Wideband requires sustained +/-1% settling for >= 0.80 us to claim steady-state FFT
+        if ended_locked and ts1 is not None and su1 >= 0.80e-6:
+            t_w0 = ts1
+            steady_state_valid = True
+        else:
+            t_w0 = max(t_end - 1.00e-6, 1.80e-6)
+            steady_state_valid = False
+    elif ended_locked and t_lo_cont is not None and sust_lo >= 0.20e-6:
         t_w0 = t_lo_cont + 0.04e-6
-        t_w1 = t_end - 0.02e-6
-        steady_state_valid = (sust_lo >= 1.24e-6)
+        # Require continuous Gear-LO >= 1.24 us AND both +/-1% and +/-0.5% frequency settling
+        if sust_lo >= 1.24e-6 and ts1 is not None and ts05 is not None:
+            t_settle_win0 = max(t_w0, ts05)
+            steady_state_valid = ((t_w1 - t_settle_win0) >= 0.80e-6)
+        else:
+            steady_state_valid = False
     else:
         t_w0 = max(0.0, t_end - 0.50e-6)
-        t_w1 = t_end - 0.02e-6
+        steady_state_valid = False
 
     ed_w = [t for t in edges if t_w0 <= t <= t_w1]
     f_mean = (len(ed_w) - 1) / (ed_w[-1] - ed_w[0]) / 1e6 if len(ed_w) > 10 else 0.0
@@ -171,15 +185,27 @@ def analyze_run(name, path, vdd=1.80, f_tgt=403.125, kvco_hz_v=314.5e6, has_en=T
     vc_avg = sum(vc_w) / len(vc_w) if vc_w else 0.0
     vc_rip = (max(vc_w) - min(vc_w)) * 1e3 if vc_w else 0.0
 
-    # Direct 25-MHz Total Reference Spur FFT ONLY over clean steady-state integer reference cycles!
-    n_cyc_avail = int((t_w1 - t_w0) * FREF)
-    if steady_state_valid and n_cyc_avail >= 20:
-        n_cyc_fft = min(48, n_cyc_avail)
+    # Direct 25-MHz Total Reference Spur FFT:
+    # Primary metric = strictly POST-+/-0.5%-settling steady-state window (zero transient leakage!)
+    # Secondary metric (gear_lo_full) = full continuous Gear-LO window for window-sensitivity transparency
+    n_cyc_lo = int((t_w1 - t_w0) * FREF)
+    if steady_state_valid:
+        t_post0 = max(t_w0, ts05) if (not is_wideband and ts05 is not None) else t_w0
+        n_cyc_post = int((t_w1 - t_post0) * FREF)
+        n_cyc_fft = min(48, n_cyc_post)
         fft_25m = measure_25m_spur_pex(ts, vc, edges, t_w1 - n_cyc_fft / FREF, n_cyc_fft, kvco_hz_v)
+        fft_25m["steady_state_valid"] = True
+        fft_25m["criterion"] = "post_0p5pct_settling" if not is_wideband else "post_1p0pct_settling"
+        if not is_wideband and n_cyc_lo > n_cyc_post:
+            n_full = min(48, n_cyc_lo)
+            fft_full = measure_25m_spur_pex(ts, vc, edges, t_w1 - n_full / FREF, n_full, kvco_hz_v)
+            fft_25m["gear_lo_full_window_us"] = fft_full["window_us"]
+            fft_25m["gear_lo_full_vctrl_dbc"] = fft_full["spur_25m_from_vctrl_dbc"]
+            fft_25m["gear_lo_full_clk_dbc"]   = fft_full["spur_25m_from_clk_phase_dbc"]
     else:
         fft_25m = {
             "window_us": [round(t_w0*1e6, 3), round(t_w1*1e6, 3)],
-            "n_ref_cycles": n_cyc_avail,
+            "n_ref_cycles": n_cyc_lo,
             "steady_state_valid": False,
             "vctrl_25m_pk_mv": None,
             "spur_25m_from_vctrl_dbc": None,

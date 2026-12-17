@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Post-Layout PEX Closed-Loop Verification #2 (A/B Baseline Comparison):
 * Fractional-N 403.125 MHz WITHOUT Gear-Shifting (gear_auto=0 -> 20 uA 2nd-order)

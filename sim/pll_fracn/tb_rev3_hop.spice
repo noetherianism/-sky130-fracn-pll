@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Rev-3 Full-Chip C+CC PEX Closed-Loop #6: 3-Channel Dynamic Hopping (375->400->450 MHz)
 * 2.0 us/slot (6.0 us total) starting at 0.70 V (~375 MHz) so ALL 3 channels settle cleanly!

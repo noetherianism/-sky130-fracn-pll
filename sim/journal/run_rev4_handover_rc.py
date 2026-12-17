@@ -71,6 +71,9 @@ Xlpf  vcp vctrl gear_hi gear_hib vdd vss lpf_gear_3rd
     drift_uv = abs(r189[2] - r170[2]) * 1e6
     pk_vcp, pk_vc, res_vc = [], [], []
     slices_seen = set()
+    # Record reset slice state right before first LFSR edge (t = 180 ns) plus 32 consecutive LFSR steps
+    r_rst = min(rows, key=lambda x: abs(x[0] - 180e-9))
+    hw_seq = [[b for b in range(8) if r_rst[3+b] > 0.9]]
     for k in range(32):
         t_ev = 190e-9 + k * 40e-9
         r_pre = min(rows, key=lambda x: abs(x[0] - (t_ev - 1e-9)))
@@ -80,8 +83,10 @@ Xlpf  vcp vctrl gear_hi gear_hib vdd vss lpf_gear_3rd
         pk_vcp.append(max(abs(r[1] - vcp0) for r in win) * 1e6)
         pk_vc.append(max(abs(r[2] - vc0) for r in win) * 1e6)
         res_vc.append(abs(win[-1][2] - vc0) * 1e6)
-        for b in range(8):
-            if win[-1][3+b] > 0.9: slices_seen.add(b)
+        act_k = [b for b in range(8) if win[-1][3+b] > 0.9]
+        hw_seq.append(act_k)
+        for b in act_k:
+            slices_seen.add(b)
     res[mode_name] = {
         "n_steps": len(pk_vc),
         "pre_drift_uv": round(drift_uv, 2),
@@ -90,6 +95,7 @@ Xlpf  vcp vctrl gear_hi gear_hib vdd vss lpf_gear_3rd
         "max_vctrl_glitch_uv": round(max(pk_vc), 2),
         "max_vctrl_residual_uv": round(max(res_vc), 2),
         "median_vctrl_residual_uv": round(sorted(res_vc)[len(res_vc)//2], 2),
+        "hw_reset_and_32_steps": hw_seq,
     }
     print(f"HANDOVER_RC [{mode_name}] ({len(pk_vc)} steps, pre_drift={drift_uv:.1f} uV, slices={sorted(slices_seen)}): max_vcp={max(pk_vcp):.1f} uV, max_vctrl={max(pk_vc):.1f} uV, max_resid={max(res_vc):.1f} uV (med={sorted(res_vc)[len(res_vc)//2]:.1f} uV)", flush=True)
 

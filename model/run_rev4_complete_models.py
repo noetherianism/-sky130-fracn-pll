@@ -39,10 +39,12 @@ ICP_8_TT  =  2.361e-6 # avg(2.397, 2.325) uA
 SYS_MIS_TT = 0.0305   # +3.05% systematic UP/DN mismatch @ 0.913V TT
 
 # Exact measured Rev-4 full-chip PEX steady-state powers (TT cb=3, FF cb=3, SS cb=6):
+# Note: in dsm_mash111_8b.spice, dsm_en gates only the output MUX (clock/accumulators stay active),
+# so Int-N uses measured 4:1 macro power (4.887 mW) without assuming unimplemented DSM clock-gating.
 P_TT_HI_MW  = 4.851
 P_TT_4_MW   = 4.887
 P_TT_8_MW   = 4.869
-P_TT_INT_MW = 4.509  # 4.869 - 0.360 mW (dsm_mash111_8b R+C power gated off)
+P_TT_INT_MW = P_TT_4_MW
 P_FF_8_MW   = 6.165
 P_SS_8_MW   = 3.960
 P_PLL_EST_MW = P_TT_8_MW

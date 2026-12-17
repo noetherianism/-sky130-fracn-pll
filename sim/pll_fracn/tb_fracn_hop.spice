@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Pre-Layout Closed-Loop Channel Hopping Testbench: 375 -> 400 -> 450 MHz
 * N = 15 (01111) [0..4us] -> N = 16 (10000) [4..8us] -> N = 18 (10010) [8..12us]

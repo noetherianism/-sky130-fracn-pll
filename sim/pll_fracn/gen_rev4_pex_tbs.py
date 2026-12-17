@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
 Generate all Rev-4 Full-Chip PEX Closed-Loop Transient Testbenches
-(layout/pll_fracn/pll_fracn_top_pex_sim.spice — 3,844 FETs, 5,209 caps):
-  1. tb_rev4_tt_base.spice   : TT wideband 2nd-order (cb=2, 3.0 us)
-  2. tb_rev4_tt_gear4.spice  : TT auto 4:1 + 15-bit LFSR-DEM (cb=2, 4.5 us)
-  3. tb_rev4_tt_gear8.spice  : TT auto 8:1 + 15-bit LFSR-DEM (cb=2, 5.0 us -> FFT 25MHz spur!)
-  4. tb_rev4_tt_fixed8.spice : TT fixed-narrow 8:1 (cb=2, 4.5 us)
-  5. tb_rev4_tt_hop.spice    : TT 3-channel hop 375->403.125->450 MHz (cb=2, 6.0 us)
-  6. tb_rev4_ff_gear8.spice  : FF (-40C, 1.98V) auto 8:1 + 15-bit LFSR-DEM (cb=2, 5.5 us)
-  7. tb_rev4_ss_gear8.spice  : SS (+85C, 1.62V) auto 8:1 + 15-bit LFSR-DEM (cb=5, 6.0 us)
+(layout/pll_fracn/pll_fracn_top_pex_sim.spice — 3,844 FETs, 5,837 net caps):
+  1. tb_rev4_tt_base.spice   : TT wideband 2nd-order (cb=3, 3.0 us)
+  2. tb_rev4_tt_gear4.spice  : TT auto 4:1 + 15-bit LFSR-DEM (cb=3, 4.5 us)
+  3. tb_rev4_tt_gear8.spice  : TT auto 8:1 + 15-bit LFSR-DEM (cb=3, 5.0 us -> FFT 25MHz spur!)
+  4. tb_rev4_tt_fixed8.spice : TT contention-free fixed-narrow 8:1 (cb=3, 4.5 us; generated via gen_fixedlo_pex.py)
+  5. tb_rev4_tt_hop.spice    : TT 3-channel hop 375->403.125->450 MHz (cb=3, 6.0 us)
+  6. tb_rev4_ff_gear8.spice  : FF (-40C, 1.98V) auto 8:1 + 15-bit LFSR-DEM (cb=3, 5.0 us)
+  7. tb_rev4_ss_gear8.spice  : SS (+85C, 1.62V) auto 8:1 + 15-bit LFSR-DEM (cb=6, 5.5 us)
+Note: Top-level C+CC PEX omits rail resistance vs. block extresist R+C, shifting optimal
+coarse code by +1 step (cb=3 in TT/FF, cb=6 in SS) to lock 403.125 MHz near Vctrl=0.87-0.92V.
 """
 import os
 
@@ -66,7 +68,7 @@ Vni4 ni4 0 PWL(0 0 2.199u 0 2.201u {vdd})"""
 .include "layout/pll_fracn/pll_fracn_top_pex_sim.spice"
 
 .temp {temp}
-.options reltol=5e-3 vntol=5e-5 abstol=1e-11
+.options reltol=5e-3 vntol=5e-5 abstol=1e-11 method=gear
 
 Vavdd avdd 0 DC {vdd}
 Vdvdd dvdd 0 DC {vdd}
@@ -121,9 +123,9 @@ Cload clk_out 0 20f
     open(f"sim/pll_fracn/{fname}", "w").write(txt)
     print(f"Wrote sim/pll_fracn/{fname}")
 
-make_tb("tb_rev4_tt_base.spice",  "TT Wideband 2nd-Order", "tt", 27, 1.80, cb=2, t_stop_us=3.0, v_ic=0.65, gear_auto=0, gear_mode=0, dem_en=0, out_txt="rev4_pex_tt_base_3u.txt")
-make_tb("tb_rev4_tt_gear4.spice", "TT Auto 4:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=2, t_stop_us=4.5, v_ic=0.65, gear_auto=1, gear_mode=1, dem_en=1, out_txt="rev4_pex_tt_gear4_4p5u.txt")
-make_tb("tb_rev4_tt_gear8.spice", "TT Auto 8:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=2, t_stop_us=5.0, v_ic=0.65, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_gear8_5p0u.txt")
-make_tb("tb_rev4_tt_hop.spice",   "TT 3-Channel Hop (375->403.125->450 MHz)", "tt", 27, 1.80, cb=2, t_stop_us=6.0, v_ic=0.80, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_hop_6p0u.txt", hop=True)
-make_tb("tb_rev4_ff_gear8.spice", "FF (-40C, 1.98V) Auto 8:1 + 15-bit LFSR-DEM", "ff", -40, 1.98, cb=2, t_stop_us=5.5, v_ic=0.70, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ff_gear8_5p5u.txt")
-make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=5, t_stop_us=6.0, v_ic=0.60, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt")
+make_tb("tb_rev4_tt_base.spice",  "TT Wideband 2nd-Order", "tt", 27, 1.80, cb=3, t_stop_us=3.0, v_ic=0.70, gear_auto=0, gear_mode=0, dem_en=0, out_txt="rev4_pex_tt_base_3u.txt")
+make_tb("tb_rev4_tt_gear4.spice", "TT Auto 4:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=3, t_stop_us=4.5, v_ic=0.70, gear_auto=1, gear_mode=1, dem_en=1, out_txt="rev4_pex_tt_gear4_4p5u.txt")
+make_tb("tb_rev4_tt_gear8.spice", "TT Auto 8:1 + 15-bit LFSR-DEM", "tt", 27, 1.80, cb=3, t_stop_us=5.0, v_ic=0.70, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_gear8_5p0u.txt")
+make_tb("tb_rev4_tt_hop.spice",   "TT 3-Channel Hop (375->403.125->450 MHz)", "tt", 27, 1.80, cb=3, t_stop_us=6.0, v_ic=0.80, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_tt_hop_6p0u.txt", hop=True)
+make_tb("tb_rev4_ff_gear8.spice", "FF (-40C, 1.98V) Auto 8:1 + 15-bit LFSR-DEM", "ff", -40, 1.98, cb=3, t_stop_us=5.0, v_ic=0.78, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ff_gear8_5p5u.txt")
+make_tb("tb_rev4_ss_gear8.spice", "SS (+85C, 1.62V) Auto 8:1 + 15-bit LFSR-DEM", "ss",  85, 1.62, cb=6, t_stop_us=5.5, v_ic=0.62, gear_auto=1, gear_mode=0, dem_en=1, out_txt="rev4_pex_ss_gear8_6p0u.txt")

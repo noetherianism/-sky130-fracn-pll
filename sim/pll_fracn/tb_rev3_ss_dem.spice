@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Rev-3 Full-Chip C+CC PEX Closed-Loop #5: SS Corner (85C, 1.62V) 8:1 + LFSR-DEM
 * Runs full 4.5 us to verify complete steady-state Gear-LO lock in SS!

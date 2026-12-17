@@ -33,52 +33,64 @@ from svg_plot import Panel, save_svg
 # 1. Gate-Level Model of 4-Stage Vaucher Extended-Range MMD (N = 8..31)
 # =============================================================================
 class Div23Cell:
-    """Single Vaucher 2/3-Prescaler Cell (2 rising-edge DFFs, optional async clear)."""
+    """
+    Gate-exact model of the registered-modulus Vaucher 2/3-prescaler cell
+    matching sim/mmd/mmd_8to31.spice:113-144 bit-for-bit:
+      - Stages 0-2 (div23_cell):
+          d1      = ~(q1 | (q2 & p))
+          d2      = q1 & mod_in
+          clk_out = ~q1
+          mod_out = q2
+      - Stage 3 (div23_cell_s3, synchronous bypass en=p4):
+          d1      = (~(q1 | (q2 & p))) & en
+          d2      = ~((~q1) & en)   [en=0 -> q1<=0, q2<=1 -> mod_out=1; en=1 -> d2=q1]
+          mod_out = q2
+    """
 
-    def __init__(self) -> None:
+    def __init__(self, is_s3: bool = False) -> None:
+        self.is_s3 = is_s3
         self.q1 = 0
         self.q2 = 0
         self.prev_clk = 0
 
-    def preset_bypass(self) -> None:
-        """Hold Stage 3 at (q1=1, q2=0) when bypassed (p4=0):
-        - mod_out3 = 1 automatically (no OR gate needed on mod_in2!)
-        - Exact same state as normal post-pulse S3, so 0->1 transitions on p4 are 100% cycle-exact!"""
-        self.q1 = 1
-        self.q2 = 0
+    @property
+    def clk_out(self) -> int:
+        return 1 - self.q1
+
+    @property
+    def mod_out(self) -> int:
+        return self.q2
 
     def step(self, clk: int, mod_in: int, p: int, en: int = 1) -> tuple[int, int]:
-        """Update on rising edge of clk; if en=0 hold preset_bypass (q1=1, q2=0)."""
-        if not en:
-            self.q1 = 1
-            self.q2 = 0
-            self.prev_clk = clk
-            return 1, 1
+        """Update flip-flops on rising edge of clk using pre-edge mod_in."""
         if self.prev_clk == 0 and clk == 1:
-            q1_next = 0 if (self.q1 or (self.q2 and p and mod_in)) else 1
-            q2_next = 1 if (self.q1 and mod_in) else 0
+            d1_n = 0 if (self.q1 or (self.q2 and p)) else 1
+            if self.is_s3:
+                q1_next = 1 if (d1_n and en) else 0
+                q2_next = 0 if ((1 - self.q1) and en) else 1
+            else:
+                q1_next = d1_n
+                q2_next = 1 if (self.q1 and mod_in) else 0
             self.q1 = q1_next
             self.q2 = q2_next
         self.prev_clk = clk
-        clk_out = self.q1
-        mod_out = 1 if (self.q1 and mod_in) else 0
-        return clk_out, mod_out
+        return self.clk_out, self.mod_out
 
 
 class MMD8to31:
     """
-    Glitch-Free 4-Stage Vaucher Extended-Range MMD (N = 8..31) with 5-bit binary N[4:0].
-    NO output clock MUX!
-      - p4 = 1: S3 active (mod_in3 = 1), mod_in2 = mod_out3 -> N = 16..31
-      - p4 = 0: S3 held cleared (en=0), mod_in2 = 1 -> N = 8..15
-      - Output fb = mod_out2 (pulses HIGH cleanly ONCE per N cycles for ALL N in [8..31],
-        even when p4 toggles dynamically 0 <-> 1 every single fb cycle!).
-    Note: To avoid swallow-timing skew when N changes on rising edge of fb (mod_out2),
-          we latch N[4:0] cleanly or update on falling edge of mod_out2 (when mod_out2 returns 0).
+    Gate-exact 4-stage Registered-Modulus Vaucher Extended-Range MMD (N = 8..31),
+    matching sim/mmd/mmd_8to31.spice:151-164:
+      Xs0: (clk_in, mod1, p0) -> (c0, mod0)
+      Xs1: (c0,     mod2, p1) -> (c1, mod1)
+      Xs2: (c1,     mod3, p2) -> (c2, mod2)
+      Xs3: (c2,     p4,   p3) -> mod3
+      fb = ~mod0  (VCO-synchronous rising edge once every N cycles for all N=8..31)
     """
 
     def __init__(self) -> None:
-        self.s = [Div23Cell() for _ in range(4)]
+        self.s = [Div23Cell(is_s3=False), Div23Cell(is_s3=False),
+                  Div23Cell(is_s3=False), Div23Cell(is_s3=True)]
 
     def tick(self, clk_in: int, n_val: int) -> int:
         p0 = (n_val >> 0) & 1
@@ -87,27 +99,17 @@ class MMD8to31:
         p3 = (n_val >> 3) & 1
         p4 = (n_val >> 4) & 1
 
-        # Stage 3 active only when p4=1; held at (q1=1, q2=0) when p4=0 -> mod_out3=1 automatically!
-        if not p4:
-            self.s[3].preset_bypass()
+        # Pre-edge registered modulus signals (mod_k = s[k].q2)
+        mod1_pre = self.s[1].mod_out
+        mod2_pre = self.s[2].mod_out
+        mod3_pre = self.s[3].mod_out
 
-        mod_in3 = 1
-        mod_out3 = 1 if (self.s[3].q1 and mod_in3) else 0
-        mod_in2 = mod_out3
-        mod_out2 = 1 if (self.s[2].q1 and mod_in2) else 0
-        mod_in1 = mod_out2
-        mod_out1 = 1 if (self.s[1].q1 and mod_in1) else 0
-        mod_in0 = mod_out1
+        c0, mod0 = self.s[0].step(clk_in, mod1_pre, p0, en=1)
+        c1, _    = self.s[1].step(c0,     mod2_pre, p1, en=1)
+        c2, _    = self.s[2].step(c1,     mod3_pre, p2, en=1)
+        self.s[3].step(c2, 1, p3, en=p4)
 
-        c0, _ = self.s[0].step(clk_in, mod_in0, p0, en=1)
-        c1, _ = self.s[1].step(c0, mod_in1, p1, en=1)
-        c2, _ = self.s[2].step(c1, mod_in2, p2, en=1)
-        c3, _ = self.s[3].step(c2, mod_in3, p3, en=p4)
-
-        # Post-edge mod_out2 is the single glitch-free feedback output for ALL N in [8..31]!
-        mod_out3_post = 1 if (self.s[3].q1 and mod_in3) else 0
-        fb_out = 1 if (self.s[2].q1 and mod_out3_post) else 0
-        return fb_out
+        return 1 - mod0
 
 
 def verify_mmd_all_ratios() -> None:

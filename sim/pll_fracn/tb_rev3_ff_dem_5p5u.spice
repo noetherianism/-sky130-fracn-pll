@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Rev-3 Full-Chip C+CC PEX Closed-Loop Extended (5.5 us): FF Corner (-40C, 1.98V)
 * Auto 8:1 Gear-Shifting + 5-bit LFSR-DEM at 403.125 MHz (N=16+32/256)

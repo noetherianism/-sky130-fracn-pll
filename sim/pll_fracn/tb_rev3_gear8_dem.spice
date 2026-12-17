@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Rev-3 Full-Chip C+CC PEX Closed-Loop #2: Auto 8:1 Gear-Shifting + LFSR-DEM
 * Settings: N_int=16, K=32/256 (403.125 MHz), dsm_en=1, gear_auto=1, gear_mode=0, dem_en=1

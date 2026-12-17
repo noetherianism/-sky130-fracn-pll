@@ -1,3 +1,4 @@
+* [ARCHIVED PRE-REV-4 DECK — targets earlier 8-pin VCO / 27-31-pin PLL netlists; use tb_rev4_*.spice for Rev-4]
 * ============================================================================
 * Rev-3 Full-Chip C+CC PEX Closed-Loop #4: FF Corner (-40C, 1.98V) 8:1 + LFSR-DEM
 * Proves VCO-clocked lock_det_vco eliminates FF false unlock!
