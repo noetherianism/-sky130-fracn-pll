@@ -259,6 +259,7 @@ def main():
         ("tt_gear4_4p5u",  "sim/pll_fracn/results/rev4_pex_tt_gear4_4p5u.txt",  1.80, 263.1e6, True),
         ("tt_gear8_5p0u",  "sim/pll_fracn/results/rev4_pex_tt_gear8_5p0u.txt",  1.80, 263.1e6, True),
         ("tt_fixed8_4p5u", "sim/pll_fracn/results/rev4_pex_tt_fixed8_4p5u.txt", 1.80, 263.1e6, False),
+        ("tt_fixed8_15u",  "sim/pll_fracn/results/rev4_pex_tt_fixed8_15u.txt",  1.80, 263.1e6, False),
         ("ff_gear8_5p5u",  "sim/pll_fracn/results/rev4_pex_ff_gear8_5p5u.txt",  1.98, 315.7e6, True),
         ("ss_gear8_6p0u",  "sim/pll_fracn/results/rev4_pex_ss_gear8_6p0u.txt",  1.62, 103.5e6, True),
     ]
